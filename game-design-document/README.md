@@ -1,12 +1,12 @@
 # Game Design Document
 
-## [Overview](/game-design-document/2_overview.md)
+## [Overview](Overview.md)
 - Summary
 - Target audience
 - Game genre
 - Platform
 
-## [Gameplay Mechanics](/game-design-document/3_gameplay-mechanics.md)
+## [Gameplay Mechanics](Gameplay%20Mechanics.md)
 - Core gameplay loop
 - Objectives
 - Progression system
@@ -14,7 +14,7 @@
 - Combat
 - Diplomacy
 
-## [Game World](/game-design-document/4_game-world.md)
+## [Game World](Game%20World.md)
 - Lore
 - Setting
 - World map
@@ -22,13 +22,13 @@
 - Non-player characters (NPCs)
 - Factions
 
-## [Multiplayer](/game-design-document/5_multiplayer.md)
+## [Multiplayer](Multiplayer.md)
 - Cooperative Play
 - Guilds and Alliances
 - Leaderboards
 - Events and Challenges
 - In-game chat
 
-## [Monetization](/game-design-document/6_monetization.md)
+## [Monetization](Monetization.md)
 - In-game purchases
 - Subscription

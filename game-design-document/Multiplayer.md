@@ -14,6 +14,6 @@ In Uncharted Lands, the leaderboards are focused on the cooperation and success 
 
 Leaderboards are broken down by different categories, such as resources gathered, structures built, research completed, and more. Settlements that work together to achieve these objectives and contribute to their group's overall success will rise to the top of the leaderboards.
 
-Players will have the option to form alliances with other settlements and work together towards shared objectives. By forming alliances and collaborating with other settlements, players can increase their chances of rising to the top of the leaderboards and achieving success in the game.```
+Players will have the option to form alliances with other settlements and work together towards shared objectives. By forming alliances and collaborating with other settlements, players can increase their chances of rising to the top of the leaderboards and achieving success in the game.
 
 This approach promotes cooperation and teamwork among players, which is a key aspect of Uncharted Lands.
