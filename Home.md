@@ -5,17 +5,13 @@ Welcome to the official repository wiki for Uncharted Lands. Here you can find a
 ## Table of Contents
 - [Game Design Document](./game-design-document)
 - [Developer Roadmap](developer-roadmap.md)
-- [Installation Guide](installation-guide/README.md)
 - [API Documentation](api-documentation/README.md)
 - [Contributing Guidelines](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
-- [License](LICENSE)
+- [License](LICENSE.md)
 
 ## Getting Started
 - [Quick Start Guide](quick-start-guide/README.md)
 - [FAQs](faqs.md)
 - [Troubleshooting](troubleshooting.md)
 - [Community](community.md)
-
-## Contact
-- [Contact Us](CONTACT.md)
