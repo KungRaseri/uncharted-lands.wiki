@@ -71,10 +71,10 @@ Uncharted Lands features several factions that players can interact with. These 
 
 ### Faction List
 
-- The Explorers Guild: A group of experienced explorers who have come to the uncharted lands to map the unknown territory and uncover its secrets.
+- The Explorers Guild: A group of experienced explorers who have come to the Uncharted Lands to map the unknown territory and uncover its secrets.
 - The Traders Guild: A powerful group of merchants who control much of the trade between settlements. They are always looking for new partners and deals.
 - The Raiders: A group of bandits who prey on vulnerable settlements and travelers. They are always looking for an easy score.
-- The Wildlife Preservation Society: A group dedicated to protecting the unique flora and fauna of the uncharted lands. They can provide valuable resources to settlements that work with them.
+- The Wildlife Preservation Society: A group dedicated to protecting the unique flora and fauna of the Uncharted Lands. They can provide valuable resources to settlements that work with them.
 
 ### Faction Interaction
 Players can interact with factions in several ways:

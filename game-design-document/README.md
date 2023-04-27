@@ -1,5 +1,5 @@
 # Game Design Document
-
+The details 
 ## [Overview](Overview.md)
 - Summary
 - Target audience
