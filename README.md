@@ -1,0 +1,73 @@
+# Uncharted Lands Documentation
+
+Welcome to the Uncharted Lands documentation. This directory contains all project documentation organized by topic.
+
+---
+
+## 📚 Documentation Structure
+
+### 🎮 Guides
+- **[World Generation Guide](WORLD_GENERATION_GUIDE.md)** - Complete guide to the world generation system
+  - How simple sliders control Open Simplex Noise parameters
+  - Technical parameter explanations
+  - Preset recommendations
+  - Troubleshooting
+
+### 🔧 Migration Documentation
+Located in `migration/` directory:
+
+- **[Migration Complete Summary](migration/MIGRATION_COMPLETE_SUMMARY.md)** - Overview of completed migration
+- **[Skeleton v4 Migration Complete](migration/SKELETON_V4_MIGRATION_COMPLETE.md)** - Core migration details
+- **[Skeleton Migration Remaining](migration/SKELETON_MIGRATION_REMAINING.md)** - Outstanding tasks
+- **[Skeleton v4 Theme Migration](migration/SKELETON_V4_THEME_MIGRATION.md)** - Theme system migration
+- **[Layout Theme Verification](migration/LAYOUT_THEME_VERIFICATION.md)** - Configuration verification
+
+### 🏠 Wiki
+- **[Home](Home.md)** - Project wiki home page
+
+---
+
+## 🚀 Quick Links
+
+### For New Developers
+1. Start with the main [README.md](../README.md) in the project root
+2. Review the [Migration documentation](migration/) to understand current state
+3. Check [World Generation Guide](WORLD_GENERATION_GUIDE.md) for game mechanics
+
+### For Contributors
+- See `.github/copilot-instructions.md` for GitHub Copilot guidelines
+- Review migration docs to understand technical decisions
+- Follow documentation policy: all docs go in `docs/` directory
+
+---
+
+## 📝 Documentation Policy
+
+All project documentation must be placed in this `docs/` directory. The only exceptions are:
+- `README.md` - Project overview (root level)
+- `LICENSE` - License file (root level)
+- `CHANGELOG.md` - Version history if needed (root level)
+
+Use subdirectories to organize documentation by topic:
+- `docs/guides/` - User and developer guides
+- `docs/migration/` - Migration documentation
+- `docs/api/` - API documentation
+- `docs/development/` - Development documentation
+
+---
+
+## 🔍 Finding Documentation
+
+### By Topic
+- **Game Mechanics**: [World Generation Guide](WORLD_GENERATION_GUIDE.md)
+- **Technical Migration**: [migration/](migration/)
+- **Project Wiki**: [Home.md](Home.md)
+
+### By Audience
+- **Players**: World Generation Guide
+- **Developers**: Migration docs, Copilot instructions
+- **Contributors**: All documentation
+
+---
+
+Last Updated: November 3, 2025
