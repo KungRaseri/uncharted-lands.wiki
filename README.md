@@ -1,85 +1,72 @@
-# Uncharted Lands Documentation
+# Uncharted Lands - Client Documentation
 
-Welcome to the Uncharted Lands documentation. This directory contains all project documentation organized by topic.
-
----
+Welcome to the Uncharted Lands client documentation. This knowledge base is organized by topic for easy navigation.
 
 ## 📚 Documentation Structure
 
-### 🎮 Game Guides
-- **[World Generation Guide](WORLD_GENERATION_GUIDE.md)** - Complete guide to the world generation system
-  - How simple sliders control Open Simplex Noise parameters
-  - Technical parameter explanations
-  - Preset recommendations
-  - Troubleshooting
-- **[Resource Generation System](RESOURCE_GENERATION_SYSTEM.md)** - Resource management and generation mechanics
+### Game Mechanics
+Core game systems and algorithms:
+- [World Generation Guide](game-mechanics/WORLD_GENERATION_GUIDE.md) - Procedural world generation system
+- [Resource Generation System](game-mechanics/RESOURCE_GENERATION_SYSTEM.md) - Resource distribution algorithms
 
-### 🚀 Deployment & Infrastructure
-- **[Vercel Deployment Guide](VERCEL_DEPLOYMENT.md)** - Complete Vercel deployment configuration
-  - Build configuration
-  - Environment variables
-  - Troubleshooting
-  - Best practices
+### Deployment
+Production deployment guides:
+- [Vercel Deployment](deployment/VERCEL_DEPLOYMENT.md) - Complete Vercel deployment guide with database setup
 
-### 🔧 Migration Documentation
-Located in `migration/` directory:
+### Development
+Development tools and practices:
+- [Database Guide](development/database.md) - Prisma schema, migrations, and best practices
+- [Testing Guide](development/testing.md) - Unit testing with Vitest and E2E testing with Playwright
 
-- **[Migration Complete Summary](migration/MIGRATION_COMPLETE_SUMMARY.md)** - Overview of completed migration
-- **[Skeleton v4 Migration Complete](migration/SKELETON_V4_MIGRATION_COMPLETE.md)** - Core migration details
-- **[Skeleton Migration Remaining](migration/SKELETON_MIGRATION_REMAINING.md)** - Outstanding tasks
-- **[Skeleton v4 Theme Migration](migration/SKELETON_V4_THEME_MIGRATION.md)** - Theme system migration
-- **[Layout Theme Verification](migration/LAYOUT_THEME_VERIFICATION.md)** - Configuration verification
+## 🚀 Quick Start
 
-### 🏠 Wiki
-- **[Home](Home.md)** - Project wiki home page
+### Prerequisites
+- Node.js 18+
+- PostgreSQL 14+
+- npm or pnpm
 
----
+### Setup
+```bash
+# Install dependencies
+npm install
 
-## 🚀 Quick Links
+# Set up database
+cp .env.example .env
+# Edit .env with your database credentials
+npx prisma migrate dev
 
-### For New Developers
-1. Start with the main [README.md](../README.md) in the project root
-2. Review the [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md) for deployment setup
-3. Review the [Migration documentation](migration/) to understand current state
-4. Check [World Generation Guide](WORLD_GENERATION_GUIDE.md) for game mechanics
+# Start development server
+npm run dev
+```
 
-### For Contributors
-- See `.github/copilot-instructions.md` for GitHub Copilot guidelines
-- Review [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md) before deploying
-- Review migration docs to understand technical decisions
-- Follow documentation policy: all docs go in `docs/` directory
+### Testing
+```bash
+# Run unit tests
+npm test
 
----
+# Run E2E tests
+npm run test:e2e
+```
 
-## 📝 Documentation Policy
+## 🎮 About Uncharted Lands
 
-All project documentation must be placed in this `docs/` directory. The only exceptions are:
-- `README.md` - Project overview (root level)
-- `LICENSE` - License file (root level)
-- `CHANGELOG.md` - Version history if needed (root level)
+Uncharted Lands is a multiplayer strategy game built with:
+- **Frontend**: SvelteKit 2 + Svelte 5
+- **UI**: Tailwind CSS 4 + Skeleton UI 4
+- **Database**: PostgreSQL + Prisma
+- **Testing**: Vitest + Playwright
+- **Deployment**: Vercel
 
-Use subdirectories to organize documentation by topic:
-- `docs/guides/` - User and developer guides
-- `docs/migration/` - Migration documentation
-- `docs/api/` - API documentation
-- `docs/development/` - Development documentation
+## 📖 Related Documentation
 
----
+- [Server Documentation](../../server/docs/README.md) - Backend API and architecture
+- [Project Root](../../README.md) - Main project README
 
-## 🔍 Finding Documentation
+## 🤝 Contributing
 
-### By Topic
-- **Game Mechanics**: [World Generation Guide](WORLD_GENERATION_GUIDE.md), [Resource Generation](RESOURCE_GENERATION_SYSTEM.md)
-- **Deployment**: [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md)
-- **Technical Migration**: [migration/](migration/)
-- **Project Wiki**: [Home.md](Home.md)
-
-### By Audience
-- **Players**: World Generation Guide, Resource Generation
-- **DevOps/Deployment**: Vercel Deployment Guide
-- **Developers**: Migration docs, Copilot instructions
-- **Contributors**: All documentation
-
----
-
-Last Updated: November 6, 2025
+When adding documentation:
+1. Place it in the appropriate topic folder
+2. Use clear, descriptive filenames
+3. Include code examples where helpful
+4. Update this README with links to new docs
+5. Focus on game mechanics and project-specific functionality
