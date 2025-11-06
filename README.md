@@ -16,14 +16,10 @@ Welcome to the Uncharted Lands documentation. This directory contains all projec
 
 ### 🚀 Deployment & Infrastructure
 - **[Vercel Deployment Guide](VERCEL_DEPLOYMENT.md)** - Complete Vercel deployment configuration
-  - Monorepo architecture
   - Build configuration
   - Environment variables
   - Troubleshooting
-- **[Vercel Build Settings](VERCEL_BUILD_SETTINGS.md)** - Quick reference for Vercel Dashboard settings
-  - Step-by-step setup checklist
-  - Exact configuration values
-  - Common issues and fixes
+  - Best practices
 
 ### 🔧 Migration Documentation
 Located in `migration/` directory:
@@ -49,7 +45,7 @@ Located in `migration/` directory:
 
 ### For Contributors
 - See `.github/copilot-instructions.md` for GitHub Copilot guidelines
-- Review [Vercel Build Settings](VERCEL_BUILD_SETTINGS.md) before deploying
+- Review [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md) before deploying
 - Review migration docs to understand technical decisions
 - Follow documentation policy: all docs go in `docs/` directory
 
@@ -74,13 +70,13 @@ Use subdirectories to organize documentation by topic:
 
 ### By Topic
 - **Game Mechanics**: [World Generation Guide](WORLD_GENERATION_GUIDE.md), [Resource Generation](RESOURCE_GENERATION_SYSTEM.md)
-- **Deployment**: [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md), [Vercel Build Settings](VERCEL_BUILD_SETTINGS.md)
+- **Deployment**: [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md)
 - **Technical Migration**: [migration/](migration/)
 - **Project Wiki**: [Home.md](Home.md)
 
 ### By Audience
 - **Players**: World Generation Guide, Resource Generation
-- **DevOps/Deployment**: Vercel Deployment Guide, Vercel Build Settings
+- **DevOps/Deployment**: Vercel Deployment Guide
 - **Developers**: Migration docs, Copilot instructions
 - **Contributors**: All documentation
 
