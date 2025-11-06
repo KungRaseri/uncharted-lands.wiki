@@ -230,4 +230,13 @@ Focus on testing:
 
 ---
 
-*See also: [Vitest Docs](https://vitest.dev) | [Playwright Docs](https://playwright.dev)*
+## See Also
+
+- [[Database Guide]] - Learn about testing with databases
+- [[Server Architecture]] - Understanding the codebase for better tests
+- [Vitest Documentation](https://vitest.dev) - Official Vitest docs
+- [Playwright Documentation](https://playwright.dev) - Official Playwright docs
+
+---
+
+[← Back to Home](Home)
