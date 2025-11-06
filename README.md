@@ -6,12 +6,24 @@ Welcome to the Uncharted Lands documentation. This directory contains all projec
 
 ## 📚 Documentation Structure
 
-### 🎮 Guides
+### 🎮 Game Guides
 - **[World Generation Guide](WORLD_GENERATION_GUIDE.md)** - Complete guide to the world generation system
   - How simple sliders control Open Simplex Noise parameters
   - Technical parameter explanations
   - Preset recommendations
   - Troubleshooting
+- **[Resource Generation System](RESOURCE_GENERATION_SYSTEM.md)** - Resource management and generation mechanics
+
+### 🚀 Deployment & Infrastructure
+- **[Vercel Deployment Guide](VERCEL_DEPLOYMENT.md)** - Complete Vercel deployment configuration
+  - Monorepo architecture
+  - Build configuration
+  - Environment variables
+  - Troubleshooting
+- **[Vercel Build Settings](VERCEL_BUILD_SETTINGS.md)** - Quick reference for Vercel Dashboard settings
+  - Step-by-step setup checklist
+  - Exact configuration values
+  - Common issues and fixes
 
 ### 🔧 Migration Documentation
 Located in `migration/` directory:
@@ -31,11 +43,13 @@ Located in `migration/` directory:
 
 ### For New Developers
 1. Start with the main [README.md](../README.md) in the project root
-2. Review the [Migration documentation](migration/) to understand current state
-3. Check [World Generation Guide](WORLD_GENERATION_GUIDE.md) for game mechanics
+2. Review the [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md) for deployment setup
+3. Review the [Migration documentation](migration/) to understand current state
+4. Check [World Generation Guide](WORLD_GENERATION_GUIDE.md) for game mechanics
 
 ### For Contributors
 - See `.github/copilot-instructions.md` for GitHub Copilot guidelines
+- Review [Vercel Build Settings](VERCEL_BUILD_SETTINGS.md) before deploying
 - Review migration docs to understand technical decisions
 - Follow documentation policy: all docs go in `docs/` directory
 
@@ -59,15 +73,17 @@ Use subdirectories to organize documentation by topic:
 ## 🔍 Finding Documentation
 
 ### By Topic
-- **Game Mechanics**: [World Generation Guide](WORLD_GENERATION_GUIDE.md)
+- **Game Mechanics**: [World Generation Guide](WORLD_GENERATION_GUIDE.md), [Resource Generation](RESOURCE_GENERATION_SYSTEM.md)
+- **Deployment**: [Vercel Deployment Guide](VERCEL_DEPLOYMENT.md), [Vercel Build Settings](VERCEL_BUILD_SETTINGS.md)
 - **Technical Migration**: [migration/](migration/)
 - **Project Wiki**: [Home.md](Home.md)
 
 ### By Audience
-- **Players**: World Generation Guide
+- **Players**: World Generation Guide, Resource Generation
+- **DevOps/Deployment**: Vercel Deployment Guide, Vercel Build Settings
 - **Developers**: Migration docs, Copilot instructions
 - **Contributors**: All documentation
 
 ---
 
-Last Updated: November 3, 2025
+Last Updated: November 6, 2025
