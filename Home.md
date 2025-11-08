@@ -7,18 +7,21 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 ## 📚 Documentation Pages
 
 ### Development Guides
+
 - **[[Database Guide]]** - Prisma schema, migrations, seeding, and best practices
 - **[[Testing Guide]]** - Unit testing with Vitest and E2E testing with Playwright
 - **[[Server Architecture]]** - Backend server design and infrastructure
 - **[[WebSocket API]]** - Real-time game server API reference
 
 ### Game Systems
+
 - **[[World Generation]]** - Procedural world generation algorithms
 - **[[Resource Generation]]** - Resource distribution and calculation
 - **[[Settlement Mechanics]]** - Settlement building and management
 - **[[Combat System]]** - Battle mechanics and unit systems
 
 ### Deployment
+
 - **[[Vercel Deployment]]** - Production deployment guide
 - **[[Database Setup]]** - PostgreSQL configuration and hosting
 - **[[Environment Configuration]]** - Environment variables and secrets
@@ -28,11 +31,13 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Node.js 18+
 - PostgreSQL 14+
 - npm or pnpm
 
 ### Initial Setup
+
 ```bash
 # Clone the repository
 git clone https://github.com/KungRaseri/uncharted-lands.git
@@ -53,11 +58,12 @@ npm run dev
 ```
 
 ### Running Tests
+
 ```bash
 # Unit tests
 npm run test:unit
 
-# E2E tests  
+# E2E tests
 npm test
 
 # With coverage
@@ -69,6 +75,7 @@ npm run coverage
 ## 🎮 Technology Stack
 
 ### Client (Frontend)
+
 - **Framework**: SvelteKit 2 + Svelte 5
 - **UI**: Tailwind CSS 4 + Skeleton UI 4
 - **Database**: PostgreSQL + Prisma ORM
@@ -76,6 +83,7 @@ npm run coverage
 - **Deployment**: Vercel
 
 ### Server (Backend)
+
 - **Runtime**: Node.js + TypeScript
 - **WebSockets**: Socket.IO
 - **Architecture**: Event-driven game loop
@@ -104,6 +112,7 @@ uncharted-lands/
 ## 🤝 Contributing
 
 When adding to this wiki:
+
 1. **Use descriptive page names** with proper capitalization
 2. **Link related pages** using `[[Page Name]]` syntax
 3. **Include code examples** where helpful
@@ -111,6 +120,7 @@ When adding to this wiki:
 5. **Keep pages concise** - split large topics into multiple pages
 
 ### Wiki Conventions
+
 - Page names use Title Case with spaces or hyphens
 - Use `[[Link Text]]` for internal wiki links
 - Code blocks should specify language for syntax highlighting
@@ -126,4 +136,4 @@ When adding to this wiki:
 
 ---
 
-*Last updated: November 2025*
+_Last updated: November 2025_

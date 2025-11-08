@@ -101,6 +101,7 @@ DATABASE_URL="postgresql://user:password@host:port/database"
 **Problem**: Migration conflicts or failed migrations
 
 **Solution**:
+
 ```bash
 # Check status
 npx prisma migrate status
@@ -117,6 +118,7 @@ npx prisma migrate resolve --applied MIGRATION_NAME
 **Problem**: Can't connect to database
 
 **Solutions**:
+
 1. Verify `DATABASE_URL` is correct
 2. Check network/firewall rules
 3. Ensure database is running
@@ -127,6 +129,7 @@ npx prisma migrate resolve --applied MIGRATION_NAME
 **Problem**: Prisma Client doesn't match database
 
 **Solution**:
+
 ```bash
 # Regenerate Prisma Client
 npx prisma generate
@@ -153,6 +156,7 @@ npx prisma db pull
 ### Indexes
 
 The schema includes performance indexes on:
+
 - Region coordinates (`xCoord`, `yCoord`)
 - Tile relationships (`regionId`, `biomeId`)
 - Plot relationships (`tileId`)
@@ -163,21 +167,21 @@ The schema includes performance indexes on:
 ```typescript
 // ✅ Good - select only needed fields
 const world = await db.world.findUnique({
-  where: { id },
-  select: {
-    id: true,
-    name: true,
-    regions: {
-      select: { id: true, name: true }
-    }
-  }
-})
+	where: { id },
+	select: {
+		id: true,
+		name: true,
+		regions: {
+			select: { id: true, name: true }
+		}
+	}
+});
 
 // ❌ Bad - loads everything
 const world = await db.world.findUnique({
-  where: { id },
-  include: { regions: true }
-})
+	where: { id },
+	include: { regions: true }
+});
 ```
 
 ---
