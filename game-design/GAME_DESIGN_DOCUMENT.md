@@ -68,7 +68,8 @@
 │     ↓                                                           │
 │  5. MID GAME (Expansion - Multiple settlements, Trade)          │
 │     ↓                                                           │
-│  6. LATE GAME (Dominance - Advanced tech, Warfare, Alliances)   │
+│  6. LATE GAME (Resilience - Disaster prep, Advanced tech,       │
+│                World events, Cooperation)                       │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -76,7 +77,7 @@
 ### Session Types
 - **Quick Check-In** (2-5 minutes): Collect resources, queue buildings
 - **Active Management** (15-30 minutes): Optimize production, explore, trade
-- **Deep Planning** (1+ hour): Large-scale expansion, diplomacy, warfare prep
+- **Deep Planning** (1+ hour): Large-scale expansion, trade networks, disaster preparation
 
 ---
 
@@ -158,10 +159,19 @@ Structures: {
 HOUSE:        Population capacity +5
 STORAGE:      Storage capacity +500
 TOWN_HALL:    Unlocks advanced features
-WALL:         Defense +50
-BARRACKS:     Military training
 WORKSHOP:     Advanced crafting
 MARKETPLACE:  Trading hub
+GUILD_HALL:   Guild coordination center (Planned)
+```
+
+**Environmental Defense Structures** *(Planned)*
+```typescript
+STORM_BARRIER:      Reduces flood/storm damage by 40%
+FIRE_BREAK:         Prevents wildfire spread
+EMERGENCY_SHELTER:  Protects 50 population during disasters
+WEATHER_STATION:    30-minute advance disaster warning
+SEISMIC_FOUNDATION: 60% less earthquake damage
+DROUGHT_RESERVOIR:  Emergency water supply (5000 capacity)
 ```
 
 **Production Structures** *(Implemented)*
@@ -432,9 +442,299 @@ Every 36,000 ticks (10 minutes):
 - Broadcasting limited to world members
 - Prevents cross-world information leakage
 
-#### 7.2 Player Interactions *(Future)*
+#### 7.2 Reputation System *(Planned)*
 
-**Trade System** *(Not Implemented)*:
+**Player Reputation Tracking**:
+```typescript
+interface PlayerReputation {
+  playerId: string;
+  worldId: string;
+  
+  // Core Reputation Stats (0-100 each)
+  helpfulness: number;      // Resource gifts, disaster aid
+  reliability: number;      // Kept trade promises
+  leadership: number;       // Led cooperative projects
+  innovation: number;       // Tech discoveries, optimizations
+  
+  // Additional Reputation Stats
+  generosity: number;       // Resources gifted vs. received ratio
+  responsiveness: number;   // Quick response to aid requests
+  sustainability: number;   // Efficient resource use, low waste
+  exploration: number;      // Discovered regions, biomes, landmarks
+  mentorship: number;       // Helped new players succeed
+  resilience: number;       // Survived disasters independently
+  cooperation: number;      // Participated in alliances, projects
+  stewardship: number;      // Maintained infrastructure
+  consistency: number;      // Active participation over time
+  versatility: number;      // Contributed across categories
+  
+  // Overall Score
+  overall: number;          // Weighted average of all stats
+  
+  // Tracked Activities
+  resourcesGifted: number;
+  disastersHelped: number;
+  projectsCompleted: number;
+  playersRescued: number;
+  npcQuestsCompleted: number;
+}
+```
+
+**Reputation Benefits**:
+- Priority in guild leadership roles
+- Better visibility in trade markets
+- Cosmetic rewards (titles, badges)
+- Voting power in world decisions
+- Access to reputation-gated features
+
+#### 7.3 Guild System *(Planned)*
+
+**Permanent Player-Formed Guilds**:
+```typescript
+interface Guild {
+  id: string;
+  name: string;
+  worldId: string;
+  
+  // Social Structure
+  leaderId: string;
+  officerIds: string[];
+  memberIds: string[];
+  maxMembers: number; // Default 50, upgradeable
+  
+  // Features
+  sharedStorage: Resources; // Voluntary contributions
+  storagePolicy: GuildStoragePolicy; // Configurable by leaders
+  guildHall?: Structure; // Physical building
+  projects: CooperativeProject[]; // Long-term goals
+  
+  // Reputation
+  guildReputation: number; // Based on member contributions
+  
+  createdAt: timestamp;
+}
+
+interface GuildStoragePolicy {
+  // Guild leaders choose storage access type
+  accessType: 'CONTRIBUTION_BASED' | 'OFFICER_APPROVAL' | 'TIME_GATED' | 'OPEN';
+  
+  // Contribution-Based: Members can withdraw based on contributions
+  contributionRatio?: number; // Default 1.5 (withdraw 150% of contribution)
+  minimumContribution?: number; // Must contribute X before any withdrawal
+  
+  // Officer Approval: Withdrawals require officer permission
+  autoApproveUnder?: number; // Auto-approve withdrawals under X units
+  requiredApprovals?: number; // How many officers must approve
+  
+  // Time-Gated: New members must wait
+  newMemberWaitDays?: number; // Default 7 days
+  
+  // Open: Trust-based access (optional limits)
+  dailyWithdrawLimit?: number; // Optional limit even for open access
+}
+```
+
+**Guild Features by Tier**:
+
+**Tier 1 (Basic Guild)**:
+- Shared chat channel
+- Guild-only trade market
+- Shared resource storage (configurable policy)
+- Joint research projects
+- Guild cosmetics (banner, colors, title prefix)
+
+**Tier 2 (Established Guild)**:
+- Guild Hall structure (physical location)
+- Cooperative building projects
+- Emergency resource pool
+- Enhanced cosmetic options
+
+**Tier 3 (Elite Guild)**:
+- Guild monuments (cosmetic prestige structures)
+- World influence (propose server-wide initiatives)
+- Exclusive cosmetic rewards
+- Prestige leaderboard recognition
+
+**Guild Benefits**: Purely social and cosmetic - no gameplay advantages
+- Shared coordination and planning
+- Cosmetic rewards (lost when leaving guild)
+- Social prestige and recognition
+- Cooperative project participation
+
+**Guild Progression**: Upgrades earned through collective contributions, completed projects, and guild reputation
+
+**Guild Membership System**:
+```typescript
+interface GuildMemberHistory {
+  // Public Summary (always visible to other guilds)
+  summary: {
+    totalGuildsJoined: number;
+    averageStayDuration: number; // in days
+    contributionRating: 'High' | 'Medium' | 'Low';
+    projectCompletionRate: number; // percentage
+  };
+  
+  // Recent Activity (last 90 days, visible to guilds)
+  recentHistory: {
+    guildsJoinedLast90Days: number;
+    averageStayLast90Days: number;
+    recentContribution: 'High' | 'Medium' | 'Low';
+  };
+  
+  // Detailed History (optional, player controls visibility)
+  detailedHistory: {
+    visibility: 'PRIVATE' | 'PUBLIC'; // Player choice
+    guilds: Array<{
+      name: string;
+      duration: number; // days
+      contribution: 'High' | 'Medium' | 'Low';
+      leftVoluntarily: boolean;
+      kickReason?: string; // Only if kicked
+    }>;
+  };
+}
+
+interface GuildMembershipRules {
+  // Cosmetics
+  cosmetics: {
+    activeOnly: true; // Lost when leaving guild
+    exceptionDisbanded: true; // Keep if guild disbands
+  };
+  
+  // Reputation Changes
+  reputationChanges: {
+    // No penalty for leaving or being kicked
+    voluntaryLeave: 0;
+    kicked: 0;
+    
+    // Only penalize exploitation
+    exploitedStorage: -15; // Withdrew without contributing
+  };
+  
+  // Rejoining
+  rejoinCooldown: {
+    sameGuild: 7; // days before can rejoin same guild
+    anyGuild: 0; // can join different guild immediately
+  };
+}
+```
+
+#### 7.4 Alliance System *(Planned)*
+
+**Temporary Disaster-Response Alliances**:
+```typescript
+interface DisasterAlliance {
+  id: string;
+  disasterId: string;
+  
+  // Multi-guild + solo players
+  participatingGuilds: string[];
+  soloPlayers: string[];
+  
+  // Region-based formation
+  affectedRegion: Region;
+  emergencyLevel: 1-10;
+  
+  // Shared Resources (temporary)
+  pooledResources: Resources;
+  
+  // Status
+  status: 'FORMING' | 'ACTIVE' | 'RESOLVED';
+  formationTime: timestamp;
+  expiresAt: timestamp; // Dissolves after disaster
+}
+```
+
+**How Alliances Work**:
+1. Disaster detected in region
+2. All players in region auto-invited to alliance
+3. Players accept/decline (impacts reputation)
+4. Alliance pools resources temporarily
+5. After disaster, resources distributed or returned
+6. Reputation adjusts based on participation
+
+**Benefits**:
+- Guilds can cooperate across guild boundaries
+- Solo players participate without guild commitment
+- Flexible cooperation based on immediate need
+
+#### 7.5 NPC Settlement System *(Planned)*
+
+**Cooperative NPC Settlements**:
+```typescript
+interface NPCSettlement {
+  id: string;
+  name: string;
+  worldId: string;
+  location: { x: number, y: number };
+  
+  // NPC Characteristics
+  settlementType: 'FARMING_VILLAGE' | 'MINING_TOWN' | 'TRADING_POST' | 'RESEARCH_OUTPOST';
+  population: number;
+  resources: Resources;
+  
+  // Relationship System
+  relationshipLevels: Map<string, number>; // playerId → relationship (0-100)
+  
+  // NPC Needs
+  currentNeeds: ResourceRequest[];
+  completedRequests: number;
+  
+  // Unique Traits
+  specialization: string;
+  uniqueTech?: Technology; // Shareable at high relationship
+}
+```
+
+**NPC Request Types**:
+
+1. **Resource Donations**
+   - NPCs request specific resources
+   - Reward: Relationship boost + future resource gifts
+
+2. **Population Assistance** (Temporary)
+   - NPCs need workers for projects (24-48 hours)
+   - Your population helps, returns with bonus resources
+   - Reward: Relationship +15, enhanced resources
+
+3. **Disaster Relief**
+   - Help NPCs recover from disasters
+   - Reward: Permanent trade routes, relationship +20
+
+4. **Cooperative Projects**
+   - Multi-player contributions to build infrastructure
+   - Reward: Unlocks fast travel, new trade access
+
+5. **Knowledge Exchange**
+   - Demonstrate your expertise
+   - Reward: NPC teaches unique technology
+
+**NPC Relationship Benefits**:
+
+```
+Tier 1 (Friendly, 26-50):
+  - 10% trade discount
+  - Occasional resource gifts
+
+Tier 2 (Allied, 51-75):
+  - 20% trade discount
+  - Disaster assistance (resources)
+  - Tech sharing (1 unique technology)
+  - Monthly resource packages
+
+Tier 3 (Trusted, 76-100):
+  - 30% trade discount
+  - Disaster assistance (resources + workers)
+  - All unique technologies
+  - Exclusive structures
+  - Large monthly resource packages
+```
+
+**Solo Player Support**: High NPC relationships provide "virtual alliance" benefits for independent players
+
+#### 7.6 Trade System *(Planned)*
+
+**Cooperative Trading**:
 ```typescript
 interface TradeOffer {
   id: string;
@@ -445,32 +745,48 @@ interface TradeOffer {
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
   createdAt: timestamp;
   expiresAt: timestamp;
+  escrow: boolean; // Resources locked during negotiation
 }
 ```
 
-**Diplomacy System** *(Not Implemented)*:
-```typescript
-type RelationshipStatus = 
-  | 'NEUTRAL'     // Default state
-  | 'FRIENDLY'    // Trade bonuses
-  | 'ALLIED'      // Mutual defense
-  | 'HOSTILE'     // Cannot trade
-  | 'WAR';        // Active conflict
+**Trade Features**:
+- Escrow system (prevents scamming)
+- Fair trade suggestions (prevent exploitation)
+- Gift system (send resources without expectation)
+- Emergency requests (ask for disaster aid)
+- Guild markets (better rates for guild members)
+- NPC trading posts (relationship-based access)
 
-interface Relationship {
-  player1Id: string;
-  player2Id: string;
-  status: RelationshipStatus;
-  reputation: number; // -100 to 100
-}
-```
+**No Hostile Trade Mechanics**:
+- No trade blockades
+- No price manipulation
+- No resource denial as strategy
 
-**Warfare System** *(Not Implemented)*:
-- Military units from BARRACKS
-- Attack mechanics (siege, raids)
-- Defense calculations (walls, troops)
-- Resource plundering
-- Peace treaties
+#### 7.7 Competitive Features *(Planned)*
+
+**Leaderboards** (World-Specific & Server-Wide):
+- Most resources produced (all-time)
+- Largest settlement (population + structures)
+- Most helpful player (reputation score)
+- Disaster survivor streak
+- Most valuable trader
+- Fastest settlement growth
+- Most efficient production
+- Top NPC helper (quests completed)
+
+**Achievements** (Account-Wide, Cosmetic):
+- "First Settler" - Founded first settlement
+- "Master Builder" - Built 100 structures
+- "Savior" - Helped 10 players during disasters
+- "Merchant Prince" - Completed 1000 trades
+- "Survivor" - Survived 20 major disasters
+- "Trailblazer" - Explored 100 unique biomes
+- "Philanthropist" - Gifted 10,000 resources
+- "NPC Ambassador" - Reached Trusted status with 5 NPCs
+- "Guild Founder" - Founded a Tier 3 guild
+- "Disaster Hero" - Led 50 successful disaster responses
+
+**Rewards**: Cosmetic unlocks (titles, badges, settlement themes), no gameplay advantages
 
 ---
 
@@ -972,21 +1288,23 @@ Happiness > 35: 0% chance
 - ⏳ Advanced resource chains
 - ⏳ Player-to-player trading
 
-### Phase 3: Warfare & Diplomacy (📋 Planned)
-- 📋 Military units
-- 📋 Combat system
-- 📋 Alliance system
-- 📋 Reputation system
-- 📋 Peace treaties
-- 📋 Territory control
+### Phase 3: Cooperation & Disasters (📋 Planned)
+- 📋 Disaster event system (droughts, floods, earthquakes, plagues)
+- 📋 Guild system (permanent player organizations)
+- 📋 Alliance system (temporary disaster response)
+- 📋 NPC settlement system (cooperative NPCs with quests)
+- 📋 Reputation system (contribution tracking)
+- 📋 Cooperative projects (world wonders, megastructures)
+- 📋 Environmental defense structures
 
 ### Phase 4: Late Game Content (📋 Planned)
 - 📋 Rare resource exploitation
-- 📋 Wonder buildings
-- 📋 Advanced technologies
-- 📋 Server-wide events
-- 📋 Leaderboards
-- 📋 Achievements
+- 📋 World-scale disasters (require multi-player cooperation)
+- 📋 Wonder buildings (cooperative mega-projects)
+- 📋 Advanced technologies (disaster resistance, efficiency)
+- 📋 Server-wide events (global challenges)
+- 📋 Leaderboards (world-specific & server-wide)
+- 📋 Achievement system (cosmetic rewards)
 
 ### Phase 5: Polish & Optimization (📋 Planned)
 - 📋 Mobile optimization
