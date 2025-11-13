@@ -73,8 +73,8 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 
 ```bash
 # Clone the repository
-git clone https://github.com/KungRaseri/uncharted-lands.git
-cd uncharted-lands/client
+git clone https://github.com/KungRaseri/uncharted-lands.git client
+cd client
 
 # Install dependencies
 npm install
@@ -83,10 +83,12 @@ npm install
 cp .env.example .env
 # Edit .env with your database credentials
 
-# Run database migrations
-npx prisma migrate dev
+# Run database migrations (from server directory)
+cd ../server
+npm run db:push
 
-# Start development server
+# Start development server (from client directory)
+cd ../client
 npm run dev
 ```
 
@@ -137,8 +139,7 @@ uncharted-lands/
 │   │   └── hooks.*  # SvelteKit hooks
 │   ├── docs/        # Documentation wiki
 │   │   ├── game-design/     # Game Design Document
-│   │   ├── templates/       # Feature spec template
-│   │   └── migration/       # Migration docs
+│   │   └── templates/       # Feature spec template
 │   └── tests/       # E2E tests
 │
 └── server/          # Game server

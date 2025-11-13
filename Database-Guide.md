@@ -7,8 +7,11 @@ This guide covers database management for Uncharted Lands.
 ## Overview
 
 **Database**: PostgreSQL  
-**ORM**: Prisma  
-**Location**: `prisma/schema.prisma`
+**ORM**: Drizzle ORM  
+**Location**: `server/src/db/schema.ts`  
+**Migrations**: `server/drizzle/`
+
+**Important**: The client does NOT directly access the database. All database operations go through the game server's REST API or Socket.IO events.
 
 ---
 
@@ -17,76 +20,77 @@ This guide covers database management for Uncharted Lands.
 ### Running Migrations
 
 ```bash
-# Development - create and apply migrations
-npx prisma migrate dev --name description_of_change
+# From server directory
+cd server
 
-# Production - apply existing migrations
-npx prisma migrate deploy
+# Generate migration from schema.ts changes
+npm run db:generate
 
-# Check migration status
-npx prisma migrate status
+# Apply schema to database (development)
+npm run db:push
+
+# View database in browser
+npm run db:studio
 ```
 
 ### Database Access
 
 ```bash
-# Open Prisma Studio (GUI)
-npx prisma studio
+# Open Drizzle Studio (GUI for viewing/editing data)
+npm run db:studio
 
-# Generate Prisma Client (after schema changes)
-npx prisma generate
+# Generate TypeScript types from schema
+npm run db:generate
 
-# Pull schema from database
-npx prisma db pull
-
-# Push schema to database (dev only)
-npx prisma db push
+# Push schema changes to database (dev only, no migration files)
+npm run db:push
 ```
+
+**Note**: Drizzle migrations are located in `server/drizzle/` folder.
 
 ### Seeding
 
-```bash
-# Run seed script
-npm run seed
-```
+Seeding is done programmatically via the server. See `server/src/db/seed.ts` (if implemented).
 
 ---
 
 ## Schema Structure
 
-### Core Models
+The database schema is defined using Drizzle ORM in `server/src/db/schema.ts`.
+
+### Core Tables
 
 - **Account** - User authentication
 - **Profile** - User profile data
 - **Server** - Game server instances
 - **World** - Game worlds
-- **Region** - World regions (10x10 tiles)
-- **Tile** - Individual map tiles
-- **Biome** - Terrain biomes
+- **Tile** - Individual map tiles with biome and resource data
 - **Plot** - Buildable land plots
 - **Settlement** - Player settlements
 - **SettlementStorage** - Resource storage
 - **SettlementStructure** - Buildings
+- **SettlementPopulation** - Population data
 
 ### Relationships
 
 ```
 Account 1:1 Profile
 Server 1:N World
-World 1:N Region
-Region 1:N Tile
+World 1:N Tile
 Tile 1:N Plot
-Tile N:1 Biome
 Plot 1:1 Settlement
 Settlement 1:1 SettlementStorage
+Settlement 1:1 SettlementPopulation
 Settlement 1:N SettlementStructure
 ```
+
+For complete schema details, see `server/src/db/schema.ts`.
 
 ---
 
 ## Environment Variables
 
-Required in `.env`:
+Required in `server/.env`:
 
 ```env
 DATABASE_URL="postgresql://user:password@host:port/database"
@@ -103,14 +107,17 @@ DATABASE_URL="postgresql://user:password@host:port/database"
 **Solution**:
 
 ```bash
-# Check status
-npx prisma migrate status
+# From server directory
+cd server
 
-# Resolve failed migration
-npx prisma migrate resolve --rolled-back MIGRATION_NAME
+# Check Drizzle migration status
+npm run db:push --dry-run
 
-# OR mark as applied if it actually succeeded
-npx prisma migrate resolve --applied MIGRATION_NAME
+# If schema is out of sync, regenerate migration
+npm run db:generate
+
+# Apply to database
+npm run db:push
 ```
 
 ### Connection Issues
@@ -119,23 +126,26 @@ npx prisma migrate resolve --applied MIGRATION_NAME
 
 **Solutions**:
 
-1. Verify `DATABASE_URL` is correct
+1. Verify `DATABASE_URL` in `server/.env` is correct
 2. Check network/firewall rules
-3. Ensure database is running
-4. Verify credentials
+3. Ensure PostgreSQL is running
+4. Verify credentials and database exists
 
 ### Schema Out of Sync
 
-**Problem**: Prisma Client doesn't match database
+**Problem**: TypeScript types don't match database
 
 **Solution**:
 
 ```bash
-# Regenerate Prisma Client
-npx prisma generate
+# From server directory
+cd server
 
-# Pull latest schema from database
-npx prisma db pull
+# Regenerate types from schema
+npm run db:generate
+
+# If database schema is wrong, push the correct schema
+npm run db:push
 ```
 
 ---
@@ -143,11 +153,12 @@ npx prisma db pull
 ## Best Practices
 
 1. **Always backup before major migrations**
-2. **Test migrations in development first**
-3. **Use `migrate deploy` in production, never `migrate dev`**
-4. **Commit all migration files to version control**
-5. **Use transactions for data migrations**
-6. **Index frequently queried fields**
+2. **Test schema changes in development first**
+3. **All schema changes must be made in `server/src/db/schema.ts`**
+4. **Run `db:generate` after schema changes to update types**
+5. **Use Drizzle Studio to inspect data: `npm run db:studio`**
+6. **Use transactions for complex operations**
+7. **Index frequently queried fields**
 
 ---
 
@@ -157,32 +168,36 @@ npx prisma db pull
 
 The schema includes performance indexes on:
 
-- Region coordinates (`xCoord`, `yCoord`)
-- Tile relationships (`regionId`, `biomeId`)
-- Plot relationships (`tileId`)
-- Settlement lookups (`playerProfileId`, `plotId`)
+- Tile lookups (`worldId`, position coordinates)
+- Plot relationships (`tileId`, `settlementId`)
+- Settlement lookups (`playerProfileId`, `worldId`)
+- Structure queries (`settlementId`)
 
 ### Query Optimization
 
 ```typescript
-// ✅ Good - select only needed fields
-const world = await db.world.findUnique({
-	where: { id },
-	select: {
-		id: true,
-		name: true,
-		regions: {
-			select: { id: true, name: true }
-		}
-	}
-});
+// ✅ Good - use Drizzle query builder with specific fields
+import { db } from './db';
+import { settlements, settlementStorage } from './db/schema';
+import { eq } from 'drizzle-orm';
 
-// ❌ Bad - loads everything
-const world = await db.world.findUnique({
-	where: { id },
-	include: { regions: true }
-});
+const settlement = await db
+  .select({
+    id: settlements.id,
+    name: settlements.name,
+    food: settlementStorage.food,
+    water: settlementStorage.water
+  })
+  .from(settlements)
+  .leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
+  .where(eq(settlements.id, settlementId))
+  .limit(1);
+
+// ❌ Bad - selecting all fields when you only need a few
+const settlement = await db.select().from(settlements);
 ```
+
+For more query examples, see `server/src/db/queries.ts`.
 
 ---
 
@@ -190,7 +205,10 @@ const world = await db.world.findUnique({
 
 - [[Testing Guide]] - Learn about testing database operations
 - [[Server Architecture]] - How the server uses the database
-- [Prisma Documentation](https://www.prisma.io/docs) - Official Prisma docs
+- [Drizzle ORM Documentation](https://orm.drizzle.team/docs/overview) - Official Drizzle docs
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/) - PostgreSQL reference
+- `server/src/db/README.md` - Server-side database documentation
+- `server/src/db/schema.ts` - Complete schema definition
 
 ---
 
