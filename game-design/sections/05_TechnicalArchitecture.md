@@ -1,6 +1,12 @@
-## Technical Architecture
+# 5. Technical Architecture
 
-### System Diagram
+> **Navigation**: [<- Previous: Detailed Features](04_DetailedFeatureSpecifications.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Content & Balance ->](06_ContentBalance.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
+
+## System Diagram
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
@@ -660,3 +666,14 @@ GET/PUT/DELETE /api/players/:id
 - **Benefit**: Flexibility for disaster prep, commitment for long-term choices
 
 ---
+
+## See Also
+
+- **[<- Previous: Detailed Features](04_DetailedFeatureSpecifications.md)** - Feature implementations
+- **[Next: Content & Balance ->](06_ContentBalance.md)** - All balance values
+- **[Core Systems](03_CoreGameSystems.md)** - Game mechanics this implements
+- **[Server README](../../../server/README.md)** - Detailed server documentation
+
+---
+
+**Navigation**: [<- Previous: Detailed Features](04_DetailedFeatureSpecifications.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Content & Balance ->](06_ContentBalance.md)

@@ -1,6 +1,12 @@
-## Detailed Feature Specifications
+# 4. Detailed Feature Specifications
 
-### Feature 1: Resource Production
+> **Navigation**: [<- Previous: Core Systems](03_CoreGameSystems.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Technical Architecture ->](05_TechnicalArchitecture.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
+
+## Feature 1: Resource Production
 
 **Status**: ✅ Implemented
 
@@ -213,3 +219,14 @@ GET  /api/worlds/:id/status
 ```
 
 ---
+
+## See Also
+
+- **[<- Previous: Core Systems](03_CoreGameSystems.md)** - All game mechanics
+- **[Next: Technical Architecture ->](05_TechnicalArchitecture.md)** - Implementation details
+- **[Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current development status
+- **[Feature Spec Template](../../templates/FEATURE_SPEC_TEMPLATE.md)** - Template for new features
+
+---
+
+**Navigation**: [<- Previous: Core Systems](03_CoreGameSystems.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Technical Architecture ->](05_TechnicalArchitecture.md)

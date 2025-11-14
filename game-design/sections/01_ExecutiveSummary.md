@@ -1,6 +1,12 @@
-## Executive Summary
+# 1. Executive Summary
 
-### Game Concept
+> **Navigation**: [← Home](../HOME.md) | [📖 Table of Contents](../GDD-Table-of-Contents.md) | [Next: Game Overview →](02_GameOverview.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
+
+## Game Concept
 **Uncharted Lands** is a browser-based, persistent multiplayer settlement-building and resource management game. Players establish and grow settlements in a procedurally generated world, managing resources, population, structures, and eventually engaging in trade and diplomacy with other players.
 
 ### Core Pillars
@@ -22,3 +28,14 @@
 - **Population Dynamics**: Dynamic happiness, growth, immigration, and emigration systems
 
 ---
+
+## See Also
+
+- **[Next Section: Game Overview →](02_GameOverview.md)** - Player journey and session types
+- **[Core Systems →](03_CoreGameSystems.md)** - Detailed mechanics for all systems
+- **[Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current development status
+- **[Design Docs Guide](../DESIGN_DOCS_README.md)** - How to use these documents
+
+---
+
+**Navigation**: [← Home](../HOME.md) | [📖 Table of Contents](../GDD-Table-of-Contents.md) | [Next: Game Overview →](02_GameOverview.md)

@@ -1,6 +1,12 @@
-## Content & Balance
+# 6. Content & Balance
 
-### Resource Balance Table
+> **Navigation**: [<- Previous: Technical Architecture](05_TechnicalArchitecture.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: User Experience ->](07_UserExperience.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
+
+## Resource Balance Table
 
 | Resource | Base Rate | Common Uses | Storage Priority | Abundance |
 |----------|-----------|-------------|------------------|-----------|
