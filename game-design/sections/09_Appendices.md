@@ -1,4 +1,10 @@
-## Appendices
+# 9. Appendices
+
+> **Navigation**: [<- Previous: Future Roadmap](08_FutureRoadmap.md) | [Table of Contents](../GDD-Table-of-Contents.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
 
 ### A. Balance Formulas
 
@@ -43,3 +49,16 @@ See individual README files:
 **Document Maintained By**: Development Team  
 **Review Frequency**: Monthly or after major feature additions  
 **Next Review**: December 2025
+
+---
+
+## See Also
+
+- **[Content & Balance](06_ContentBalance.md)** - Full balance tables and formulas
+- **[Technical Architecture](05_TechnicalArchitecture.md)** - Configuration file locations
+- **[Future Roadmap](08_FutureRoadmap.md)** - Version history and planned features
+- **[GDD Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Contributing guidelines
+
+---
+
+**Navigation**: [<- Previous: Future Roadmap](08_FutureRoadmap.md) | [Table of Contents](../GDD-Table-of-Contents.md)

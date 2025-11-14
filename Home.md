@@ -10,26 +10,40 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 
 ### Game Design Documentation
 
-> **Primary Location**: All game design docs are published on the [GitHub Wiki](https://github.com/KungRaseri/uncharted-lands/wiki) for easy access.
+> **📖 Start Here**: [Design Docs Quick Start](game-design/DESIGN_DOCS_README.md) - Complete guide to using the game design documentation
 
-- **[Design Docs Quick Start](https://github.com/KungRaseri/uncharted-lands/wiki/Design-Docs-Quick-Start)** - Start here! Explains how to use the game design documentation
-- **[Game Design Document](https://github.com/KungRaseri/uncharted-lands/wiki/Game-Design-Document)** - Complete specifications for all game systems (1,200+ lines)
-  - Executive Summary & Core Pillars
-  - 7 Core Game Systems (Resources, Settlements, Population, Buildings, World, Game Loop, Multiplayer)
-  - Technical Architecture & Database Schema
-  - Content Balance & Formulas
-  - Future Roadmap
-- **[GDD Implementation Tracker](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Implementation-Tracker)** - Current status of all features (✅/🚧/📋)
+#### Core Documents
+
+- **[Game Design Document - Home](game-design/HOME.md)** - Landing page with overview and quick links
+- **[Table of Contents](game-design/GDD-Table-of-Contents.md)** - Comprehensive navigation to all GDD sections
+- **[Complete GDD](game-design/GAME_DESIGN_DOCUMENT.md)** - Full document (6,400+ lines, all sections in one file)
+
+#### GDD Sections (Recommended Reading Order)
+
+1. **[Executive Summary](game-design/sections/01_ExecutiveSummary.md)** - Game concept, core pillars, target audience, USPs
+2. **[Game Overview](game-design/sections/02_GameOverview.md)** - Player journey, session types, game flow
+3. **[Core Game Systems](game-design/sections/03_CoreGameSystems.md)** - 7 major systems (Resources, Settlements, Population, Building, World, Game Loop, Multiplayer)
+4. **[Detailed Feature Specifications](game-design/sections/04_DetailedFeatureSpecifications.md)** - 5 implemented features with code references
+5. **[Technical Architecture](game-design/sections/05_TechnicalArchitecture.md)** - System diagrams, tech stack, database schema, API structure
+6. **[Content & Balance](game-design/sections/06_ContentBalance.md)** - Balance tables, formulas, disaster mechanics, construction times
+7. **[User Experience](game-design/sections/07_UserExperience.md)** - UI/UX principles, screen layouts, accessibility, responsive design
+8. **[Future Roadmap](game-design/sections/08_FutureRoadmap.md)** - Development phases 1-6, timeline, priorities
+9. **[Appendices](game-design/sections/09_Appendices.md)** - Formulas, config files, contributing guidelines, version history
+
+#### Implementation & Planning
+
+- **[GDD Implementation Tracker](game-design/GDD_IMPLEMENTATION_TRACKER.md)** - Current status of all features (✅/🚧/📋)
   - What's implemented vs. planned
   - Priority actions for next sprints
   - Missing database tables and API endpoints
-- **[Feature Spec Template](https://github.com/KungRaseri/uncharted-lands/wiki/Feature-Spec-Template)** - Template for implementing new features
+- **[Feature Spec Template](game-design/templates/FEATURE_SPEC_TEMPLATE.md)** - Template for implementing new features
   - User stories and acceptance criteria
   - Database changes and API endpoints
   - Socket.IO events and game logic
   - Testing and rollout strategy
+- **[Document Breakdown Plan](game-design/DOCUMENT_BREAKDOWN_PLAN.md)** - How the GDD was organized into sections
 
-**Local Files**: Source markdown files are in [`docs/game-design/`](game-design/) for offline access and editing.
+**Local Files**: All game design docs are in [`docs/game-design/`](game-design/) for offline access and editing.
 
 ### Development Guides
 
@@ -157,11 +171,13 @@ uncharted-lands/
 
 ### When Implementing New Features
 
-Follow the **[Design Docs Quick Start](https://github.com/KungRaseri/uncharted-lands/wiki/Design-Docs-Quick-Start)** workflow:
+Follow the **[Design Docs Quick Start](game-design/DESIGN_DOCS_README.md)** workflow:
 
-1. **Check the GDD** - Review game design specifications in the [Game Design Document](https://github.com/KungRaseri/uncharted-lands/wiki/Game-Design-Document)
-2. **Check Implementation Status** - Verify feature isn't already implemented using the [Implementation Tracker](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Implementation-Tracker)
-3. **Create Feature Spec** - Copy the [Feature Spec Template](https://github.com/KungRaseri/uncharted-lands/wiki/Feature-Spec-Template) and fill in all sections
+1. **Check the GDD** - Review game design specifications:
+   - Start with [Table of Contents](game-design/GDD-Table-of-Contents.md)
+   - Read relevant section (e.g., [Core Game Systems](game-design/sections/03_CoreGameSystems.md))
+2. **Check Implementation Status** - Verify feature isn't already implemented using the [Implementation Tracker](game-design/GDD_IMPLEMENTATION_TRACKER.md)
+3. **Create Feature Spec** - Copy the [Feature Spec Template](game-design/templates/FEATURE_SPEC_TEMPLATE.md) to `docs/game-design/features/[feature-name].md` and fill in all sections
 4. **Implement** - Follow your spec, test as you go, commit frequently
 5. **Update Documentation** - Mark as ✅ in Implementation Tracker, update GDD if design changed
 
@@ -192,4 +208,4 @@ Follow the **[Design Docs Quick Start](https://github.com/KungRaseri/uncharted-l
 
 ---
 
-_Last updated: November 13, 2025_
+_Last updated: November 14, 2025_

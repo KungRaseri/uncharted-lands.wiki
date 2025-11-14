@@ -1047,3 +1047,14 @@ world-scale events that require the entire server to succeed."
 ```
 
 ---
+
+## See Also
+
+- **[Core Game Systems](03_CoreGameSystems.md)** - Detailed mechanics for resources, structures, population
+- **[Technical Architecture](05_TechnicalArchitecture.md)** - Implementation details for game systems
+- **[User Experience](07_UserExperience.md)** - How balance values are displayed to players
+- **[GDD Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current status of balance systems
+
+---
+
+**Navigation**: [<- Previous: Technical Architecture](05_TechnicalArchitecture.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: User Experience ->](07_UserExperience.md)

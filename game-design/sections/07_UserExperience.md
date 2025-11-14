@@ -1,6 +1,12 @@
-## User Experience
+# 7. User Experience
 
-### Onboarding Flow
+> **Navigation**: [<- Previous: Content & Balance](06_ContentBalance.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Future Roadmap ->](08_FutureRoadmap.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
+
+## Onboarding Flow
 
 **New Player Tutorial** (Future Implementation):
 ```
@@ -898,3 +904,14 @@ Toast notification (bottom-right, auto-dismiss):
 ```
 
 ---
+
+## See Also
+
+- **[Core Game Systems](03_CoreGameSystems.md)** - Game mechanics that drive the UI
+- **[Content & Balance](06_ContentBalance.md)** - Values and formulas displayed in the UI
+- **[Technical Architecture](05_TechnicalArchitecture.md)** - Frontend implementation details
+- **[Future Roadmap](08_FutureRoadmap.md)** - Planned UI/UX improvements
+
+---
+
+**Navigation**: [<- Previous: Content & Balance](06_ContentBalance.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Future Roadmap ->](08_FutureRoadmap.md)

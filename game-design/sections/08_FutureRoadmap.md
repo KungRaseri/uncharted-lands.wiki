@@ -1,4 +1,10 @@
-## Future Roadmap
+# 8. Future Roadmap
+
+> **Navigation**: [<- Previous: User Experience](07_UserExperience.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Appendices ->](09_Appendices.md)  
+> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Last Updated**: November 13, 2025
+
+---
 
 ### Phase 1: Foundation (✅ Complete)
 - ✅ Authentication system
@@ -133,3 +139,14 @@
   - Guild emblems and colors
 
 ---
+
+## See Also
+
+- **[GDD Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current status of all roadmap items
+- **[Core Game Systems](03_CoreGameSystems.md)** - Systems being expanded in future phases
+- **[Feature Spec Template](../templates/FEATURE_SPEC_TEMPLATE.md)** - Template for planning new features
+- **[Technical Architecture](05_TechnicalArchitecture.md)** - Technical foundation for future work
+
+---
+
+**Navigation**: [<- Previous: User Experience](07_UserExperience.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Appendices ->](09_Appendices.md)
