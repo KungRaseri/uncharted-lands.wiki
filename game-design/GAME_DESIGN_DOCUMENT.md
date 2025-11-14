@@ -876,15 +876,18 @@ interface PopulationState {
 }
 ```
 
-**Happiness Calculation**:
+**Happiness Calculation** *(Reweighted for PvE Focus)*:
 ```
 Happiness = Weighted Average of:
-  - Resource Sufficiency (35%): Do we have food/water?
-  - Housing Quality (25%): Is housing adequate?
-  - Morale Bonuses (20%): From entertainment structures
-  - Defense (15%): Are we protected?
-  - Other Factors (5%): Events, disasters, etc.
+  - Resource Sufficiency (30%): Do we have food/water?
+  - Housing Quality (20%): Is housing adequate?
+  - Disaster Preparedness (15%): Shelters, warnings, defenses
+  - Recent Trauma (15%): Penalty from recent disasters (decays over time)
+  - Morale Bonuses (15%): From entertainment structures
+  - NPC Relations (5%): Positive relations with NPCs
 ```
+
+**Note**: *Weights are subject to balance adjustments based on playtesting*
 
 **Growth Mechanics**:
 - **Base Growth**: 2% per hour at 100 happiness
@@ -912,6 +915,337 @@ Comfort Bonus:  1 housing unit per 3 people (+10 happiness)
 Luxury Bonus:   1 housing unit per 2 people (+20 happiness)
 ```
 
+#### 3.3 Population Assignment & Labor *(Planned)*
+
+**Structure Staffing System**:
+```typescript
+interface PopulationAssignment {
+  // Population as "Currency" for Structures
+  availablePopulation: number; // Unassigned population
+  assignedPopulation: number; // Working in structures
+  
+  // Structure Requirements
+  structureStaffing: {
+    FARM: { required: 2, bonus: '+10% production per worker' },
+    MINE: { required: 3, bonus: '+8% production per worker' },
+    RESEARCH_LAB: { required: 5, bonus: 'Required for research' },
+    HOSPITAL: { required: 3, bonus: 'Required for treatment' },
+    WATCHTOWER: { required: 2, bonus: 'Required for warnings' },
+    WORKSHOP: { required: 2, bonus: '+5% upgrade speed' }
+  };
+  
+  // Assignment Mechanics
+  onStructureBuild: 'AUTO_ASSIGN_IF_AVAILABLE', // Population moves to structure
+  onStructureDemolish: 'RETURN_TO_AVAILABLE', // Workers freed
+  insufficientPopulation: 'STRUCTURE_INACTIVE' // Need more people
+}
+```
+
+**Example**:
+```
+Settlement has 50 population:
+- 10 assigned to 5 Farms (2 per farm)
+- 9 assigned to 3 Mines (3 per mine)
+- 5 assigned to Research Lab
+- 3 assigned to Hospital
+- 2 assigned to Watchtower
+- 21 available (unemployed, can build more structures)
+
+If player builds another Farm:
+- Requires 2 population
+- If available population >= 2: Auto-assign and activate
+- If available population < 2: Structure built but INACTIVE until staffed
+```
+
+**Design Benefits**:
+- Creates natural population growth incentive
+- Limits how fast players can expand (need population)
+- Gives meaning to population beyond consumption
+- Simple abstraction (no complex job management UI)
+
+**Future Expansion** *(Not Implemented Initially)*:
+- Skilled population system (experience gains over time)
+- Manual worker reassignment
+- Population specialization (farmers, miners, scholars)
+- Training time when assigning to new roles
+
+#### 3.4 Disaster Impact on Population *(Planned)*
+
+**Immediate Disaster Effects**:
+```typescript
+interface DisasterImpact {
+  // Casualties
+  casualties: {
+    baseRate: number, // % of population affected (varies by disaster)
+    shelterReduction: number, // % saved by Emergency Shelters
+    hospitalReduction: number, // % saved by Hospitals (post-disaster)
+    finalCasualties: number // Actual population lost
+  };
+  
+  // Psychological Impact
+  trauma: {
+    happinessPenalty: number, // Immediate happiness drop (-10 to -50)
+    recoveryTime: number, // Hours to recover (with Relief Center)
+    withoutRelief: number // Hours to recover naturally (slower)
+  };
+  
+  // Emigration Spike
+  postDisasterEmigration: {
+    chance: number, // Chance per check (0.1 to 0.6)
+    affected: 'UNHAPPY_POPULATION', // Only unhappy people leave
+    duration: 48 // hours of elevated emigration
+  };
+}
+```
+
+**Disaster Severity Scale** *(Subject to Balance)*:
+```
+Minor Disaster:
+  - Casualties: 0-5% of population
+  - Happiness: -10
+  - Emigration Spike: +10% chance
+
+Moderate Disaster:
+  - Casualties: 5-15% of population
+  - Happiness: -20
+  - Emigration Spike: +25% chance
+
+Major Disaster:
+  - Casualties: 15-30% of population
+  - Happiness: -30
+  - Emigration Spike: +40% chance
+
+Catastrophic Disaster:
+  - Casualties: 30-60% of population
+  - Happiness: -50
+  - Emigration Spike: +60% chance
+```
+
+**Note**: *All values subject to playtesting and balance adjustments*
+
+**Sheltering & Protection Mechanics**:
+```typescript
+interface EvacuationSystem {
+  // Shelter Capacity Calculation
+  shelterCapacity: {
+    fromEmergencyShelters: 50, // per shelter structure
+    fromHousing: 'AUTOMATIC', // All houses provide shelter
+    fromSpecialStructures: 'VARIES' // Fortress, bunkers, etc.
+  };
+  
+  // Protection Logic
+  protection: {
+    sheltered: 'IMMUNE_TO_CASUALTIES', // 100% protected
+    unsheltered: 'FULL_CASUALTY_RISK', // Subject to disaster severity
+    hospital: 'TREATS_INJURED_AFTER' // Saves % of casualties post-disaster
+  };
+  
+  // Example Scenario
+  scenario: {
+    totalPopulation: 500,
+    shelterCapacity: 300, // 3x Emergency Shelters + housing
+    earthquake: {
+      baseCasualties: 0.2, // 20% casualty rate
+      shelteredPopulation: 300, // 0 casualties
+      unshelteredPopulation: 200, // 40 potential casualties (20% of 200)
+      hospitalTreats: 20, // Hospital saves 50% of 40
+      finalCasualties: 20, // 4% of total population
+      populationAfter: 480
+    }
+  };
+}
+```
+
+**Structure Staffing During Disasters**:
+- **Emergency Shelters**: Consume resources while sheltering (food, water)
+- **Hospitals**: Staff treats casualties, consumes herbs/water/food
+- **Watchtower**: Staff provides advance warning (if active)
+- **Disaster Command Center**: Coordinates response (requires staff)
+
+#### 3.5 Population Recovery & Resilience *(Planned)*
+
+**Post-Disaster Recovery Timeline**:
+```typescript
+interface RecoveryPhases {
+  // Phase 1: Immediate (0-24 hours)
+  immediate: {
+    casualties: 'COUNT_AND_REMOVE',
+    hospitalTreatment: 'SAVE_PERCENTAGE_IF_RESOURCES',
+    happinessDrop: 'APPLY_TRAUMA_PENALTY',
+    emigrationSpike: 'BEGIN_ELEVATED_CHANCE',
+    reliefDistribution: 'IF_RELIEF_CENTER_AVAILABLE',
+    structureStaffing: 'CASUALTIES_FREE_UP_POSITIONS'
+  };
+  
+  // Phase 2: Early Recovery (1-7 days)
+  earlyRecovery: {
+    happinessRecovery: '+5 per day (with Relief Center, slower without)',
+    emigrationSpike: 'CONTINUES_IF_HAPPINESS_<35',
+    rebuilding: 'PLAYER_REPAIRS_STRUCTURES',
+    allyAid: 'RECEIVE_RESOURCES_FROM_ALLIES',
+    restaffing: 'REASSIGN_POPULATION_TO_STRUCTURES'
+  };
+  
+  // Phase 3: Long-term Recovery (7-30 days)
+  longTermRecovery: {
+    happinessRecovery: '+2 per day',
+    immigrationReturns: 'IF_HAPPINESS_>60',
+    npcAid: 'NPC_SETTLEMENTS_OFFER_HELP',
+    normalOperations: 'RESUME_NORMAL_GROWTH_RATES'
+  };
+  
+  // Phase 4: Full Recovery (30+ days)
+  fullRecovery: {
+    traumaRemoved: true,
+    growthRateNormal: true,
+    reputationBonus: 'RESILIENCE_REPUTATION_GAINED'
+  };
+}
+```
+
+**Note**: *Recovery timelines subject to balance adjustments*
+
+**Settlement Resilience System** *(Planned)*:
+```typescript
+interface SettlementResilience {
+  // Resilience Score (0-100)
+  score: number;
+  
+  // Factors Increasing Resilience
+  positiveFactors: {
+    disastersSurvived: '+5 per disaster survived',
+    fullShelterCapacity: '+10 (100% population can be sheltered)',
+    hospitalAvailable: '+10',
+    reliefCenterAvailable: '+5',
+    disasterCommandCenter: '+15',
+    npcAllies: '+5 per Trusted NPC',
+    guildSupport: '+10 if in guild',
+    personalAlliances: '+5 per active ally'
+  };
+  
+  // Resilience Benefits
+  benefits: {
+    fasterRecovery: 'Happiness recovers faster',
+    lowerEmigration: 'Reduced emigration chance',
+    casualtyReduction: 'Slight casualty reduction',
+    fasterRebuild: 'Structure repairs complete faster',
+    reputationBonus: 'Higher resilience = better reputation'
+  };
+  
+  // Player Feedback
+  resilienceRatings: [
+    '0-20: Vulnerable - Disasters will devastate your settlement',
+    '21-40: Unprepared - Significant impact expected',
+    '41-60: Prepared - Can survive moderate disasters',
+    '61-80: Resilient - Strong disaster response capabilities',
+    '81-100: Fortress - Minimal impact from most disasters'
+  ]
+}
+```
+
+**Design Note**: *Resilience system provides long-term progression goal and player feedback on disaster preparedness. Specific bonuses and thresholds subject to balance testing.*
+
+#### 3.6 Population Contributions *(Planned)*
+
+**Temporary Population Assignments**:
+```typescript
+interface TemporaryAssignments {
+  // NPC Assistance Quests
+  npcHelpers: {
+    available: number, // Population willing to help NPCs
+    currentlyHelping: number, // On NPC quest
+    duration: '24-48 hours',
+    returnBonus: 'NPC relationship + resources',
+    requiresStructure: 'NPC_GUEST_QUARTERS'
+  };
+  
+  // Guild Projects
+  guildContributors: {
+    contributing: number, // Working on guild cooperative projects
+    effect: '+10% project completion speed per contributor',
+    duration: 'Until project complete',
+    requiresStructure: 'GUILD_OUTPOST or GUILD_HEADQUARTERS'
+  };
+  
+  // Disaster Response Teams (Future)
+  disasterTeams: {
+    rescueTeams: 'Search for survivors post-disaster',
+    rebuilders: 'Repair damaged structures faster',
+    medics: 'Assist hospitals with casualties'
+  };
+}
+```
+
+**Mechanics**:
+- **Temporary assignments reduce available population** (can't build new structures)
+- **Assignments are voluntary** (happiness affects willingness)
+- **Returns with rewards** (resources, reputation, experience)
+- **Can be recalled early** (with penalties)
+
+#### 3.7 Happiness Factor Details *(For Implementation)*
+
+**Resource Sufficiency (30%)**:
+```
+Food/Water Reserves:
+  7+ days:     +10 happiness
+  3-7 days:    +5 happiness
+  1-3 days:    0 happiness
+  <1 day:      -15 happiness
+  Empty:       -30 happiness
+```
+
+**Housing Quality (20%)**:
+```
+Housing Ratio (units per person):
+  1:2 (Luxury):    +20 happiness
+  1:3 (Comfort):   +10 happiness
+  1:5 (Adequate):  +5 happiness
+  1:7+ (Crowded):  -5 happiness
+  Homeless:        -20 happiness
+```
+
+**Disaster Preparedness (15%)**:
+```
+Shelter Capacity:
+  100% coverage:    +15 happiness
+  50-99% coverage:  +10 happiness
+  10-49% coverage:  +5 happiness
+  <10% coverage:    0 happiness
+
+Warning Systems:     +5 (if active Watchtower/Meteorology)
+Hospital Available:  +5
+```
+
+**Recent Trauma (15%)**:
+```
+Time Since Last Disaster:
+  30+ days:    0 (no penalty)
+  7-30 days:   -5 happiness
+  2-7 days:    -15 happiness
+  <2 days:     -30 happiness
+  Multiple (2+ in 7 days): -50 happiness
+```
+
+**Morale Bonuses (15%)**:
+```
+Entertainment Structures (Future):
+  Tavern:      +5 happiness
+  Temple:      +5 happiness
+  Park:        +3 happiness
+  Festival:    +10 happiness (temporary event)
+```
+
+**NPC Relations (5%)**:
+```
+NPC Relationships:
+  3+ Trusted NPCs:  +5 happiness
+  1-2 Allied NPCs:  +3 happiness
+  Any Friendly:     +1 happiness
+  Any Hostile:      -5 happiness
+```
+
+**Note**: *All happiness values subject to balance adjustments during playtesting*
+
 ---
 
 ### 4. Building & Construction System
@@ -930,7 +1264,96 @@ Luxury Bonus:   1 housing unit per 2 people (+20 happiness)
 - Upgradeable (Level 1-10)
 - Can be demolished for 50% refund
 
-#### 4.2 Construction Process
+#### 4.2 Construction Time System *(Planned)*
+
+**Time-Based Construction**:
+```typescript
+interface ConstructionTiming {
+  // Tier 1: Basic Structures (Instant - 5 minutes)
+  tier1: {
+    TENT: 0, // Instant
+    FARM: 180, // 3 minutes
+    LUMBER_MILL: 180,
+    QUARRY: 180,
+    MINE: 240, // 4 minutes
+    STORAGE: 300 // 5 minutes
+  };
+  
+  // Tier 2: Intermediate Structures (5-30 minutes)
+  tier2: {
+    HOUSE: 600, // 10 minutes
+    WORKSHOP: 900, // 15 minutes
+    MARKETPLACE: 1800, // 30 minutes
+    NPC_EMBASSY: 1200 // 20 minutes
+  };
+  
+  // Tier 3: Advanced Structures (30min - 4 hours)
+  tier3: {
+    TOWN_HALL: 3600, // 1 hour
+    RESEARCH_LAB: 5400, // 1.5 hours
+    HOSPITAL: 7200, // 2 hours
+    LIBRARY: 3600, // 1 hour
+    RELIEF_CENTER: 4800, // 1.3 hours
+    DISASTER_COMMAND_CENTER: 14400 // 4 hours
+  };
+  
+  // Tier 4: Disaster Defense (2-8 hours)
+  tier4: {
+    EMERGENCY_SHELTER: 7200, // 2 hours
+    WATCHTOWER: 10800, // 3 hours
+    SEISMOLOGY_STATION: 21600, // 6 hours
+    METEOROLOGY_CENTER: 21600, // 6 hours
+    TRADE_CARAVAN_STATION: 7200 // 2 hours
+  };
+  
+  // Tier 5: Guild & Specialization (12 hours - 30 days)
+  tier5: {
+    GUILD_HEADQUARTERS: 86400, // 24 hours
+    GUILD_OUTPOST: 7200, // 2 hours
+    GUILD_WORKSHOP: 43200, // 12 hours
+    GUILD_MONUMENT: 2592000, // 30 days (cooperative project)
+    ALLIANCE_PAVILION: 28800, // 8 hours
+    
+    // Specialization Structures (12-24 hours)
+    ADVANCED_GREENHOUSE: 43200, // 12 hours
+    DEEP_MINING_COMPLEX: 57600, // 16 hours
+    FORTRESS: 86400, // 24 hours
+    GRAND_MARKET: 43200, // 12 hours
+    ADVANCED_ACADEMY: 57600 // 16 hours
+  };
+  
+  // Speed Modifiers
+  modifiers: {
+    WORKSHOP_BONUS: 0.1, // +10% faster construction
+    GUILD_WORKSHOP: 0.2, // +20% faster for guild projects
+    EMERGENCY_MODE: 2.0 // 2x faster for disaster structures during crisis
+  };
+}
+```
+
+**Construction Queue System**:
+```typescript
+interface ConstructionQueue {
+  maxSimultaneous: 3, // Can build 3 structures at once
+  queueSize: 10, // Can queue up to 10 structures
+  
+  queueManagement: {
+    reorder: true, // Can reorder queue
+    cancel: true, // Can cancel with 50% refund if not started
+    pause: false, // Cannot pause once started
+    rush: false // Cannot pay to speed up (no pay-to-win)
+  };
+  
+  multipleSettlements: {
+    independentQueues: true, // Each settlement has own queue
+    sharedWorkers: false // Workers don't move between settlements
+  };
+}
+```
+
+**Note**: *Construction times subject to balance adjustments during playtesting*
+
+#### 4.3 Construction Process
 
 ```
 1. SELECT STRUCTURE
@@ -938,47 +1361,488 @@ Luxury Bonus:   1 housing unit per 2 people (+20 happiness)
 2. VALIDATE REQUIREMENTS
    - Area available?
    - Resources available?
-   - Prerequisites met?
+   - Population available? (for staffing)
+   - Prerequisites met? (buildings, tech)
    ↓
 3. DEDUCT RESOURCES
    ↓
-4. CREATE STRUCTURE RECORD
+4. ASSIGN POPULATION (if required)
    ↓
-5. APPLY MODIFIERS
+5. ADD TO CONSTRUCTION QUEUE
    ↓
-6. BROADCAST UPDATE (Socket.IO)
+6. WAIT FOR COMPLETION (time-based)
+   ↓
+7. APPLY MODIFIERS
+   ↓
+8. BROADCAST UPDATE (Socket.IO)
 ```
 
-#### 4.3 Structure Costs & Requirements
+#### 4.4 Prerequisites System *(Planned)*
 
-**Tier 1 (Early Game)**:
 ```typescript
-TENT:     { wood: 10, stone: 0, ore: 0 }
-FARM:     { wood: 20, stone: 10, ore: 0 }
-WAREHOUSE: { wood: 40, stone: 20, ore: 0 }
+interface StructurePrerequisites {
+  // Basic Structures (No Prerequisites)
+  noRequirements: [
+    'TENT', 'FARM', 'LUMBER_MILL', 'QUARRY', 'MINE', 
+    'STORAGE', 'HOUSE'
+  ];
+  
+  // Intermediate Structures (Building Prerequisites)
+  buildingRequired: {
+    WORKSHOP: { requires: ['TOWN_HALL'] },
+    MARKETPLACE: { requires: ['TOWN_HALL'] },
+    LIBRARY: { requires: ['RESEARCH_LAB'] },
+    GUILD_WORKSHOP: { requires: ['GUILD_HEADQUARTERS'] },
+    GUILD_MONUMENT: { requires: ['GUILD_HEADQUARTERS_TIER_3'] },
+    IRRIGATION_NETWORK: { requires: ['ADVANCED_GREENHOUSE'] }
+  };
+  
+  // Advanced Structures (Tech Prerequisites)
+  techRequired: {
+    EMERGENCY_SHELTER: { tech: 'BASIC_SHELTER_TECH' },
+    HOSPITAL: { tech: 'EMERGENCY_MEDICINE_TECH' },
+    RELIEF_CENTER: { tech: 'BASIC_SHELTER_TECH' },
+    WATCHTOWER: { tech: 'WEATHER_PREDICTION_TECH' },
+    SEISMOLOGY_STATION: { tech: ['SEISMIC_ANALYSIS_TECH', 'RESEARCH_LAB'] },
+    METEOROLOGY_CENTER: { tech: ['WEATHER_PREDICTION_TECH', 'RESEARCH_LAB'] },
+    DISASTER_COMMAND_CENTER: { tech: 'DISASTER_COORDINATION_TECH' },
+    NPC_GUEST_QUARTERS: { tech: 'NPC_EMBASSY' }
+  };
+  
+  // Specialization Structures (Multi-Requirement)
+  complexRequirements: {
+    ADVANCED_GREENHOUSE: {
+      building: 'RESEARCH_LAB',
+      tech: 'AGRICULTURAL_TECH',
+      population: 50 // Minimum population
+    },
+    DEEP_MINING_COMPLEX: {
+      building: 'RESEARCH_LAB',
+      tech: 'ADVANCED_MINING_TECH',
+      population: 50
+    },
+    FORTRESS: {
+      building: 'RESEARCH_LAB',
+      tech: 'FORTIFICATION_TECH',
+      population: 100
+    },
+    GRAND_MARKET: {
+      building: 'MARKETPLACE',
+      tech: 'COMMERCE_TECH',
+      population: 75
+    },
+    ADVANCED_ACADEMY: {
+      building: ['RESEARCH_LAB', 'LIBRARY'],
+      tech: 'ADVANCED_LEARNING_TECH',
+      population: 100
+    }
+  };
+}
 ```
 
-**Tier 2 (Mid Game)**:
+**Validation Logic**:
 ```typescript
-HOUSE:       { wood: 50, stone: 20, ore: 0 }
-WORKSHOP:    { wood: 60, stone: 60, ore: 30 }
-MARKETPLACE: { wood: 120, stone: 80, ore: 0 }
+function validateConstruction(
+  structure: StructureType, 
+  settlement: Settlement
+): ValidationResult {
+  // 1. Check resources available
+  if (!hasResources(settlement, structure.cost)) {
+    return { valid: false, reason: 'Insufficient resources' };
+  }
+  
+  // 2. Check population available (if required)
+  if (structure.populationRequired > settlement.availablePopulation) {
+    return { 
+      valid: false, 
+      reason: `Requires ${structure.populationRequired} available population` 
+    };
+  }
+  
+  // 3. Check prerequisite buildings
+  if (structure.prerequisiteBuildings) {
+    if (!hasBuildings(settlement, structure.prerequisiteBuildings)) {
+      return { 
+        valid: false, 
+        reason: `Requires ${structure.prerequisiteBuildings.join(', ')}` 
+      };
+    }
+  }
+  
+  // 4. Check prerequisite tech
+  if (structure.prerequisiteTech) {
+    if (!hasTech(settlement.player, structure.prerequisiteTech)) {
+      return { 
+        valid: false, 
+        reason: `Requires ${structure.prerequisiteTech} technology` 
+      };
+    }
+  }
+  
+  // 5. Check specialization limits
+  if (structure.category === 'SPECIALIZATION') {
+    if (settlement.hasSpecialization) {
+      return { 
+        valid: false, 
+        reason: 'Settlement already specialized (de-specialize first)' 
+      };
+    }
+  }
+  
+  // 6. Check unique limits
+  if (structure.unique && hasStructure(settlement, structure.type)) {
+    return { 
+      valid: false, 
+      reason: 'Only one per settlement allowed' 
+    };
+  }
+  
+  // 7. Check construction queue space
+  if (settlement.constructionQueue.length >= 10) {
+    return { 
+      valid: false, 
+      reason: 'Construction queue full (max 10)' 
+    };
+  }
+  
+  return { valid: true };
+}
 ```
 
-**Tier 3 (Late Game)**:
+#### 4.5 Structure Damage & Repair System *(Planned)*
+
+**Hybrid Damage Model** (Threshold-Based with Variance):
 ```typescript
-TOWN_HALL:  { wood: 200, stone: 150, ore: 50 }
-BARRACKS:   { wood: 100, stone: 80, ore: 20 }
-WALL:       { stone: 100, ore: 30 }
+interface StructureDamageSystem {
+  // Base damage calculation
+  damageFormula: 'SEVERITY - PREPAREDNESS ± 20% variance',
+  
+  // Structure Health
+  maxHealth: 100,
+  currentHealth: number, // 0-100
+  
+  // Damage Calculation
+  onDisaster: {
+    step1: 'Calculate base damage (disaster severity)',
+    step2: 'Subtract settlement preparedness',
+    step3: 'Apply ±20% random variance',
+    step4: 'Apply structure-specific resistances',
+    step5: 'Clamp to 0-100 range'
+  };
+  
+  // Example: Major Earthquake (Severity 60)
+  examples: {
+    unpreparedSettlement: {
+      baseDamage: 60,
+      preparedness: 0,
+      netDamage: 60,
+      variance: '48-72%', // 60 ± 20%
+      guarantee: 'ALWAYS_DAMAGED'
+    },
+    
+    preparedSettlement: {
+      baseDamage: 60,
+      preparedness: 30, // Shelters, warnings
+      netDamage: 30,
+      variance: '24-36%', // 30 ± 20%
+      guarantee: 'ALWAYS_DAMAGED'
+    },
+    
+    fortifiedSettlement: {
+      baseDamage: 60,
+      preparedness: 50, // Fortress specialization
+      netDamage: 10,
+      variance: '0-18%', // 10 ± 20%, can avoid damage!
+      guarantee: 'MINOR_DISASTERS_AVOIDABLE'
+    }
+  };
+  
+  // Structure-Specific Resistances
+  resistances: {
+    SEISMIC_FOUNDATION: { earthquake: -0.6 }, // 60% less earthquake damage
+    FIRE_RESISTANT_WOOD: { fire: -0.7 }, // From special resource
+    FORTRESS: { all: -0.3 }, // 30% less all damage
+    ADVANCED_GREENHOUSE: { drought: -0.4 }, // 40% less drought damage
+    DEEP_MINING_COMPLEX: { earthquake: -0.2 } // But +40% vulnerability!
+  };
+}
 ```
 
-#### 4.4 Upgrade System *(Partially Implemented)*
+**Performance Impact by Health**:
+```typescript
+interface HealthEffects {
+  pristine: {
+    range: '95-100%',
+    effectiveness: 1.0, // 100% performance
+    label: 'Pristine'
+  },
+  excellent: {
+    range: '80-94%',
+    effectiveness: 0.95, // 95% performance
+    label: 'Excellent Condition'
+  },
+  good: {
+    range: '60-79%',
+    effectiveness: 0.85, // 85% performance
+    label: 'Good Condition'
+  },
+  damaged: {
+    range: '40-59%',
+    effectiveness: 0.60, // 60% performance
+    label: 'Damaged'
+  },
+  poor: {
+    range: '20-39%',
+    effectiveness: 0.25, // 25% performance
+    label: 'Poor Condition'
+  },
+  critical: {
+    range: '1-19%',
+    effectiveness: 0.10, // 10% performance
+    label: 'Critical'
+  },
+  destroyed: {
+    range: '0%',
+    effectiveness: 0.0, // Non-functional
+    label: 'Destroyed'
+  }
+}
+```
+
+**Repair System** (Disaster-Dependent Costs):
+```typescript
+interface RepairSystem {
+  // Cost depends on damage source
+  disasterCostMultipliers: {
+    // Easy to repair (localized damage)
+    fire: 0.15, // 15% of original cost per 10% health
+    storm: 0.20, // 20% (water damage, roof repairs)
+    
+    // Moderate to repair (structural damage)
+    earthquake: 0.25, // 25% (foundation cracks)
+    flood: 0.30, // 30% (water + mud + structural)
+    drought: 0.20, // 20% (infrastructure stress)
+    
+    // Hard to repair (extensive damage)
+    tornado: 0.35, // 35% (scattered debris)
+    tsunami: 0.40, // 40% (water + debris + structural)
+    catastrophic: 0.50 // 50% (may be cheaper to rebuild)
+  };
+  
+  // Automatic Repair (Slow)
+  passiveRepair: {
+    rate: 1, // 1% health per hour
+    requires: 'WORKSHOP',
+    cost: 'FREE'
+  };
+  
+  // Manual Repair (Immediate)
+  activeRepair: {
+    time: 'INSTANT',
+    costFormula: 'original_cost × disaster_multiplier × (health_restored / 10)',
+    requires: 'WORKSHOP'
+  };
+  
+  // Emergency Repair Discount (Post-Disaster)
+  emergencyRepair: {
+    available: '48 hours after disaster',
+    discount: 0.5, // 50% cheaper
+    priority: 'CRITICAL_STRUCTURES_FIRST',
+    allyAssistance: 'ALLIES_CAN_SEND_RESOURCES'
+  };
+  
+  // Example: Hospital Damaged by Different Disasters
+  examples: {
+    hospital: { wood: 500, stone: 300, ore: 100 },
+    
+    // Fire damage (30% health lost)
+    fireDamage: {
+      healthLost: 30,
+      costMultiplier: 0.15,
+      repairCost: {
+        wood: 225, // 500 × 0.15 × 3
+        stone: 135,
+        ore: 45
+      },
+      percentOfOriginal: '45%'
+    },
+    
+    // Earthquake damage (30% health lost)
+    earthquakeDamage: {
+      healthLost: 30,
+      costMultiplier: 0.25,
+      repairCost: {
+        wood: 375, // 500 × 0.25 × 3
+        stone: 225,
+        ore: 75
+      },
+      percentOfOriginal: '75%'
+    },
+    
+    // Catastrophic damage (50% health lost)
+    catastrophicDamage: {
+      healthLost: 50,
+      costMultiplier: 0.50,
+      repairCost: {
+        wood: 1250, // 500 × 0.50 × 5
+        stone: 750,
+        ore: 250
+      },
+      percentOfOriginal: '250%',
+      recommendation: 'Consider demolishing and rebuilding instead'
+    }
+  };
+}
+```
+
+**Structure Health Display** (Hybrid Visual + Details):
+```typescript
+interface HealthDisplay {
+  // Default Glance View (Visual Only)
+  glanceView: {
+    colorIndicator: {
+      green: '80-100% health',
+      yellow: '40-79% health',
+      red: '1-39% health',
+      gray: '0% health (destroyed)'
+    },
+    icon: 'Structural integrity icon with color',
+    animation: {
+      pristine: 'No effects',
+      damaged: 'Cracks visible, slight smoke',
+      critical: 'Heavy cracks, smoke, debris',
+      destroyed: 'Rubble only'
+    }
+  };
+  
+  // Detailed Hover/Click View
+  detailView: {
+    exactHealth: '73%',
+    healthLabel: 'Good Condition',
+    functionalityPenalty: '-15% effectiveness',
+    repairCost: { wood: 150, stone: 90, ore: 30 },
+    damageSource: 'Earthquake (2 days ago)',
+    repairTime: 'Instant (with Workshop)',
+    recommendation: 'Repair soon to restore full functionality'
+  };
+  
+  // Priority Alerts
+  alerts: {
+    critical: '⚠️ Structure critically damaged! Repair immediately.',
+    warning: '⚡ Structure damaged. Functionality reduced.',
+    destroyed: '💀 Structure destroyed. Rebuild or clear debris.'
+  };
+}
+```
+
+**Note**: *All damage values, costs, and thresholds subject to balance testing*
+
+#### 4.6 Emergency Construction *(Planned)*
+
+**Fast-Track Building During Disasters**:
+```typescript
+interface EmergencyConstruction {
+  // When Available
+  trigger: 'DISASTER_WARNING_ISSUED',
+  duration: '24 hours before + 72 hours after disaster',
+  
+  // Eligible Structures (Disaster Response Only)
+  allowedStructures: {
+    EMERGENCY_SHELTER: {
+      speedMultiplier: 2.0, // 2x faster (1 hour instead of 2)
+      costMultiplier: 2.5 // 2.5x resource cost
+    },
+    HOSPITAL: {
+      speedMultiplier: 2.0,
+      costMultiplier: 2.5
+    },
+    RELIEF_CENTER: {
+      speedMultiplier: 2.0,
+      costMultiplier: 2.0 // Slightly cheaper
+    },
+    HOUSING: {
+      speedMultiplier: 1.5, // 1.5x faster (post-disaster homelessness)
+      costMultiplier: 1.5
+    }
+  };
+  
+  // Restrictions
+  restrictions: {
+    cannotRush: [
+      'SPECIALIZATION', 
+      'GUILD_STRUCTURES', 
+      'RESEARCH', 
+      'WATCHTOWER' // Can't rush warnings
+    ],
+    queuePriority: 'EMERGENCY_STRUCTURES_JUMP_QUEUE',
+    populationRequired: 'NORMAL', // Still need workers
+    workshopBonus: 'STACKS' // Workshop bonus still applies
+  };
+  
+  // Use Case Example
+  scenario: {
+    situation: 'Earthquake warning issued, player has no shelters',
+    action: 'Player builds Emergency Shelter (emergency mode)',
+    normalCost: { wood: 300, stone: 200 },
+    emergencyCost: { wood: 750, stone: 500 }, // 2.5x cost
+    normalTime: 7200, // 2 hours
+    emergencyTime: 3600, // 1 hour
+    benefit: 'Shelter ready before earthquake hits, saves 50 population',
+    tradeoff: 'Expensive but critical for survival'
+  };
+}
+```
+
+#### 4.7 Structure Costs & Requirements
+
+**Tier 1 (Early Game - 0-10 minutes)**:
+```typescript
+TENT:     { wood: 10, stone: 0, ore: 0, time: 0, population: 0 }
+FARM:     { wood: 20, stone: 10, ore: 0, time: 180, population: 2 }
+WAREHOUSE: { wood: 40, stone: 20, ore: 0, time: 300, population: 0 }
+```
+
+**Tier 2 (Mid Game - 10-30 minutes)**:
+```typescript
+HOUSE:       { wood: 50, stone: 20, ore: 0, time: 600, population: 0 }
+WORKSHOP:    { wood: 60, stone: 60, ore: 30, time: 900, population: 2 }
+MARKETPLACE: { wood: 120, stone: 80, ore: 0, time: 1800, population: 0 }
+```
+
+**Tier 3 (Late Game - 1-4 hours)**:
+```typescript
+TOWN_HALL:  { wood: 200, stone: 150, ore: 50, time: 3600, population: 0 }
+RESEARCH_LAB: { wood: 500, stone: 400, ore: 200, time: 5400, population: 5 }
+HOSPITAL: { wood: 500, stone: 300, ore: 100, time: 7200, population: 3 }
+```
+
+**Tier 4 (Disaster Defense - 2-8 hours)**:
+```typescript
+EMERGENCY_SHELTER: { wood: 300, stone: 200, ore: 0, time: 7200, population: 0 }
+WATCHTOWER: { wood: 200, stone: 150, ore: 0, time: 10800, population: 2 }
+SEISMOLOGY_STATION: { wood: 600, stone: 500, ore: 300, time: 21600, population: 3 }
+```
+
+**Note**: *All costs and times subject to balance adjustments*
+
+#### 4.8 Upgrade System *(Partially Implemented)*
 
 **Mechanics**:
 - Each level increases effectiveness by 20-30%
 - Cost scales exponentially (Level N cost = Base × 1.5^N)
-- Max level depends on structure type
-- Upgrade time TBD (instant vs. timed construction)
+- Max level depends on structure type (5 for extractors, 10 for buildings)
+- Upgrade time = 50% of original construction time
+- Upgrades can be queued like construction
+
+**Example**: House Upgrade Progression
+```typescript
+House: {
+  level1: { cost: { wood: 50, stone: 20 }, capacity: 5, time: 600 },
+  level2: { cost: { wood: 75, stone: 30 }, capacity: 7, time: 300 },
+  level3: { cost: { wood: 113, stone: 45 }, capacity: 9, time: 450 },
+  level4: { cost: { wood: 169, stone: 68 }, capacity: 12, time: 675 }
+}
+```
 
 ---
 
@@ -1068,15 +1932,389 @@ Massive: 1000x1000 tiles (1,000,000 tiles)
 
 #### 5.3 Biomes & Terrain
 
-| Biome | Climate | Resources | Building Bonus | Challenges |
-|-------|---------|-----------|----------------|------------|
-| **Grassland** | Temperate | Food++, Water+ | None | Balanced |
-| **Forest** | Temperate | Wood+++, Food+ | Wood cost -20% | Limited farming |
-| **Desert** | Arid | Stone++, Ore+ | Heat resistance needed | Water scarcity |
-| **Mountain** | Cold | Stone+++, Ore+++ | Defense +20% | Food scarcity |
-| **Tundra** | Arctic | Pelts++, Ore+ | Heating required | Harsh conditions |
-| **Swamp** | Humid | Herbs+++, Water++ | Disease risk | Building difficult |
-| **Ocean** | N/A | Fish+++, Trade | Naval structures only | No land building |
+| Biome | Climate | Resources | Building Bonus | Disaster Risk | Notes |
+|-------|---------|-----------|----------------|---------------|-------|
+| **Grassland** | Temperate | Food++, Water+ | None | Balanced | Standard difficulty, good starter biome |
+| **Forest** | Temperate | Wood+++, Food+ | Wood cost -20% | Balanced | Fire risk offset by abundant wood |
+| **Desert** | Arid | Stone++, Ore+ | Heat resistance needed | High Risk | Extreme: Water scarcity, harsh disasters |
+| **Mountain** | Cold | Stone+++, Ore+++ | Defense +20% | High Risk | Extreme: Seismic activity, high ore rewards |
+| **Tundra** | Arctic | Pelts++, Ore+ | Heating required | Balanced | Cold disasters, manageable with prep |
+| **Swamp** | Humid | Herbs+++, Water++ | Disease risk | Balanced | Disease risk offset by herb abundance |
+| **Coastal** | Temperate | Fish+++, Trade | Naval structures | High Risk | Extreme: Tsunami/hurricane, trade benefits |
+| **Ocean** | N/A | Fish+++, Trade | Naval structures only | Low Risk | No land disasters, but limited building |
+
+**Biome Balance Philosophy**:
+- **Balanced Biomes** (Grassland, Forest, Tundra, Swamp): Equal total disaster risk, different types
+- **High Risk/High Reward** (Desert, Mountain, Coastal): More dangerous but better resources/bonuses
+- **Safe Haven** (Ocean): Fewest disasters but limited settlement options
+
+#### 5.4 Disaster System *(Planned)*
+
+**Disaster Categories**:
+```typescript
+interface DisasterSystem {
+  // Disaster Types
+  categories: {
+    NATURAL: ['EARTHQUAKE', 'FLOOD', 'DROUGHT', 'WILDFIRE', 'TSUNAMI'],
+    WEATHER: ['HURRICANE', 'TORNADO', 'BLIZZARD', 'HEATWAVE'],
+    BIOLOGICAL: ['PLAGUE', 'LOCUST_SWARM', 'BLIGHT'],
+    GEOLOGICAL: ['VOLCANIC_ERUPTION', 'LANDSLIDE', 'SINKHOLE'],
+    CATASTROPHIC: ['MEGAQUAKE', 'SUPERSTORM', 'APOCALYPSE_EVENT'] // Late game
+  };
+  
+  // Disaster Frequency (World Template Dependent)
+  frequency: {
+    RARE: '1 disaster per 7-14 days per region',
+    NORMAL: '1 disaster per 3-7 days per region',
+    FREQUENT: '1 disaster per 1-3 days per region'
+  };
+  
+  // Severity Scale (0-100)
+  severity: {
+    MILD: '0-25: Minor inconvenience, minimal casualties',
+    MODERATE: '26-50: Significant damage, moderate casualties',
+    MAJOR: '51-75: Heavy damage, major casualties',
+    CATASTROPHIC: '76-100: Devastating damage, massive casualties'
+  };
+  
+  // Trigger System
+  triggers: {
+    RANDOM: 'Probabilistic based on world template',
+    BIOME_BASED: 'Certain biomes trigger specific disasters',
+    CASCADING: 'One disaster can trigger another (future expansion)',
+    SEASONAL: 'Some disasters more likely in certain seasons (future)',
+    PLAYER_TRIGGERED: 'Extreme resource depletion triggers droughts (future)'
+  };
+}
+```
+
+**Note**: *Disaster frequencies subject to balance adjustments during playtesting*
+
+**Biome-Specific Disaster Vulnerabilities**:
+```typescript
+interface BiomeDisasterMap {
+  // BALANCED BIOMES (Equal total risk, different types)
+  GRASSLAND: {
+    highRisk: ['DROUGHT', 'TORNADO', 'LOCUST_SWARM'],
+    moderateRisk: ['FLOOD', 'WILDFIRE', 'HEATWAVE'],
+    lowRisk: ['EARTHQUAKE', 'TSUNAMI'],
+    totalRiskScore: 60,
+    notes: 'Well-rounded biome, moderate vulnerability to most disasters'
+  };
+  
+  FOREST: {
+    highRisk: ['WILDFIRE', 'INSECT_PLAGUE', 'BLIGHT'],
+    moderateRisk: ['FLOOD', 'TORNADO', 'DROUGHT'],
+    lowRisk: ['EARTHQUAKE', 'TSUNAMI', 'HEATWAVE'],
+    totalRiskScore: 60,
+    notes: 'Fire catastrophic but wood abundance helps recovery'
+  };
+  
+  TUNDRA: {
+    highRisk: ['BLIZZARD', 'EXTREME_COLD', 'AVALANCHE'],
+    moderateRisk: ['EARTHQUAKE', 'PLAGUE'],
+    lowRisk: ['WILDFIRE', 'DROUGHT', 'HEATWAVE'],
+    totalRiskScore: 60,
+    notes: 'Cold-related disasters, population survival critical'
+  };
+  
+  SWAMP: {
+    highRisk: ['FLOOD', 'PLAGUE', 'INSECT_SWARM'],
+    moderateRisk: ['WILDFIRE', 'BLIGHT', 'SINKHOLE'],
+    lowRisk: ['DROUGHT', 'EARTHQUAKE', 'TORNADO'],
+    totalRiskScore: 60,
+    notes: 'Disease outbreaks dangerous, herb resources help treatment'
+  };
+  
+  // HIGH RISK / HIGH REWARD BIOMES
+  DESERT: {
+    highRisk: ['DROUGHT', 'SANDSTORM', 'EXTREME_HEAT', 'LOCUST_SWARM'],
+    moderateRisk: ['SINKHOLE', 'WILDFIRE'],
+    lowRisk: ['FLOOD', 'TSUNAMI', 'BLIZZARD'],
+    totalRiskScore: 85,
+    notes: 'EXTREME: Harsh disasters, water scarcity lethal. Reward: Stone/Ore abundant'
+  };
+  
+  MOUNTAIN: {
+    highRisk: ['EARTHQUAKE', 'AVALANCHE', 'LANDSLIDE', 'VOLCANIC_ERUPTION'],
+    moderateRisk: ['BLIZZARD', 'WILDFIRE'],
+    lowRisk: ['FLOOD', 'TORNADO', 'DROUGHT'],
+    totalRiskScore: 85,
+    notes: 'EXTREME: Frequent seismic activity, structural damage. Reward: Ore+++, Defense bonus'
+  };
+  
+  COASTAL: {
+    highRisk: ['TSUNAMI', 'HURRICANE', 'FLOOD', 'STORM_SURGE'],
+    moderateRisk: ['EARTHQUAKE', 'TORNADO', 'WILDFIRE'],
+    lowRisk: ['DROUGHT', 'BLIZZARD'],
+    totalRiskScore: 85,
+    notes: 'EXTREME: Water-based catastrophes. Reward: Fish+++, trade routes, naval access'
+  };
+  
+  // LOW RISK BIOME
+  OCEAN: {
+    highRisk: [], // No land disasters
+    moderateRisk: ['HURRICANE', 'STORM'], // Affects naval structures only
+    lowRisk: ['TSUNAMI'], // Minimal impact on floating structures
+    totalRiskScore: 20,
+    notes: 'SAFE: Fewest disasters. Limitation: Can only build naval structures'
+  };
+}
+```
+
+**Disaster Mechanics**:
+```typescript
+interface DisasterMechanics {
+  // Phase 1: Warning (if detection available)
+  warning: {
+    baseDuration: '2-4 hours', // Natural warning time (animals fleeing, etc.)
+    advanceNotice: {
+      noWatchtower: 0, // No warning
+      watchtowerT1: 3600, // 1 hour
+      watchtowerT3: 7200, // 2 hours
+      meteorologyCenterT1: 7200, // 2 hours for weather
+      meteorologyCenterT3: 14400, // 4 hours for weather
+      seismologyStationT1: 3600, // 1 hour for seismic
+      seismologyStationT3: 7200 // 2 hours for seismic
+    },
+    
+    playerActions: [
+      'Activate Emergency Shelters (evacuate population)',
+      'Rush emergency construction (2x speed, 2.5x cost)',
+      'Request ally assistance (send distress signal)',
+      'Redistribute resources to critical settlements',
+      'Toggle defensive structures (prepare for impact)'
+    ]
+  };
+  
+  // Phase 2: Impact (disaster strikes)
+  impact: {
+    duration: '5 minutes to 2 hours', // Varies by disaster type
+    effects: {
+      structureDamage: 'SEVERITY - PREPAREDNESS ± 20%',
+      populationCasualties: 'Based on shelter capacity',
+      resourceLoss: 'Damaged storage destroys resources',
+      productionHalt: 'Damaged structures stop producing'
+    },
+    
+    cascadingEffects: '(Future Expansion)',
+    examples: {
+      earthquake_tsunami: 'Coastal earthquake triggers tsunami',
+      wildfire_spread: 'Fire spreads to adjacent forest tiles',
+      drought_famine: 'Extended drought affects multiple harvests',
+      plague_spread: 'Disease spreads via trade routes'
+    }
+  };
+  
+  // Phase 3: Aftermath (recovery)
+  aftermath: {
+    duration: '24 hours to 30 days',
+    immediateEffects: {
+      casualtyCount: 'Permanent population loss',
+      structureDamage: 'Need repairs',
+      happinessDrop: 'Trauma penalty (-10 to -50 happiness)',
+      emigrationSpike: 'Elevated emigration chance for 48 hours'
+    },
+    
+    recoveryPhase: {
+      emergencyRepairs: '48 hours discount window (50% cheaper)',
+      allyAid: 'Allies can send resources via Alliance Pavilion',
+      npcAssistance: 'NPCs offer help quests (relationship gain)',
+      reliefDistribution: 'If Relief Center active (+20 happiness)',
+      populationRecovery: 'Happiness recovers over 7-30 days'
+    },
+    
+    longTermEffects: {
+      resilienceGain: '+5 resilience per disaster survived',
+      reputationBonus: 'Community reputation increases',
+      settlementMemory: 'Stored in disaster history',
+      achievementProgress: 'Counts toward disaster survival achievements'
+    }
+  };
+}
+```
+
+**World-Scale Disasters** *(Late Game)*:
+```typescript
+interface WorldScaleDisasters {
+  // Design Philosophy
+  approach: {
+    earlyMidGame: 'OPTIONAL_REGIONAL', // Volunteers only, regional impact
+    lateGame: 'MANDATORY_WORLD', // All players must respond or world suffers
+    participation: 'REWARDED_NOT_REQUIRED' // Until late game
+  };
+  
+  // Optional Regional Events (Early/Mid Game)
+  regionalDisasters: {
+    REGIONAL_EARTHQUAKE: {
+      severity: 70,
+      affectedArea: 'SINGLE_REGION', // ~15% of world
+      duration: '2 hours',
+      participation: 'VOLUNTARY',
+      requirements: {
+        minimumParticipants: 3, // Can fail if too few help
+        coordinatedDefense: 'Shared disaster warnings',
+        resourceContribution: 'Pool resources for repairs'
+      },
+      rewards: {
+        participants: '+200 reputation, special resources',
+        nonParticipants: 'No penalty, no reward',
+        failure: 'Region suffers extra damage, no world penalty'
+      }
+    },
+    
+    REGIONAL_SUPERSTORM: {
+      severity: 75,
+      affectedArea: 'WEATHER_ZONE', // ~20% of world
+      duration: '4 hours',
+      participation: 'VOLUNTARY',
+      requirements: {
+        weatherNetwork: '3+ Meteorology Centers coordinating',
+        evacuationRoutes: 'Multi-settlement evacuation',
+        emergencySupplies: 'Shared resource pools'
+      },
+      rewards: {
+        participants: '+250 reputation, advanced weather tech',
+        nonParticipants: 'No penalty, no reward',
+        failure: 'Affected region devastated, other regions unaffected'
+      }
+    }
+  };
+  
+  // Mandatory World Events (Late Game Only)
+  worldCatastrophes: {
+    trigger: 'LATE_GAME_MILESTONE', // After 100+ hours world time
+    frequency: 'VERY_RARE', // Once per 30-60 days
+    
+    WORLD_MEGAQUAKE: {
+      severity: 95,
+      affectedArea: 'ENTIRE_WORLD', // All settlements impacted
+      duration: '8 hours real-time',
+      participation: 'MANDATORY',
+      requirements: {
+        simultaneousDefense: 'ALL settlements must prepare',
+        globalResourcePool: 'World-wide resource contribution',
+        npcAlliances: 'ALL NPC settlements must assist',
+        cooperativeProjects: 'Joint defensive structures'
+      },
+      successRewards: {
+        worldSurvival: 'World continues, minimal damage',
+        permanentBonus: '+15% earthquake resistance world-wide',
+        specialResources: 'Rare materials for all participants',
+        achievementUnlock: '"World Savior" title'
+      },
+      failurePenalty: {
+        worldWideDebuff: '-30% all production for 60 days',
+        permanentScars: 'Devastated regions marked on map',
+        npcDistrust: 'All NPC relationships drop to Neutral',
+        massEmigration: 'World-wide population exodus'
+      }
+    },
+    
+    APOCALYPSE_STORM: {
+      severity: 98,
+      affectedArea: 'ENTIRE_WORLD',
+      duration: '12 hours real-time',
+      participation: 'MANDATORY',
+      requirements: {
+        meteorologyNetwork: 'ALL Meteorology Centers active',
+        globalShelterCapacity: 'Shelter for 80% world population',
+        resourceReserves: 'World-wide 7-day emergency supplies',
+        allianceCoordination: 'ALL guilds/alliances cooperating'
+      },
+      successRewards: {
+        worldSurvival: 'World continues, moderate damage',
+        permanentBonus: '+20% storm resistance world-wide',
+        legendaryStatus: 'All participants get "Storm Survivor" title',
+        uniqueStructures: 'Unlock "Monument to Resilience"'
+      },
+      failurePenalty: {
+        worldDestruction: 'World becomes unplayable (extreme mode only)',
+        majorDebuff: '-50% all production for 90 days',
+        npcCollapse: 'Half of all NPC settlements destroyed',
+        playerExodus: '50% of world population emigrates permanently'
+      }
+    }
+  };
+  
+  // Notification System
+  warnings: {
+    firstWarning: '7 days before: "World-scale disaster detected"',
+    secondWarning: '3 days before: "All settlements must prepare"',
+    thirdWarning: '24 hours before: "Final preparations underway"',
+    countdownTimer: 'Real-time countdown displayed to all players'
+  };
+}
+```
+
+**Disaster History & Achievements**:
+```typescript
+interface DisasterHistory {
+  // Settlement-Level Tracking
+  settlementMemory: {
+    disastersSurvived: number,
+    disasterTypes: Map<DisasterType, number>, // Count per type
+    lastDisaster: {
+      type: DisasterType,
+      severity: number,
+      timestamp: Date,
+      casualties: number,
+      structuresDamaged: number
+    },
+    totalCasualties: number,
+    resilienceScore: number // +5 per disaster survived
+  };
+  
+  // World-Level Tracking
+  worldDisasterLog: {
+    totalDisasters: number,
+    disastersByRegion: Map<Region, number>,
+    catastrophicEvents: number,
+    worldScaleDisasters: number,
+    playerParticipation: Map<PlayerId, number> // Response count
+  };
+  
+  // Achievement System (Cosmetic Rewards)
+  achievements: {
+    // Survival Achievements
+    'FIRST_DISASTER': 'Survive your first disaster',
+    'VETERAN_SURVIVOR': 'Survive 10 disasters',
+    'DISASTER_MASTER': 'Survive 25 disasters',
+    'APOCALYPSE_SURVIVOR': 'Survive 50 disasters',
+    'LEGENDARY_RESILIENCE': 'Survive 100 disasters',
+    
+    // Type-Specific
+    'EARTHQUAKE_EXPERT': 'Survive 10 earthquakes',
+    'STORM_CHASER': 'Survive 10 hurricanes/tornadoes',
+    'DROUGHT_SURVIVOR': 'Survive 10 droughts',
+    'PLAGUE_DOCTOR': 'Survive 5 plagues',
+    
+    // Zero Casualties
+    'PERFECT_DEFENSE': 'Survive disaster with 0 casualties',
+    'FLAWLESS_PROTECTION': 'Survive 5 disasters with 0 casualties',
+    'GUARDIAN_SETTLEMENT': 'Survive 10 disasters with 0 casualties',
+    
+    // World Events
+    'REGIONAL_HERO': 'Participate in 5 regional disasters',
+    'WORLD_SAVIOR': 'Participate in world-scale disaster',
+    'APOCALYPSE_PREVENTER': 'Prevent world destruction',
+    
+    // Cooperation
+    'DISASTER_ALLY': 'Help 10 allied settlements during disasters',
+    'RESCUE_TEAM': 'Send emergency aid 25 times',
+    'GLOBAL_COORDINATOR': 'Coordinate response in world-scale event'
+  };
+  
+  // Cosmetic Rewards Only (No Mechanical Bonuses)
+  cosmeticRewards: {
+    titles: 'Display above player name',
+    badges: 'Show on profile',
+    settlementFlags: 'Special banners for settlement',
+    structures: 'Cosmetic variants (Reinforced Hospital, etc.)',
+    monuments: 'Build memorial structures'
+  };
+}
+```
 
 #### 5.5 Tile Properties
 
