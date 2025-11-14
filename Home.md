@@ -22,8 +22,8 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 
 1. **[[Executive Summary|GDD-01-Executive-Summary]]** - Game concept, core pillars, target audience, USPs
 2. **[[Game Overview|GDD-02-Game-Overview]]** - Player journey, session types, game flow
-3. **[[Core Game Systems|GDD-03-Core-Game-Systems]]** - 7 major systems (Resources, Settlements, Population, Building, World, Game Loop, Multiplayer)
-4. **[[Detailed Feature Specifications|GDD-04-Detailed-Feature-Specifications]]** - 5 implemented features with code references
+3. **[[Core Game Systems|GDD-03-Core-Systems]]** - 7 major systems (Resources, Settlements, Population, Building, World, Game Loop, Multiplayer)
+4. **[[Detailed Feature Specifications|GDD-04-Detailed-Features]]** - 5 implemented features with code references
 5. **[[Technical Architecture|GDD-05-Technical-Architecture]]** - System diagrams, tech stack, database schema, API structure
 6. **[[Content & Balance|GDD-06-Content-Balance]]** - Balance tables, formulas, disaster mechanics, construction times
 7. **[[User Experience|GDD-07-User-Experience]]** - UI/UX principles, screen layouts, accessibility, responsive design
@@ -41,7 +41,6 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
   - Database changes and API endpoints
   - Socket.IO events and game logic
   - Testing and rollout strategy
-- **[[Document Breakdown Plan]]** - How the GDD was organized into sections
 
 **Local Files**: All game design docs are in [`docs/game-design/`](game-design/) for offline access and editing.
 
