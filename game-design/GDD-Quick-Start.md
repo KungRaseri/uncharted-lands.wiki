@@ -1,6 +1,6 @@
 # Game Design Documentation - Quick Start Guide
 
-> **Last Updated**: November 13, 2025
+> **Last Updated**: November 14, 2025
 
 Welcome to the **Uncharted Lands** game design documentation! This guide helps you navigate the design documents and understand how to use them.
 
@@ -8,7 +8,7 @@ Welcome to the **Uncharted Lands** game design documentation! This guide helps y
 
 ## 📚 Documentation Structure
 
-### 1. **GAME_DESIGN_DOCUMENT.md** (Main GDD)
+### 1. **[[GAME_DESIGN_DOCUMENT.md|Game-Design-Document]]** (Main GDD)
 **Purpose**: Complete reference for all game systems, mechanics, and features
 
 **When to use**:
@@ -29,7 +29,7 @@ Welcome to the **Uncharted Lands** game design documentation! This guide helps y
 
 ---
 
-### 2. **GDD_IMPLEMENTATION_TRACKER.md**
+### 2. **[[GDD_IMPLEMENTATION_TRACKER.md|GDD-Implementation-Tracker]]**
 **Purpose**: Track which features are implemented vs. planned
 
 **When to use**:
@@ -49,7 +49,7 @@ Welcome to the **Uncharted Lands** game design documentation! This guide helps y
 
 ---
 
-### 3. **templates/FEATURE_SPEC_TEMPLATE.md**
+### 3. **[[templates/FEATURE_SPEC_TEMPLATE.md|Feature-Spec-Template]]**
 **Purpose**: Template for detailed feature specifications
 
 **When to use**:
@@ -81,20 +81,20 @@ Welcome to the **Uncharted Lands** game design documentation! This guide helps y
 
 ### Step 1: Check the GDD
 ```
-Read: GAME_DESIGN_DOCUMENT.md
+Read: [[Game Design Document|Game-Design-Document]]
 Find: The feature you want to implement
 ```
 
 ### Step 2: Check Implementation Status
 ```
-Read: GDD_IMPLEMENTATION_TRACKER.md
+Read: [[Implementation Tracker|GDD-Implementation-Tracker]]
 Verify: Feature not already implemented
 Check: Dependencies are met
 ```
 
 ### Step 3: Create Feature Spec
 ```
-Copy: docs/FEATURE_SPEC_TEMPLATE.md
+Copy: [[Feature Spec Template|Feature-Spec-Template]]
 To: docs/features/[feature-name].md
 Fill: All sections with details
 ```
@@ -108,8 +108,8 @@ Commit: Frequently with good messages
 
 ### Step 5: Update Documentation
 ```
-Update: GDD_IMPLEMENTATION_TRACKER.md (mark ✅)
-Update: GAME_DESIGN_DOCUMENT.md (if design changed)
+Update: [[Implementation Tracker|GDD-Implementation-Tracker]] (mark ✅)
+Update: [[Game Design Document|Game-Design-Document]] (if design changed)
 Update: Feature spec (final notes)
 ```
 
@@ -119,7 +119,7 @@ Update: Feature spec (final notes)
 
 ### 1. Read GDD Section
 ```markdown
-From GAME_DESIGN_DOCUMENT.md:
+From [[Game Design Document|Game-Design-Document]]:
 
 ### 7.2 Player Interactions (Future)
 
@@ -140,7 +140,7 @@ interface TradeOffer {
 
 ### 2. Check Tracker
 ```markdown
-From GDD_IMPLEMENTATION_TRACKER.md:
+From [[Implementation Tracker|GDD-Implementation-Tracker]]:
 
 ### 7. Multiplayer Features
 | Feature | Status | Location | Notes |
@@ -153,7 +153,7 @@ From GDD_IMPLEMENTATION_TRACKER.md:
 
 ### 3. Create Feature Spec
 ```bash
-$ cp docs/FEATURE_SPEC_TEMPLATE.md docs/features/trading-system.md
+$ cp [[Feature Spec Template|Feature-Spec-Template]] docs/features/trading-system.md
 # Edit the new file with trading specifics
 ```
 
@@ -171,7 +171,7 @@ $ cp docs/FEATURE_SPEC_TEMPLATE.md docs/features/trading-system.md
 
 ### 5. Update Docs
 ```markdown
-In GDD_IMPLEMENTATION_TRACKER.md:
+In [[Implementation Tracker|GDD-Implementation-Tracker]]:
 | Trade system | ✅ | server/src/api/routes/trades.ts | Live in production |
 
 In docs/features/trading-system.md:
@@ -283,10 +283,10 @@ In docs/features/trading-system.md:
 
 ```
 uncharted-lands/
-├── GAME_DESIGN_DOCUMENT.md           ← Main design doc
-├── GDD_IMPLEMENTATION_TRACKER.md     ← Implementation status
+├── [[Game Design Document|Game-Design-Document]]           ← Main design doc
+├── [[Implementation Tracker|GDD-Implementation-Tracker]]     ← Implementation status
 ├── docs/
-│   ├── FEATURE_SPEC_TEMPLATE.md      ← Template for specs
+│   ├── [[Feature Spec Template|Feature-Spec-Template]]      ← Template for specs
 │   └── features/
 │       ├── trading-system.md         ← Example spec
 │       ├── construction-time.md      ← Example spec

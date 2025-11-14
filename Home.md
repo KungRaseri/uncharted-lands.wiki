@@ -10,7 +10,7 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 
 ### Game Design Documentation
 
-> **📖 Start Here**: [[Design Docs Quick Start|Design-Docs-Quick-Start]] - Complete guide to using the game design documentation
+> **📖 Start Here**: [[Design Docs Quick Start|GDD-Quick-Start]] - Complete guide to using the game design documentation
 
 #### Core Documents
 
@@ -72,7 +72,7 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 ### For Developers
 
 **New to the project?** Start here:
-1. Read the **[Design Docs Quick Start](https://github.com/KungRaseri/uncharted-lands/wiki/Design-Docs-Quick-Start)** to understand the documentation structure
+1. Read the **[Design Docs Quick Start](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Quick-Start)** to understand the documentation structure
 2. Review the **[Game Design Document](https://github.com/KungRaseri/uncharted-lands/wiki/Game-Design-Document)** to understand game mechanics
 3. Check the **[Implementation Tracker](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Implementation-Tracker)** to see what's implemented
 4. Follow the setup instructions below
@@ -171,7 +171,7 @@ uncharted-lands/
 
 ### When Implementing New Features
 
-Follow the **[[Design Docs Quick Start|Design-Docs-Quick-Start]]** workflow:
+Follow the **[[Design Docs Quick Start|GDD-Quick-Start]]** workflow:
 
 1. **Check the GDD** - Review game design specifications:
    - Start with [[Table of Contents|GDD-Table-of-Contents]]

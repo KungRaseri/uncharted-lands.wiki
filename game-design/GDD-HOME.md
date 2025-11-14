@@ -11,7 +11,7 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 
 **Start Here**:
 - **[[Table of Contents|GDD-Table-of-Contents]]** - Complete design document index
-- **[[Quick Reference|Design-Docs-Quick-Start]]** - How to use these docs
+- **[[Quick Reference|GDD-Quick-Start]]** - How to use these docs
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - What's built vs. planned
 
 **Core Concept**:
@@ -59,7 +59,7 @@ All detailed specifications are organized by topic:
 ### Implementation Resources
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Current development status
 - **[[Feature Spec Template]]** - Template for new features
-- **[[Design Docs README|Design-Docs-Quick-Start]]** - How to use and maintain docs
+- **[[Design Docs README|GDD-Quick-Start]]** - How to use and maintain docs
 
 ---
 
@@ -137,7 +137,7 @@ Three distinct progression paths:
 ## 📞 For Developers
 
 ### Getting Started
-1. Read **[[Design Docs README|Design-Docs-Quick-Start]]** for workflow
+1. Read **[[Design Docs README|GDD-Quick-Start]]** for workflow
 2. Check **[[Implementation Tracker|GDD-Implementation-Tracker]]** for current status
 3. Use **[[Feature Spec Template]]** for new features
 4. Review **[[Technical Architecture|GDD-05-Technical-Architecture]]** for system design

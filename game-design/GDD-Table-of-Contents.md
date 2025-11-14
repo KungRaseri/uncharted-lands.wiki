@@ -9,9 +9,9 @@
 ## Navigation
 
 **Quick Links**:
-- **[[← Home|HOME]]** - Return to documentation home
+- **[[← Home|GDD-HOME]]** - Return to documentation home
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - What's built vs. planned
-- **[[Design Docs Guide|Design-Docs-Quick-Start]]** - How to use these docs
+- **[[Design Docs Guide|GDD-Quick-Start]]** - How to use these docs
 
 ---
 
@@ -318,7 +318,7 @@
 ### Implementation Resources
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Detailed status of all features
 - **[[Feature Spec Template|Feature-Spec-Template]]** - Template for implementing new features
-- **[[Design Docs README|Design-Docs-Quick-Start]]** - Workflow guide for using these documents
+- **[[Design Docs README|GDD-Quick-Start]]** - Workflow guide for using these documents
 
 ### Technical Documentation
 - **Server Architecture**: `server/README.md`

@@ -34,7 +34,7 @@
 - **[[Next Section: Game Overview →|GDD-02-Game-Overview]]** - Player journey and session types
 - **[[Core Systems →|GDD-03-Core-Game-Systems]]** - Detailed mechanics for all systems
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Current development status
-- **[[Design Docs Guide|Design-Docs-Quick-Start]]** - How to use these documents
+- **[[Design Docs Guide|GDD-Quick-Start]]** - How to use these documents
 
 ---
 
