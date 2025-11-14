@@ -96,13 +96,27 @@ The foundation of the economy:
 | **Stone** | 🪨 | Durable construction material | Advanced buildings, defenses | Common |
 | **Ore** | ⛏️ | Metallic minerals | Tools, weapons, advanced structures | Uncommon |
 
-#### 1.2 Special Resources (Future)
-| Resource | Icon | Description | Primary Use | Rarity |
-|----------|------|-------------|-------------|--------|
-| **Gems** | 💎 | Precious stones | Luxury goods, high-value trade | Rare |
-| **Exotic Wood** | 🌳 | Rare timber | Elite buildings, crafting | Rare |
-| **Magical Herbs** | 🌿 | Mystical plants | Alchemy, medicine | Rare |
-| **Ancient Stone** | 🗿 | Mysterious ruins material | Research, monuments | Very Rare |
+#### 1.2 Special Resources (World Template Dependent)
+
+**Note**: Availability and nature of special resources depend on world template (No Magic / Low Magic / High Magic)
+
+**Low Magic Worlds** (Standard):
+| Resource | Icon | Description | Disaster Application | Rarity |
+|----------|------|-------------|---------------------|--------|
+| **Ancient Stone** | � | Stones from lost civilization ruins | Earthquake-resistant foundations (-50% damage) | Very Rare |
+| **Storm Crystals** | 💎 | Crystals that resonate with pressure | Weather prediction (+2 hour warning) | Rare |
+| **Resilient Wood** | 🌳 | Fire-resistant timber from old forests | Wildfire-proof structures | Rare |
+| **Medicinal Herbs** | 🌿 | Disease-resistant plants | Plague treatment (-60% casualties) | Rare |
+| **Purified Crystals** | 💧 | Natural water purification minerals | Clean water during contamination | Very Rare |
+| **Fertile Essence** | 🌾 | Volcanic ash-enriched soil | Crop resilience (survive droughts/cold) | Rare |
+
+**High Magic Worlds** (Fantasy):
+- Same resources but with explicit magical properties
+- Additional resources: Mana Crystals, Enchanted Materials, Dragon Scales
+
+**No Magic Worlds** (Survival):
+- Special resources disabled OR replaced with realistic alternatives
+- Example: "Ancient Stone" → "High-Grade Limestone", "Storm Crystals" → "Meteorological Instruments"
 
 #### 1.3 Resource Mechanics
 
@@ -113,7 +127,7 @@ The foundation of the economy:
 - **Structure Levels**: Upgradeable extractors increase production
 - **Real-Time Generation**: 60 ticks/second calculation
 
-**Consumption System** *(Implemented)*
+**Consumption System** *(Implemented + Planned Expansions)*
 ```typescript
 // Per-tick consumption rates
 Population: {
@@ -126,6 +140,25 @@ Structures: {
   Stone: 0.0005 per structure per tick
   Ore: 0.00025 per structure per tick
 }
+
+// Planned: Disaster Recovery Costs
+DisasterRecovery: {
+  structureRepair: { wood, stone, ore } per structure
+  medicalSupplies: { herbs, water } per casualty
+  emergencyRelief: { food, water } during event
+}
+
+// Planned: NPC Assistance Requests
+NPCRequests: {
+  resourceDonations: periodic demands
+  cooperativeProjects: large one-time contributions
+}
+
+// Planned: Guild Projects
+GuildProjects: {
+  worldWonders: massive resource pools (10k+ per resource)
+  cooperativeBuildings: shared contributions
+}
 ```
 
 **Storage System** *(Implemented)*
@@ -134,10 +167,96 @@ Structures: {
 - **Waste Tracking**: Resources exceeding capacity are lost
 - **Warnings**: Alerts at 80% capacity
 
-#### 1.4 Resource Balance Goals
-- **Early Game**: Scarcity forces tough choices
-- **Mid Game**: Surplus allows expansion
-- **Late Game**: Focus shifts to rare resources and optimization
+#### 1.4 Resource Depletion & Extractor Repurposing *(Planned)*
+
+**Depletion System** (Configurable per World Template):
+```typescript
+interface TileDepletion {
+  // Depletion Mechanics
+  depletionEnabled: boolean; // World template setting
+  depletionRate: number; // 0.1% per hour of extraction (template multiplier)
+  qualityFormula: baseQuality * (1 - depletion * 0.8);
+  minimumProduction: 20%; // Never fully useless
+  
+  // Depletion Warnings
+  warnings: {
+    at50: "Tile quality declining, consider expansion",
+    at75: "Tile nearly depleted, production dropping significantly",
+    at90: "Tile at minimum production, repurpose recommended"
+  };
+}
+```
+
+**Extractor Repurposing** (When tile depletes):
+```typescript
+interface ExtractorConversion {
+  // When extractor reaches 100% depletion
+  currentStructure: 'MINE' | 'QUARRY' | 'LUMBER_MILL';
+  
+  // Conversion options (salvage investment)
+  repurposeOptions: [
+    { 
+      to: 'WAREHOUSE', 
+      cost: { wood: 50 }, 
+      benefit: '+500 storage capacity',
+      reason: 'Underground mine = excellent storage'
+    },
+    { 
+      to: 'WORKSHOP', 
+      cost: { wood: 100, stone: 50 }, 
+      benefit: 'Crafting facility',
+      reason: 'Repurpose equipment and infrastructure'
+    },
+    { 
+      to: 'EMERGENCY_SHELTER', 
+      cost: { wood: 75 }, 
+      benefit: 'Protects 50 population during disasters',
+      reason: 'Deep structure = natural bunker'
+    },
+    {
+      to: 'DEMOLISH',
+      cost: { none },
+      benefit: '50% resource refund',
+      reason: 'Salvage materials for new construction'
+    }
+  ];
+}
+```
+
+**World Template Variations**:
+- **Survival/Hardcore**: Depletion 1.5-2x faster, fewer conversion options
+- **Standard**: Depletion normal rate, full conversion options
+- **Relaxed/Fantasy**: Depletion disabled OR very slow (0.5x rate)
+
+#### 1.5 Resource Balance Goals - Three-Pillar Late Game
+
+**Early Game**: Scarcity forces tough choices
+- Limited production capacity
+- Must choose between expansion vs. stockpiling
+- Disasters are manageable with basic preparation
+
+**Mid Game**: Surplus allows expansion
+- Multiple settlements producing resources
+- Begin building reserves and defenses
+- Trade and cooperation become viable
+
+**Late Game**: Three-Pillar Optimization
+1. **RESERVES** (Quantitative Stockpiling)
+   - Maintain X days of emergency supplies
+   - Metrics: Food reserves, water reserves, construction materials
+   - Goal: Survive 5+ consecutive disasters without external aid
+
+2. **DIVERSIFICATION** (Disaster Coverage)
+   - Have defenses for all disaster types
+   - Metrics: Disaster types covered, defensive structures built
+   - Goal: Survive every disaster type with minimal casualties
+
+3. **EFFICIENCY** (Resource Optimization)
+   - Maximize production per resource invested
+   - Metrics: Production per capita, waste percentage, structure utilization
+   - Goal: Reach 95% efficiency rating
+
+**Endgame**: World-scale disasters require mastery of all three pillars simultaneously
 
 ---
 
@@ -152,44 +271,591 @@ Structures: {
 | **Town** | Established settlement | 500 | Town Hall, 15+ structures |
 | **City** | Major population center | 1000+ | Multiple town halls, 30+ structures |
 
-#### 2.2 Settlement Components
+#### 2.2 Settlement Vulnerability & Disaster Design
 
-**Core Buildings** *(Implemented)*
+**Asymmetric Disaster Impact** *(Planned)*
+
+Settlements are vulnerable to disasters based on their **location, biome, and preparation**:
+
+```typescript
+interface DisasterVulnerability {
+  // Location-Based
+  coastal: ['TSUNAMI', 'HURRICANE', 'FLOOD'];
+  mountain: ['EARTHQUAKE', 'AVALANCHE', 'LANDSLIDE'];
+  desert: ['DROUGHT', 'SANDSTORM', 'EXTREME_HEAT'];
+  forest: ['WILDFIRE', 'INSECT_PLAGUE'];
+  grassland: ['DROUGHT', 'TORNADO', 'LOCUST_SWARM'];
+  
+  // Defensive Structures Reduce Specific Disasters
+  STORM_BARRIER: { reduces: ['FLOOD', 'TSUNAMI'], effectiveness: 0.6 },
+  FIRE_BREAK: { reduces: ['WILDFIRE'], effectiveness: 0.7 },
+  EMERGENCY_SHELTER: { reduces: ['CASUALTIES'], effectiveness: 0.5 },
+  SEISMIC_FOUNDATION: { reduces: ['EARTHQUAKE'], effectiveness: 0.6 },
+}
+```
+
+**Design Philosophy**:
+- No settlement can defend against ALL disasters
+- Players must choose which threats to prioritize
+- Encourages settlement networks (spread risk across biomes)
+- Cooperation essential for comprehensive disaster response
+
+#### 2.3 Settlement Components by Category
+
+**CATEGORY 1: Core Infrastructure** *(Implemented)*
 ```typescript
 HOUSE:        Population capacity +5
-STORAGE:      Storage capacity +500
-TOWN_HALL:    Unlocks advanced features
-WORKSHOP:     Advanced crafting
-MARKETPLACE:  Trading hub
-GUILD_HALL:   Guild coordination center (Planned)
+STORAGE:      Storage capacity +500 (warehouse)
+TOWN_HALL:    Unlocks advanced features, settlement tier upgrades
+WORKSHOP:     Advanced crafting, structure upgrades
+MARKETPLACE:  Trading hub, NPC trade routes
 ```
 
-**Environmental Defense Structures** *(Planned)*
+**CATEGORY 2: Resource Production** *(Implemented)*
 ```typescript
-STORM_BARRIER:      Reduces flood/storm damage by 40%
-FIRE_BREAK:         Prevents wildfire spread
-EMERGENCY_SHELTER:  Protects 50 population during disasters
-WEATHER_STATION:    30-minute advance disaster warning
-SEISMIC_FOUNDATION: 60% less earthquake damage
-DROUGHT_RESERVOIR:  Emergency water supply (5000 capacity)
-```
-
-**Production Structures** *(Implemented)*
-```typescript
+// Extractors (placed on resource tiles)
 FARM:         Food production
 LUMBER_MILL:  Wood production
 QUARRY:       Stone production
 MINE:         Ore production
 FISHING_DOCK: Food from water
 HUNTERS_LODGE: Pelts and food
-HERB_GARDEN:  Herb production
+HERB_GARDEN:  Special resource (herbs) production
 ```
 
-#### 2.3 Settlement Placement
+**CATEGORY 3: Disaster Response Structures** *(Planned)*
+
+These structures use **Active Consumption** - resources are consumed only when the structure actively helps during/after disasters:
+
+```typescript
+EMERGENCY_SHELTER: {
+  cost: { wood: 300, stone: 200 },
+  prerequisites: ['BASIC_SHELTER_TECH'], // Research required
+  
+  // Active Consumption: Only during disasters
+  onDisasterActive: {
+    protects: 50, // population capacity
+    consumesDuring: { food: 5/hr, water: 10/hr }, // While sheltering
+    duration: '6-12 hours per disaster'
+  },
+  
+  benefit: "Protects 50 population from disaster casualties",
+  upgradeMax: 5 // Level 5 = 250 population protected
+}
+
+WATCHTOWER: {
+  cost: { wood: 200, stone: 150 },
+  prerequisites: ['WEATHER_PREDICTION_TECH'],
+  
+  // Active Consumption: Toggle on/off
+  whenActive: {
+    consumesPerHour: { food: 10 }, // Feed the scouts
+    warning: '30 minutes advance notice',
+    detection: 'All disaster types'
+  },
+  
+  benefit: "30-minute disaster warning (toggle on/off to manage costs)",
+  upgradeMax: 3 // Level 3 = 2 hour warning
+}
+
+HOSPITAL: {
+  cost: { wood: 500, stone: 300, ore: 100 },
+  prerequisites: ['EMERGENCY_MEDICINE_TECH'],
+  
+  // Active Consumption: Only when treating casualties
+  onCasualties: {
+    consumePerCasualty: { herbs: 2, water: 5, food: 3 },
+    saves: 0.5, // 50% casualty reduction if resources available
+    treatmentDuration: '24 hours post-disaster'
+  },
+  
+  benefit: "Treat casualties after disasters, save 50% if supplied",
+  upgradeMax: 5 // Level 5 = 75% casualty reduction
+}
+
+RELIEF_CENTER: {
+  cost: { wood: 400, stone: 250 },
+  prerequisites: ['BASIC_SHELTER_TECH'],
+  
+  // Active Consumption: During recovery phase
+  postDisaster: {
+    distributionPerHour: { food: 50, water: 100 },
+    happinessBonus: +20, // Reduces post-disaster unhappiness
+    duration: '48 hours post-disaster'
+  },
+  
+  benefit: "Distribute emergency supplies, stabilize happiness after disasters",
+  upgradeMax: 3
+}
+
+DISASTER_COMMAND_CENTER: {
+  cost: { wood: 800, stone: 600, ore: 300 },
+  prerequisites: ['DISASTER_COORDINATION_TECH'],
+  
+  // Active Consumption: When coordinating response
+  duringCoordination: {
+    consumesPerHour: { food: 20, wood: 10, ore: 5 },
+    enables: [
+      'Coordinate multi-settlement response',
+      'Request NPC assistance',
+      'Activate alliance aid protocols',
+      'Real-time disaster tracking'
+    ]
+  },
+  
+  benefit: "Command center for large-scale disaster response",
+  upgradeMax: 1 // Unique structure
+}
+```
+
+**CATEGORY 4: NPC Interaction Structures** *(Planned)*
+
+```typescript
+NPC_EMBASSY: {
+  cost: { wood: 600, stone: 400, ore: 200 },
+  prerequisites: ['TOWN_HALL'],
+  
+  // Passive Upkeep (small, represents maintenance)
+  passiveUpkeep: { food: 5/hr, water: 5/hr },
+  
+  benefits: {
+    npcVisibility: '+50% more NPC settlements discover you',
+    requestBonus: '+10% better rewards from NPC quests',
+    relationshipGain: '+20% faster NPC relationship growth',
+    tradeAccess: 'Unlock NPC-exclusive trade goods'
+  },
+  
+  upgradeMax: 3 // Level 3 = +100% visibility, +30% rewards
+}
+
+TRADE_CARAVAN_STATION: {
+  cost: { wood: 400, stone: 300, ore: 100 },
+  prerequisites: ['MARKETPLACE'],
+  
+  // Active Consumption: When caravan visits
+  onCaravanVisit: {
+    consumesPerVisit: { food: 50, water: 30 },
+    frequency: 'Every 48 hours',
+    tradeBonusDiscount: 0.15 // 15% better rates
+  },
+  
+  benefit: "NPC trade caravans visit regularly with special goods",
+  upgradeMax: 5 // Higher level = more frequent visits
+}
+
+NPC_GUEST_QUARTERS: {
+  cost: { wood: 300, stone: 200 },
+  prerequisites: ['NPC_EMBASSY'],
+  
+  // Active Consumption: When NPC helper is present
+  whileHosting: {
+    capacity: 3, // Can host 3 NPCs simultaneously
+    consumesPerNPCPerDay: { food: 20, water: 20 },
+    duration: '7-14 days per visit',
+    bonusesProvided: [
+      'Production specialist (+20% specific resource)',
+      'Researcher (+30% research speed)',
+      'Healer (+10 happiness)',
+      'Scout (+50% disaster warning time)'
+    ]
+  },
+  
+  benefit: "Invite NPC specialists for temporary bonuses (choose who to host)",
+  upgradeMax: 3 // Level 3 = 5 NPC capacity
+}
+```
+
+**CATEGORY 5: Research & Technology Structures** *(Planned)*
+
+These structures use **Active Consumption** - resources consumed only during active research:
+
+```typescript
+RESEARCH_LAB: {
+  cost: { wood: 500, stone: 400, ore: 200 },
+  prerequisites: ['TOWN_HALL'],
+  
+  // Active Consumption: Only during active research
+  whileResearching: {
+    consumesPerHour: { food: 10, wood: 5, ore: 2 },
+    baseResearchSpeed: 1.0,
+    requiredForResearch: true // Can't research without lab
+  },
+  
+  benefit: "Required for technology research, base research speed",
+  upgradeMax: 5 // Level 5 = 1.5x research speed
+}
+
+LIBRARY: {
+  cost: { wood: 400, stone: 300 },
+  prerequisites: ['RESEARCH_LAB'],
+  
+  // Active Consumption: During research
+  whileResearching: {
+    consumesPerHour: { food: 5, wood: 3 },
+    researchSpeedBonus: 0.2 // +20% research speed
+  },
+  
+  benefit: "+20% research speed when active",
+  upgradeMax: 3 // Level 3 = +40% speed
+}
+
+SEISMOLOGY_STATION: {
+  cost: { wood: 600, stone: 500, ore: 300 },
+  prerequisites: ['SEISMIC_ANALYSIS_TECH', 'RESEARCH_LAB'],
+  
+  // Active Consumption: When monitoring
+  whenActive: {
+    consumesPerHour: { food: 15, ore: 5 },
+    earthquakeWarning: '2 hours advance',
+    landslideWarning: '1 hour advance'
+  },
+  
+  benefit: "Early warning for seismic disasters (toggle on/off)",
+  upgradeMax: 3 // Level 3 = 4 hour earthquake warning
+}
+
+METEOROLOGY_CENTER: {
+  cost: { wood: 600, stone: 500, ore: 300 },
+  prerequisites: ['WEATHER_PREDICTION_TECH', 'RESEARCH_LAB'],
+  
+  // Active Consumption: When monitoring
+  whenActive: {
+    consumesPerHour: { food: 15, ore: 5 },
+    stormWarning: '3 hours advance',
+    droughtWarning: '72 hours advance',
+    floodWarning: '2 hours advance'
+  },
+  
+  benefit: "Early warning for weather disasters (toggle on/off)",
+  upgradeMax: 3 // Level 3 = 6 hour storm warning
+}
+```
+
+**CATEGORY 6: Guild & Social Structures** *(Planned)*
+
+These structures use **Passive Upkeep** (small maintenance costs):
+
+```typescript
+GUILD_HEADQUARTERS: {
+  cost: { wood: 1000, stone: 800, ore: 300 },
+  prerequisites: ['TOWN_HALL'],
+  buildRequirement: 'GUILD_LEADER_ONLY',
+  unique: true, // Only one per guild
+  
+  // Passive Upkeep
+  passiveUpkeep: { food: 10/hr, wood: 5/hr },
+  
+  benefits: {
+    mainGuildStorage: true, // Main shared vault
+    guildWorkshop: true, // Unlocks guild-specific structures
+    guildMonuments: true, // Can build monuments at HQ
+    cooperativeProjects: true, // Manage guild projects
+    guildChat: true,
+    emblem: 'Displays guild emblem on settlement'
+  },
+  
+  relocation: {
+    cost: { wood: 500, stone: 500, ore: 200 },
+    cooldown: 30, // days
+    downtime: 24 // hours
+  },
+  
+  upgradeMax: 3 // Tier 1, 2, 3 guilds
+}
+
+GUILD_OUTPOST: {
+  cost: { wood: 200, stone: 150 },
+  prerequisites: ['MUST_BE_GUILD_MEMBER'],
+  buildRequirement: 'ANY_GUILD_MEMBER',
+  
+  // Passive Upkeep
+  passiveUpkeep: { food: 5/hr, wood: 2/hr },
+  
+  benefits: {
+    localGuildStorage: true, // Small shared storage (500 capacity)
+    guildEmblem: true, // Show guild colors
+    guildChatAccess: true,
+    contributionBonus: '+10% faster project contributions'
+  },
+  
+  benefit: "Guild members build in their own settlements for local benefits",
+  upgradeMax: 3
+}
+
+GUILD_WORKSHOP: {
+  cost: { wood: 600, stone: 500, ore: 200 },
+  prerequisites: ['GUILD_HEADQUARTERS'], // Can only build at HQ
+  buildRequirement: 'GUILD_LEADER_OR_OFFICER',
+  
+  // Passive Upkeep
+  passiveUpkeep: { food: 15/hr, wood: 10/hr, ore: 5/hr },
+  
+  benefits: {
+    guildCrafting: 'Craft guild-exclusive items',
+    projectBonus: '+20% faster cooperative project completion',
+    memberCrafting: 'All guild members can use remotely'
+  },
+  
+  upgradeMax: 3
+}
+
+GUILD_MONUMENT: {
+  cost: { wood: 5000, stone: 5000, ore: 2000 }, // Massive cost
+  prerequisites: ['GUILD_HEADQUARTERS_TIER_3'],
+  buildRequirement: 'COOPERATIVE_PROJECT', // Guild contributes together
+  buildTime: 30, // 30 days real-time
+  unique: true,
+  
+  // Passive Upkeep
+  passiveUpkeep: { wood: 20/hr, stone: 10/hr },
+  
+  benefits: {
+    prestigeVisual: 'Massive cosmetic structure visible on world map',
+    guildFame: '+500 guild reputation',
+    memberTitle: 'All members get cosmetic "Monument Builder" title',
+    touristBonus: '+10% trade with NPCs (attracts visitors)'
+  },
+  
+  benefit: "Purely cosmetic prestige structure for elite guilds",
+  upgradeMax: 1 // Unique, no upgrades
+}
+
+ALLIANCE_PAVILION: {
+  cost: { wood: 800, stone: 600, ore: 200 },
+  prerequisites: ['TOWN_HALL'], // OR 'GUILD_HEADQUARTERS' for guilds
+  
+  // Passive Upkeep
+  passiveUpkeep: { food: 10/hr, wood: 5/hr },
+  
+  benefits: {
+    // Personal Alliances (Solo Players)
+    permanentAlliances: 3, // Can form 3 long-term personal alliances
+    
+    // Guild Alliances (Guild Members)
+    guildAlliances: 'Inherit all guild alliances automatically',
+    
+    // Coordination Features
+    sharedDisasterWarnings: true,
+    distressSignals: true,
+    requestAid: true,
+    allianceTradeBonus: 0.1, // 10% discount with allies
+    emergencyTransfer: true, // Send resources to allies
+    
+    // Cooperative Features
+    joinAllyProjects: true,
+    sharedResearch: true, // Optional, configurable per alliance
+    allianceChat: true,
+    sharedMap: true
+  },
+  
+  withoutPavilion: {
+    alliances: 'TEMPORARY_DISASTER_ONLY', // Auto-dissolve after disaster
+    coordination: 'MANUAL_ONLY',
+    bonuses: null
+  },
+  
+  upgradeMax: 3 // Level 3 = 5 permanent alliances
+}
+```
+
+**CATEGORY 7: Settlement Specialization Structures** *(Planned)*
+
+These structures use **Passive Upkeep** (committed to specialization path):
+
+**Specialization Rules**:
+- **One specialization structure per settlement**
+- Provides **settlement-wide bonuses + drawbacks**
+- **Optional** - settlements without specialization are balanced
+- **De-specialization** available but expensive:
+  - Cost: { wood: 1000, stone: 1000, ore: 500 }
+  - 90-day cooldown before can re-specialize
+  - No refund of original structure
+
+```typescript
+// AGRICULTURAL SPECIALIZATION
+ADVANCED_GREENHOUSE: {
+  cost: { wood: 1200, stone: 800, ore: 300 },
+  prerequisites: ['RESEARCH_LAB', 'AGRICULTURAL_TECH'],
+  category: 'SPECIALIZATION',
+  type: 'AGRICULTURAL',
+  
+  // Passive Upkeep (specialization commitment)
+  passiveUpkeep: { food: 20/hr, water: 30/hr, wood: 10/hr },
+  
+  settlementBonuses: {
+    foodProduction: '+50%',
+    herbProduction: '+40%',
+    waterEfficiency: '-20% consumption',
+    populationGrowth: '+15%'
+  },
+  
+  settlementDrawbacks: {
+    oreProduction: '-30%',
+    stoneProduction: '-20%',
+    militaryDisabled: true, // Can't build defensive structures (peaceful focus)
+    droughtVulnerability: '+30% drought damage'
+  },
+  
+  upgradeMax: 5
+}
+
+IRRIGATION_NETWORK: {
+  cost: { wood: 1000, stone: 1200, ore: 400 },
+  prerequisites: ['ADVANCED_GREENHOUSE', 'HYDRAULICS_TECH'],
+  category: 'SPECIALIZATION_ADDON',
+  
+  passiveUpkeep: { water: 50/hr, wood: 15/hr },
+  
+  additionalBonuses: {
+    foodProduction: '+30% (stacks with Greenhouse)',
+    droughtResistance: '+40% (offsets vulnerability)',
+    waterStorage: '+5000 capacity'
+  },
+  
+  benefit: "Enhances agricultural specialization, reduces drought risk"
+}
+
+// MINING SPECIALIZATION
+DEEP_MINING_COMPLEX: {
+  cost: { wood: 1500, stone: 1000, ore: 500 },
+  prerequisites: ['RESEARCH_LAB', 'ADVANCED_MINING_TECH'],
+  category: 'SPECIALIZATION',
+  type: 'MINING',
+  
+  passiveUpkeep: { food: 30/hr, water: 40/hr, ore: 10/hr },
+  
+  settlementBonuses: {
+    oreProduction: '+60%',
+    stoneProduction: '+40%',
+    specialResourceChance: '+20% (rare finds)',
+    earthquakeWarning: '+1 hour'
+  },
+  
+  settlementDrawbacks: {
+    foodProduction: '-20%',
+    waterConsumption: '+30%',
+    earthquakeVulnerability: '+40% damage',
+    populationHappiness: '-10 (harsh conditions)'
+  },
+  
+  upgradeMax: 5
+}
+
+// DEFENSIVE SPECIALIZATION
+FORTRESS: {
+  cost: { wood: 800, stone: 2000, ore: 800 },
+  prerequisites: ['RESEARCH_LAB', 'FORTIFICATION_TECH'],
+  category: 'SPECIALIZATION',
+  type: 'DEFENSIVE',
+  
+  passiveUpkeep: { food: 40/hr, stone: 20/hr, ore: 10/hr },
+  
+  settlementBonuses: {
+    allDisasterResistance: '+30%',
+    populationProtection: '+100 shelter capacity',
+    warningSystemBonus: '+50% warning time',
+    structureDurability: '+40%'
+  },
+  
+  settlementDrawbacks: {
+    allResourceProduction: '-15%',
+    tradeDiscount: '-20% (isolationist)',
+    populationGrowth: '-25% (militarized)',
+    buildingCosts: '+30% (fortified construction)'
+  },
+  
+  upgradeMax: 5
+}
+
+// TRADE SPECIALIZATION
+GRAND_MARKET: {
+  cost: { wood: 1000, stone: 800, ore: 600 },
+  prerequisites: ['MARKETPLACE', 'COMMERCE_TECH'],
+  category: 'SPECIALIZATION',
+  type: 'TRADE',
+  
+  passiveUpkeep: { food: 25/hr, wood: 15/hr },
+  
+  settlementBonuses: {
+    tradeDiscount: '+25%',
+    npcRelationshipGain: '+40%',
+    marketVisitors: '+100% frequency',
+    guildTradeBonus: '+15%',
+    specialGoodsAccess: true
+  },
+  
+  settlementDrawbacks: {
+    resourceProduction: '-20% all types',
+    populationUnrest: '+20% (transient population)',
+    disasterWarning: '-30% (distracted by commerce)',
+    storageVulnerability: '+50% (theft risk)'
+  },
+  
+  upgradeMax: 5
+}
+
+// RESEARCH SPECIALIZATION
+ADVANCED_ACADEMY: {
+  cost: { wood: 1500, stone: 1200, ore: 800 },
+  prerequisites: ['RESEARCH_LAB', 'LIBRARY', 'ADVANCED_LEARNING_TECH'],
+  category: 'SPECIALIZATION',
+  type: 'RESEARCH',
+  
+  passiveUpkeep: { food: 35/hr, wood: 20/hr, ore: 15/hr },
+  
+  settlementBonuses: {
+    researchSpeed: '+50%',
+    techCostReduction: '-20%',
+    sharedTechRange: '+2 additional settlements',
+    npcKnowledgeBonus: '+30% (learn faster from NPCs)'
+  },
+  
+  settlementDrawbacks: {
+    resourceProduction: '-25%',
+    populationCombat: '-40% (scholars, not fighters)',
+    buildingCosts: '+20% (experimental designs)',
+    disasterResponse: '-15% (academic focus)'
+  },
+  
+  upgradeMax: 5
+}
+```
+
+#### 2.4 Settlement Networks & Expansion *(Planned)*
+
+**Multiple Settlements Per Player**:
+```typescript
+interface SettlementNetwork {
+  playerId: string;
+  settlements: Settlement[];
+  
+  // Networked Benefits
+  sharedTech: boolean; // Research unlocks apply to all settlements
+  resourceTransfer: boolean; // Can move resources between settlements
+  populationMigration: boolean; // Population can move to opportunities
+  
+  // Network Strategies
+  riskDiversification: 'Settle in different biomes to spread disaster risk',
+  specialization: 'Each settlement specializes in different production',
+  cooperativeDefense: 'Settlements support each other during disasters'
+}
+```
+
+**Settlement Synergies**:
+- **Tech Sharing**: Research unlocked at one settlement available to all
+- **Resource Redistribution**: Transfer resources between own settlements (transport time based on distance)
+- **Population Flow**: People migrate to settlements with better opportunities
+- **Disaster Response**: Settlements can send aid to each other automatically
+
+#### 2.5 Settlement Placement & Founding
 - **Plot System**: Settlements built on specific tiles
 - **Terrain Requirements**: Must be land (not ocean)
 - **Resource Access**: Nearby tiles determine available resources
-- **Strategic Positioning**: Distance from other players matters
+- **Strategic Positioning**: 
+  - Biome selection impacts disaster vulnerability
+  - Distance from other players affects cooperation opportunities
+  - Proximity to NPC settlements provides trade/quest access
+  - Network distribution (your own settlements) affects disaster resilience
 
 ---
 
@@ -318,7 +984,73 @@ WALL:       { stone: 100, ore: 30 }
 
 ### 5. World System
 
-#### 5.1 World Generation *(Implemented)*
+#### 5.1 World Template System *(Planned)*
+
+**World Configuration Templates** allow players to choose different rule sets and difficulty levels:
+
+```typescript
+interface WorldTemplate {
+  id: string;
+  name: string;
+  description: string;
+  
+  // Core Settings
+  magicLevel: 'NONE' | 'LOW' | 'HIGH';
+  difficulty: 'CASUAL' | 'NORMAL' | 'HARDCORE';
+  
+  // Resource Settings
+  resourceAbundance: 'SCARCE' | 'NORMAL' | 'ABUNDANT';
+  depletionEnabled: boolean;
+  depletionRate: number; // Multiplier (0.5x to 2.0x)
+  
+  // Disaster Settings
+  disasterFrequency: 'RARE' | 'NORMAL' | 'FREQUENT';
+  disasterSeverity: 'MILD' | 'NORMAL' | 'CATASTROPHIC';
+  
+  // Special Features
+  specialResourcesEnabled: boolean;
+  npcSettlementsEnabled: boolean;
+  
+  // Gameplay Modifiers
+  productionMultiplier: number; // 0.5x to 2.0x
+  consumptionMultiplier: number;
+  populationGrowthRate: number;
+}
+```
+
+**Predefined Templates**:
+
+**1. SURVIVAL MODE** (Hardcore Realism)
+- No magic, scarce resources, frequent catastrophic disasters
+- Depletion 1.5x faster, production 0.7x, consumption 1.3x
+- For: Hardcore strategy fans, simulation enthusiasts
+
+**2. STANDARD MODE** (Balanced Experience) - **Recommended**
+- Low magic, normal resources, balanced disasters
+- Standard rates (1.0x multipliers)
+- For: Most players, first playthrough
+
+**3. RELAXED MODE** (Casual Building)
+- Low magic, abundant resources, rare mild disasters
+- Infinite resources (no depletion), production 1.5x, consumption 0.7x
+- For: Casual players, builders, social/cooperative focus
+
+**4. FANTASY MODE** (High Magic)
+- High magic, mystical resources, magical disasters
+- Slower depletion (0.5x), faster regeneration (2.0x), production 1.2x
+- Unique features: Enchantments, magical disasters, mystical NPCs
+- For: Fantasy fans, creative gameplay
+
+**5. APOCALYPSE MODE** (Extreme Challenge)
+- Low magic, extreme scarcity, constant mega-disasters
+- Depletion 2.0x, production 0.5x, consumption 1.5x
+- World-scale disasters requiring all players to cooperate
+- Solo play disabled (guilds/alliances required)
+- For: Elite players, guilds seeking ultimate challenge
+
+**Custom Template Builder**: Players can choose base template and customize individual settings
+
+#### 5.2 World Generation *(Implemented)*
 
 **Procedural Generation**:
 - **Seed-based**: Reproducible worlds from seed value
@@ -334,7 +1066,7 @@ Large:   500x500 tiles   (250,000 tiles)
 Massive: 1000x1000 tiles (1,000,000 tiles)
 ```
 
-#### 5.2 Biomes & Terrain
+#### 5.3 Biomes & Terrain
 
 | Biome | Climate | Resources | Building Bonus | Challenges |
 |-------|---------|-----------|----------------|------------|
@@ -346,7 +1078,7 @@ Massive: 1000x1000 tiles (1,000,000 tiles)
 | **Swamp** | Humid | Herbs+++, Water++ | Disease risk | Building difficult |
 | **Ocean** | N/A | Fish+++, Trade | Naval structures only | No land building |
 
-#### 5.3 Tile Properties
+#### 5.5 Tile Properties
 
 ```typescript
 interface Tile {
