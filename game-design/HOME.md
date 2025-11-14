@@ -10,9 +10,9 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 ## 📖 Quick Navigation
 
 **Start Here**:
-- **[Table of Contents](GDD-Table-of-Contents)** - Complete design document index
-- **[Quick Reference](DESIGN_DOCS_README)** - How to use these docs
-- **[Implementation Tracker](GDD_IMPLEMENTATION_TRACKER)** - What's built vs. planned
+- **[[Table of Contents|GDD-Table-of-Contents]]** - Complete design document index
+- **[[Quick Reference|Design-Docs-Quick-Start]]** - How to use these docs
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - What's built vs. planned
 
 **Core Concept**:
 - **Genre**: Cooperative PvE Settlement-Building & Disaster Survival
@@ -46,20 +46,20 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 ### Design Documents
 All detailed specifications are organized by topic:
 
-1. **[Executive Summary](GDD-01-Executive-Summary)** - High-level game concept
-2. **[Game Overview](GDD-02-Game-Overview)** - Genre, platform, game flow
-3. **[Core Systems](GDD-03-Core-Systems)** - Resources, settlements, population
-4. **[Detailed Features](GDD-04-Detailed-Features)** - Implemented features
-5. **[Technical Architecture](GDD-05-Technical-Architecture)** - System design
-6. **[Content & Balance](GDD-06-Content-Balance)** - Balance values and formulas
-7. **[User Experience](GDD-07-User-Experience)** - UI/UX specifications
-8. **[Future Roadmap](GDD-08-Future-Roadmap)** - Development phases
-9. **[Appendices](GDD-09-Appendices)** - Reference materials
+1. **[[Executive Summary|GDD-01-Executive-Summary]]** - High-level game concept
+2. **[[Game Overview|GDD-02-Game-Overview]]** - Genre, platform, game flow
+3. **[[Core Systems|GDD-03-Core-Game-Systems]]** - Resources, settlements, population
+4. **[[Detailed Features|GDD-04-Detailed-Feature-Specifications]]** - Implemented features
+5. **[[Technical Architecture|GDD-05-Technical-Architecture]]** - System design
+6. **[[Content & Balance|GDD-06-Content-Balance]]** - Balance values and formulas
+7. **[[User Experience|GDD-07-User-Experience]]** - UI/UX specifications
+8. **[[Future Roadmap|GDD-08-Future-Roadmap]]** - Development phases
+9. **[[Appendices|GDD-09-Appendices]]** - Reference materials
 
 ### Implementation Resources
-- **[Implementation Tracker](GDD_IMPLEMENTATION_TRACKER)** - Current development status
-- **[Feature Spec Template](FEATURE_SPEC_TEMPLATE)** - Template for new features
-- **[Design Docs README](DESIGN_DOCS_README)** - How to use and maintain docs
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Current development status
+- **[[Feature Spec Template]]** - Template for new features
+- **[[Design Docs README|Design-Docs-Quick-Start]]** - How to use and maintain docs
 
 ---
 
@@ -137,10 +137,10 @@ Three distinct progression paths:
 ## 📞 For Developers
 
 ### Getting Started
-1. Read **[Design Docs README](DESIGN_DOCS_README)** for workflow
-2. Check **[Implementation Tracker](GDD_IMPLEMENTATION_TRACKER)** for current status
-3. Use **[Feature Spec Template](FEATURE_SPEC_TEMPLATE)** for new features
-4. Review **[Technical Architecture](GDD-05-Technical-Architecture)** for system design
+1. Read **[[Design Docs README|Design-Docs-Quick-Start]]** for workflow
+2. Check **[[Implementation Tracker|GDD-Implementation-Tracker]]** for current status
+3. Use **[[Feature Spec Template]]** for new features
+4. Review **[[Technical Architecture|GDD-05-Technical-Architecture]]** for system design
 
 ### Key Documents
 - **Server Architecture**: `server/README.md`

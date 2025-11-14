@@ -1,7 +1,7 @@
 # 2. Game Overview
 
-> **Navigation**: [← Previous: Executive Summary](01_ExecutiveSummary.md) | [📖 Table of Contents](../GDD-Table-of-Contents.md) | [Next: Core Systems →](03_CoreGameSystems.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[← Previous: Executive Summary|GDD-01-Executive-Summary]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Core Systems →|GDD-03-Core-Game-Systems]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -43,12 +43,12 @@
 
 ## See Also
 
-- **[← Previous: Executive Summary](01_ExecutiveSummary.md)** - Game concept and core pillars
-- **[Next: Core Systems →](03_CoreGameSystems.md)** - Detailed mechanics
-- **[User Experience →](07_UserExperience.md)** - UI/UX design and player flows
-- **[Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - What's built vs. planned
+- **[[← Previous: Executive Summary|GDD-01-Executive-Summary]]** - Game concept and core pillars
+- **[[Next: Core Systems →|GDD-03-Core-Game-Systems]]** - Detailed mechanics
+- **[[User Experience →|GDD-07-User-Experience]]** - UI/UX design and player flows
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - What's built vs. planned
 
 ---
 
-**Navigation**: [← Previous: Executive Summary](01_ExecutiveSummary.md) | [📖 Table of Contents](../GDD-Table-of-Contents.md) | [Next: Core Systems →](03_CoreGameSystems.md)
+**Navigation**: [[← Previous: Executive Summary|GDD-01-Executive-Summary]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Core Systems →|GDD-03-Core-Game-Systems]]
 

@@ -1,7 +1,7 @@
 # 6. Content & Balance
 
-> **Navigation**: [<- Previous: Technical Architecture](05_TechnicalArchitecture.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: User Experience ->](07_UserExperience.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[<- Previous: Technical Architecture|GDD-05-Technical-Architecture]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: User Experience ->|GDD-07-User-Experience]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -1050,11 +1050,11 @@ world-scale events that require the entire server to succeed."
 
 ## See Also
 
-- **[Core Game Systems](03_CoreGameSystems.md)** - Detailed mechanics for resources, structures, population
-- **[Technical Architecture](05_TechnicalArchitecture.md)** - Implementation details for game systems
-- **[User Experience](07_UserExperience.md)** - How balance values are displayed to players
-- **[GDD Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current status of balance systems
+- **[[Core Game Systems|GDD-03-Core-Game-Systems]]** - Detailed mechanics for resources, structures, population
+- **[[Technical Architecture|GDD-05-Technical-Architecture]]** - Implementation details for game systems
+- **[[User Experience|GDD-07-User-Experience]]** - How balance values are displayed to players
+- **[[GDD Implementation Tracker|GDD-Implementation-Tracker]]** - Current status of balance systems
 
 ---
 
-**Navigation**: [<- Previous: Technical Architecture](05_TechnicalArchitecture.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: User Experience ->](07_UserExperience.md)
+**Navigation**: [[<- Previous: Technical Architecture|GDD-05-Technical-Architecture]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: User Experience ->|GDD-07-User-Experience]]

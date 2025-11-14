@@ -1,7 +1,7 @@
 # 5. Technical Architecture
 
-> **Navigation**: [<- Previous: Detailed Features](04_DetailedFeatureSpecifications.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Content & Balance ->](06_ContentBalance.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[<- Previous: Detailed Features|GDD-04-Detailed-Features]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Content & Balance ->|GDD-06-Content-Balance]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -669,11 +669,11 @@ GET/PUT/DELETE /api/players/:id
 
 ## See Also
 
-- **[<- Previous: Detailed Features](04_DetailedFeatureSpecifications.md)** - Feature implementations
-- **[Next: Content & Balance ->](06_ContentBalance.md)** - All balance values
-- **[Core Systems](03_CoreGameSystems.md)** - Game mechanics this implements
-- **[Server README](../../../server/README.md)** - Detailed server documentation
+- **[[<- Previous: Detailed Features|GDD-04-Detailed-Features]]** - Feature implementations
+- **[[Next: Content & Balance ->|GDD-06-Content-Balance]]** - All balance values
+- **[[Core Systems|GDD-03-Core-Game-Systems]]** - Game mechanics this implements
+- **Server README** - Detailed server documentation (see `server/README.md`)
 
 ---
 
-**Navigation**: [<- Previous: Detailed Features](04_DetailedFeatureSpecifications.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Content & Balance ->](06_ContentBalance.md)
+**Navigation**: [[<- Previous: Detailed Features|GDD-04-Detailed-Features]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Content & Balance ->|GDD-06-Content-Balance]]

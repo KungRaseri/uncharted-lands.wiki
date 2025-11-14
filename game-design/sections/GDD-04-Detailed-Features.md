@@ -1,7 +1,7 @@
 # 4. Detailed Feature Specifications
 
-> **Navigation**: [<- Previous: Core Systems](03_CoreGameSystems.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Technical Architecture ->](05_TechnicalArchitecture.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[<- Previous: Core Systems|GDD-03-Core-Game-Systems]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Technical Architecture ->|GDD-05-Technical-Architecture]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -222,11 +222,11 @@ GET  /api/worlds/:id/status
 
 ## See Also
 
-- **[<- Previous: Core Systems](03_CoreGameSystems.md)** - All game mechanics
-- **[Next: Technical Architecture ->](05_TechnicalArchitecture.md)** - Implementation details
-- **[Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current development status
-- **[Feature Spec Template](../../templates/FEATURE_SPEC_TEMPLATE.md)** - Template for new features
+- **[[<- Previous: Core Systems|GDD-03-Core-Game-Systems]]** - All game mechanics
+- **[[Next: Technical Architecture ->|GDD-05-Technical-Architecture]]** - Implementation details
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Current development status
+- **[[Feature Spec Template|Feature-Spec-Template]]** - Template for new features
 
 ---
 
-**Navigation**: [<- Previous: Core Systems](03_CoreGameSystems.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Technical Architecture ->](05_TechnicalArchitecture.md)
+**Navigation**: [[<- Previous: Core Systems|GDD-03-Core-Game-Systems]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Technical Architecture ->|GDD-05-Technical-Architecture]]

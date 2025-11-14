@@ -9,21 +9,21 @@
 ## Navigation
 
 **Quick Links**:
-- **[← Home](HOME)** - Return to documentation home
-- **[Implementation Tracker](GDD_IMPLEMENTATION_TRACKER)** - What's built vs. planned
-- **[Design Docs Guide](DESIGN_DOCS_README)** - How to use these docs
+- **[[← Home|HOME]]** - Return to documentation home
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - What's built vs. planned
+- **[[Design Docs Guide|Design-Docs-Quick-Start]]** - How to use these docs
 
 ---
 
 ## Part I: Overview & Vision
 
-### [1. Executive Summary](GDD-01-Executive-Summary)
+### [[1. Executive Summary|GDD-01-Executive-Summary]]
 - Game Concept
 - Core Pillars (5)
 - Target Audience
 - Unique Selling Points
 
-### [2. Game Overview](GDD-02-Game-Overview)
+### [[2. Game Overview|GDD-02-Game-Overview]]
 - Genre & Platform
 - Game Flow (Player Journey)
 - Session Types
@@ -33,7 +33,7 @@
 
 ## Part II: Game Systems
 
-### [3. Core Systems](GDD-03-Core-Systems)
+### [[3. Core Systems|GDD-03-Core-Game-Systems]]
 
 **3.1 Resource System**
 - Base 5 Resources (Food, Water, Wood, Stone, Ore)
@@ -95,7 +95,7 @@
 
 ## Part III: Detailed Features
 
-### [4. Detailed Feature Specifications](GDD-04-Detailed-Features)
+### [[4. Detailed Feature Specifications|GDD-04-Detailed-Features]]
 
 **Implemented Features**:
 - Feature 1: Resource Production ✅
@@ -116,7 +116,7 @@
 
 ## Part IV: Technical Specifications
 
-### [5. Technical Architecture](GDD-05-Technical-Architecture)
+### [[5. Technical Architecture|GDD-05-Technical-Architecture]]
 
 **5.1 System Diagram**
 - Client Layer (SvelteKit)
@@ -157,7 +157,7 @@
 
 ## Part V: Balance & Content
 
-### [6. Content & Balance](GDD-06-Content-Balance)
+### [[6. Content & Balance|GDD-06-Content-Balance]]
 
 **6.1 Resource Balance**
 - Resource Balance Table
@@ -212,7 +212,7 @@
 
 ## Part VI: User Experience
 
-### [7. User Experience](GDD-07-User-Experience)
+### [[7. User Experience|GDD-07-User-Experience]]
 
 **7.1 Onboarding Flow**
 - New Player Tutorial (8 steps)
@@ -268,7 +268,7 @@
 
 ## Part VII: Development Roadmap
 
-### [8. Future Roadmap](GDD-08-Future-Roadmap)
+### [[8. Future Roadmap|GDD-08-Future-Roadmap]]
 
 **Phase 1: Foundation** ✅ Complete
 - 8 completed systems
@@ -292,7 +292,7 @@
 
 ## Part VIII: Reference Materials
 
-### [9. Appendices](GDD-09-Appendices)
+### [[9. Appendices|GDD-09-Appendices]]
 
 **A. Balance Formulas**
 - Production Formula
@@ -316,9 +316,9 @@
 ## Supporting Documents
 
 ### Implementation Resources
-- **[Implementation Tracker](GDD_IMPLEMENTATION_TRACKER)** - Detailed status of all features
-- **[Feature Spec Template](FEATURE_SPEC_TEMPLATE)** - Template for implementing new features
-- **[Design Docs README](DESIGN_DOCS_README)** - Workflow guide for using these documents
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Detailed status of all features
+- **[[Feature Spec Template|Feature-Spec-Template]]** - Template for implementing new features
+- **[[Design Docs README|Design-Docs-Quick-Start]]** - Workflow guide for using these documents
 
 ### Technical Documentation
 - **Server Architecture**: `server/README.md`
@@ -349,14 +349,14 @@
 ## Quick Reference
 
 **Most Frequently Referenced**:
-1. [Resource Balance Table](GDD-06-Content-Balance#resource-balance-table)
-2. [Disaster Balance](GDD-06-Content-Balance#disaster-balance)
-3. [Construction Time Table](GDD-06-Content-Balance#construction-time-balance)
-4. [Structure Categories](GDD-03-Core-Systems#structure-categories)
-5. [UI Mockups](GDD-07-User-Experience#screen-layouts)
-6. [Database Schema](GDD-05-Technical-Architecture#database-schema-overview)
-7. [Socket.IO Events](GDD-05-Technical-Architecture#api-structure)
+1. [[Resource Balance Table|GDD-06-Content-Balance#resource-balance-table]]
+2. [[Disaster Balance|GDD-06-Content-Balance#disaster-balance]]
+3. [[Construction Time Table|GDD-06-Content-Balance#construction-time-balance]]
+4. [[Structure Categories|GDD-03-Core-Systems#structure-categories]]
+5. [[UI Mockups|GDD-07-User-Experience#screen-layouts]]
+6. [[Database Schema|GDD-05-Technical-Architecture#database-schema-overview]]
+7. [[Socket.IO Events|GDD-05-Technical-Architecture#api-structure]]
 
 ---
 
-**Navigation**: [← Home](HOME) | [Implementation Tracker →](GDD_IMPLEMENTATION_TRACKER)
+**Navigation**: [[← Home|GDD-Home]] | [[Implementation Tracker →|GDD-Implementation-Tracker]]

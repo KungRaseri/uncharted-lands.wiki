@@ -1,7 +1,7 @@
 # 9. Appendices
 
-> **Navigation**: [<- Previous: Future Roadmap](08_FutureRoadmap.md) | [Table of Contents](../GDD-Table-of-Contents.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[<- Previous: Future Roadmap|GDD-08-Future-Roadmap]] | [[Table of Contents|GDD-Table-of-Contents]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -54,11 +54,11 @@ See individual README files:
 
 ## See Also
 
-- **[Content & Balance](06_ContentBalance.md)** - Full balance tables and formulas
-- **[Technical Architecture](05_TechnicalArchitecture.md)** - Configuration file locations
-- **[Future Roadmap](08_FutureRoadmap.md)** - Version history and planned features
-- **[GDD Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Contributing guidelines
+- **[[Content & Balance|GDD-06-Content-Balance]]** - Full balance tables and formulas
+- **[[Technical Architecture|GDD-05-Technical-Architecture]]** - Configuration file locations
+- **[[Future Roadmap|GDD-08-Future-Roadmap]]** - Version history and planned features
+- **[[GDD Implementation Tracker|GDD-Implementation-Tracker]]** - Contributing guidelines
 
 ---
 
-**Navigation**: [<- Previous: Future Roadmap](08_FutureRoadmap.md) | [Table of Contents](../GDD-Table-of-Contents.md)
+**Navigation**: [[<- Previous: Future Roadmap|GDD-08-Future-Roadmap]] | [[Table of Contents|GDD-Table-of-Contents]]

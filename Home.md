@@ -10,38 +10,38 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 
 ### Game Design Documentation
 
-> **📖 Start Here**: [Design Docs Quick Start](game-design/DESIGN_DOCS_README.md) - Complete guide to using the game design documentation
+> **📖 Start Here**: [[Design Docs Quick Start|Design-Docs-Quick-Start]] - Complete guide to using the game design documentation
 
 #### Core Documents
 
-- **[Game Design Document - Home](game-design/HOME.md)** - Landing page with overview and quick links
-- **[Table of Contents](game-design/GDD-Table-of-Contents.md)** - Comprehensive navigation to all GDD sections
-- **[Complete GDD](game-design/GAME_DESIGN_DOCUMENT.md)** - Full document (6,400+ lines, all sections in one file)
+- **[[Game Design Document - Home|GDD-Home]]** - Landing page with overview and quick links
+- **[[Table of Contents|GDD-Table-of-Contents]]** - Comprehensive navigation to all GDD sections
+- **[[Complete GDD|Game-Design-Document]]** - Full document (6,400+ lines, all sections in one file)
 
 #### GDD Sections (Recommended Reading Order)
 
-1. **[Executive Summary](game-design/sections/01_ExecutiveSummary.md)** - Game concept, core pillars, target audience, USPs
-2. **[Game Overview](game-design/sections/02_GameOverview.md)** - Player journey, session types, game flow
-3. **[Core Game Systems](game-design/sections/03_CoreGameSystems.md)** - 7 major systems (Resources, Settlements, Population, Building, World, Game Loop, Multiplayer)
-4. **[Detailed Feature Specifications](game-design/sections/04_DetailedFeatureSpecifications.md)** - 5 implemented features with code references
-5. **[Technical Architecture](game-design/sections/05_TechnicalArchitecture.md)** - System diagrams, tech stack, database schema, API structure
-6. **[Content & Balance](game-design/sections/06_ContentBalance.md)** - Balance tables, formulas, disaster mechanics, construction times
-7. **[User Experience](game-design/sections/07_UserExperience.md)** - UI/UX principles, screen layouts, accessibility, responsive design
-8. **[Future Roadmap](game-design/sections/08_FutureRoadmap.md)** - Development phases 1-6, timeline, priorities
-9. **[Appendices](game-design/sections/09_Appendices.md)** - Formulas, config files, contributing guidelines, version history
+1. **[[Executive Summary|GDD-01-Executive-Summary]]** - Game concept, core pillars, target audience, USPs
+2. **[[Game Overview|GDD-02-Game-Overview]]** - Player journey, session types, game flow
+3. **[[Core Game Systems|GDD-03-Core-Game-Systems]]** - 7 major systems (Resources, Settlements, Population, Building, World, Game Loop, Multiplayer)
+4. **[[Detailed Feature Specifications|GDD-04-Detailed-Feature-Specifications]]** - 5 implemented features with code references
+5. **[[Technical Architecture|GDD-05-Technical-Architecture]]** - System diagrams, tech stack, database schema, API structure
+6. **[[Content & Balance|GDD-06-Content-Balance]]** - Balance tables, formulas, disaster mechanics, construction times
+7. **[[User Experience|GDD-07-User-Experience]]** - UI/UX principles, screen layouts, accessibility, responsive design
+8. **[[Future Roadmap|GDD-08-Future-Roadmap]]** - Development phases 1-6, timeline, priorities
+9. **[[Appendices|GDD-09-Appendices]]** - Formulas, config files, contributing guidelines, version history
 
 #### Implementation & Planning
 
-- **[GDD Implementation Tracker](game-design/GDD_IMPLEMENTATION_TRACKER.md)** - Current status of all features (✅/🚧/📋)
+- **[[GDD Implementation Tracker]]** - Current status of all features (✅/🚧/📋)
   - What's implemented vs. planned
   - Priority actions for next sprints
   - Missing database tables and API endpoints
-- **[Feature Spec Template](game-design/templates/FEATURE_SPEC_TEMPLATE.md)** - Template for implementing new features
+- **[[Feature Spec Template]]** - Template for implementing new features
   - User stories and acceptance criteria
   - Database changes and API endpoints
   - Socket.IO events and game logic
   - Testing and rollout strategy
-- **[Document Breakdown Plan](game-design/DOCUMENT_BREAKDOWN_PLAN.md)** - How the GDD was organized into sections
+- **[[Document Breakdown Plan]]** - How the GDD was organized into sections
 
 **Local Files**: All game design docs are in [`docs/game-design/`](game-design/) for offline access and editing.
 
@@ -171,13 +171,13 @@ uncharted-lands/
 
 ### When Implementing New Features
 
-Follow the **[Design Docs Quick Start](game-design/DESIGN_DOCS_README.md)** workflow:
+Follow the **[[Design Docs Quick Start|Design-Docs-Quick-Start]]** workflow:
 
 1. **Check the GDD** - Review game design specifications:
-   - Start with [Table of Contents](game-design/GDD-Table-of-Contents.md)
-   - Read relevant section (e.g., [Core Game Systems](game-design/sections/03_CoreGameSystems.md))
-2. **Check Implementation Status** - Verify feature isn't already implemented using the [Implementation Tracker](game-design/GDD_IMPLEMENTATION_TRACKER.md)
-3. **Create Feature Spec** - Copy the [Feature Spec Template](game-design/templates/FEATURE_SPEC_TEMPLATE.md) to `docs/game-design/features/[feature-name].md` and fill in all sections
+   - Start with [[Table of Contents|GDD-Table-of-Contents]]
+   - Read relevant section (e.g., [[Core Game Systems|GDD-03-Core-Game-Systems]])
+2. **Check Implementation Status** - Verify feature isn't already implemented using the [[GDD Implementation Tracker]]
+3. **Create Feature Spec** - Copy the [[Feature Spec Template]] to `docs/game-design/features/[feature-name].md` and fill in all sections
 4. **Implement** - Follow your spec, test as you go, commit frequently
 5. **Update Documentation** - Mark as ✅ in Implementation Tracker, update GDD if design changed
 

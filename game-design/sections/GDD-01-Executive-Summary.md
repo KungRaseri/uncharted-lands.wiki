@@ -1,7 +1,7 @@
 # 1. Executive Summary
 
-> **Navigation**: [← Home](../HOME.md) | [📖 Table of Contents](../GDD-Table-of-Contents.md) | [Next: Game Overview →](02_GameOverview.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[← Home|GDD-Home]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Game Overview →|GDD-02-Game-Overview]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -31,11 +31,11 @@
 
 ## See Also
 
-- **[Next Section: Game Overview →](02_GameOverview.md)** - Player journey and session types
-- **[Core Systems →](03_CoreGameSystems.md)** - Detailed mechanics for all systems
-- **[Implementation Tracker](../GDD_IMPLEMENTATION_TRACKER.md)** - Current development status
-- **[Design Docs Guide](../DESIGN_DOCS_README.md)** - How to use these documents
+- **[[Next Section: Game Overview →|GDD-02-Game-Overview]]** - Player journey and session types
+- **[[Core Systems →|GDD-03-Core-Game-Systems]]** - Detailed mechanics for all systems
+- **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Current development status
+- **[[Design Docs Guide|Design-Docs-Quick-Start]]** - How to use these documents
 
 ---
 
-**Navigation**: [← Home](../HOME.md) | [📖 Table of Contents](../GDD-Table-of-Contents.md) | [Next: Game Overview →](02_GameOverview.md)
+**Navigation**: [[← Home|GDD-Home]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Game Overview →|GDD-02-Game-Overview]]

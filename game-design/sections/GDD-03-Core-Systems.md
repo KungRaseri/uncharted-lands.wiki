@@ -1,7 +1,7 @@
 # 3. Core Game Systems
 
-> **Navigation**: [<- Previous: Game Overview](02_GameOverview.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Detailed Features ->](04_DetailedFeatureSpecifications.md)  
-> **Part of**: [Complete Game Design Document](../GAME_DESIGN_DOCUMENT.md)  
+> **Navigation**: [[<- Previous: Game Overview|GDD-02-Game-Overview]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Detailed Features ->|GDD-04-Detailed-Features]]  
+> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
 > **Last Updated**: November 13, 2025
 
 ---
@@ -3319,12 +3319,12 @@ interface TradeOffer {
 
 ## See Also
 
-- **[<- Previous: Game Overview](02_GameOverview.md)** - Player journey and session types
-- **[Next: Detailed Features ->](04_DetailedFeatureSpecifications.md)** - Implemented features
-- **[Content & Balance](06_ContentBalance.md)** - All balance values and formulas
-- **[User Experience](07_UserExperience.md)** - UI/UX mockups for all systems
-- **[Technical Architecture](05_TechnicalArchitecture.md)** - Implementation details
+- **[[<- Previous: Game Overview|GDD-02-Game-Overview]]** - Player journey and session types
+- **[[Next: Detailed Features ->|GDD-04-Detailed-Features]]** - Implemented features
+- **[[Content & Balance|GDD-06-Content-Balance]]** - All balance values and formulas
+- **[[User Experience|GDD-07-User-Experience]]** - UI/UX mockups for all systems
+- **[[Technical Architecture|GDD-05-Technical-Architecture]]** - Implementation details
 
 ---
 
-**Navigation**: [<- Previous: Game Overview](02_GameOverview.md) | [Table of Contents](../GDD-Table-of-Contents.md) | [Next: Detailed Features ->](04_DetailedFeatureSpecifications.md)
+**Navigation**: [[<- Previous: Game Overview|GDD-02-Game-Overview]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Detailed Features ->|GDD-04-Detailed-Features]]
