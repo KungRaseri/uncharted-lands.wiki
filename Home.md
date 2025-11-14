@@ -174,7 +174,7 @@ Follow the **[[Design Docs Quick Start|GDD-Quick-Start]]** workflow:
 
 1. **Check the GDD** - Review game design specifications:
    - Start with [[Table of Contents|GDD-Table-of-Contents]]
-   - Read relevant section (e.g., [[Core Game Systems|GDD-03-Core-Game-Systems]])
+   - Read relevant section (e.g., [[Core Game Systems|GDD-03-Core-Systems]])
 2. **Check Implementation Status** - Verify feature isn't already implemented using the [[GDD Implementation Tracker]]
 3. **Create Feature Spec** - Copy the [[Feature Spec Template]] to `docs/game-design/features/[feature-name].md` and fill in all sections
 4. **Implement** - Follow your spec, test as you go, commit frequently
