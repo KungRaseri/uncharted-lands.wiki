@@ -451,7 +451,7 @@ logger.error('[FEATURE] Action failed', {
 ## Documentation Updates
 
 ### Files to Update
-- [ ] [[Game Design Document|Game-Design-Document]] - Add feature details
+- [ ] [[Game Design Document|GDD-Monolith]] - Add feature details
 - [ ] [[Implementation Tracker|GDD-Implementation-Tracker]] - Mark as implemented
 - [ ] `server/README.md` - Update API docs
 - [ ] `client/README.md` - Update component docs

@@ -1,7 +1,7 @@
 # 3. Core Game Systems
 
 > **Navigation**: [[<- Previous: Game Overview|GDD-02-Game-Overview]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Detailed Features ->|GDD-04-Detailed-Features]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

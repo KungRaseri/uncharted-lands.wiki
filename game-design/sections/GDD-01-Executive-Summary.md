@@ -1,7 +1,7 @@
 # 1. Executive Summary
 
 > **Navigation**: [[← Home|GDD-Home]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Game Overview →|GDD-02-Game-Overview]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

@@ -1,7 +1,7 @@
 # 4. Detailed Feature Specifications
 
 > **Navigation**: [[<- Previous: Core Systems|GDD-03-Core-Game-Systems]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Technical Architecture ->|GDD-05-Technical-Architecture]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

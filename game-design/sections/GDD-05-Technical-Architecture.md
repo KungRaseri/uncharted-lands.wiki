@@ -1,7 +1,7 @@
 # 5. Technical Architecture
 
 > **Navigation**: [[<- Previous: Detailed Features|GDD-04-Detailed-Features]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Content & Balance ->|GDD-06-Content-Balance]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

@@ -1,7 +1,7 @@
 # 9. Appendices
 
 > **Navigation**: [[<- Previous: Future Roadmap|GDD-08-Future-Roadmap]] | [[Table of Contents|GDD-Table-of-Contents]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

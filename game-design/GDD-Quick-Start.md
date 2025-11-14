@@ -8,7 +8,7 @@ Welcome to the **Uncharted Lands** game design documentation! This guide helps y
 
 ## 📚 Documentation Structure
 
-### 1. **[[GAME_DESIGN_DOCUMENT.md|Game-Design-Document]]** (Main GDD)
+### 1. **[[GAME_DESIGN_DOCUMENT.md|GDD-Monolith]]** (Main GDD)
 **Purpose**: Complete reference for all game systems, mechanics, and features
 
 **When to use**:
@@ -81,7 +81,7 @@ Welcome to the **Uncharted Lands** game design documentation! This guide helps y
 
 ### Step 1: Check the GDD
 ```
-Read: [[Game Design Document|Game-Design-Document]]
+Read: [[Game Design Document|GDD-Monolith]]
 Find: The feature you want to implement
 ```
 
@@ -109,7 +109,7 @@ Commit: Frequently with good messages
 ### Step 5: Update Documentation
 ```
 Update: [[Implementation Tracker|GDD-Implementation-Tracker]] (mark ✅)
-Update: [[Game Design Document|Game-Design-Document]] (if design changed)
+Update: [[Game Design Document|GDD-Monolith]] (if design changed)
 Update: Feature spec (final notes)
 ```
 
@@ -119,7 +119,7 @@ Update: Feature spec (final notes)
 
 ### 1. Read GDD Section
 ```markdown
-From [[Game Design Document|Game-Design-Document]]:
+From [[Game Design Document|GDD-Monolith]]:
 
 ### 7.2 Player Interactions (Future)
 
@@ -283,7 +283,7 @@ In docs/features/trading-system.md:
 
 ```
 uncharted-lands/
-├── [[Game Design Document|Game-Design-Document]]           ← Main design doc
+├── [[Game Design Document|GDD-Monolith]]           ← Main design doc
 ├── [[Implementation Tracker|GDD-Implementation-Tracker]]     ← Implementation status
 ├── docs/
 │   ├── [[Feature Spec Template|Feature-Spec-Template]]      ← Template for specs

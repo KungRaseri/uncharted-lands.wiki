@@ -1,7 +1,7 @@
 # 7. User Experience
 
 > **Navigation**: [[<- Previous: Content & Balance|GDD-06-Content-Balance]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Future Roadmap ->|GDD-08-Future-Roadmap]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

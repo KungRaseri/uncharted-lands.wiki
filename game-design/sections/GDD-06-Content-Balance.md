@@ -1,7 +1,7 @@
 # 6. Content & Balance
 
 > **Navigation**: [[<- Previous: Technical Architecture|GDD-05-Technical-Architecture]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: User Experience ->|GDD-07-User-Experience]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

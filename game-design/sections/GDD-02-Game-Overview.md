@@ -1,7 +1,7 @@
 # 2. Game Overview
 
 > **Navigation**: [[← Previous: Executive Summary|GDD-01-Executive-Summary]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Core Systems →|GDD-03-Core-Game-Systems]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---

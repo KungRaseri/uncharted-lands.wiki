@@ -1,7 +1,7 @@
 # 8. Future Roadmap
 
 > **Navigation**: [[<- Previous: User Experience|GDD-07-User-Experience]] | [[Table of Contents|GDD-Table-of-Contents]] | [[Next: Appendices ->|GDD-09-Appendices]]  
-> **Part of**: [[Complete Game Design Document|Game-Design-Document]]  
+> **Part of**: [[Complete Game Design Document|GDD-Monolith]]  
 > **Last Updated**: November 13, 2025
 
 ---
