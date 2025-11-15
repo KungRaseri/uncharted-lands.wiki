@@ -1,7 +1,18 @@
 # GDD Implementation Tracker
 
 > **Purpose**: Track which features from the Game Design Document are implemented vs. planned  
-> **Last Updated**: November 13, 2025
+> **Last Updated**: November 14, 2025 (Comprehensive Audit Complete)
+
+---
+
+## ⚠️ CRITICAL: Audit Findings
+
+**Comprehensive audit completed** (See: `AUDIT-GDD-vs-Implementation.md`)
+- **10 Critical/Moderate Issues** identified
+- **2 Architectural Blockers** must be fixed before continuing
+- **4-Week Implementation Plan** established (Phase 0, 1A, 1B, 1C, 1D)
+
+**NEXT STEPS**: Implement BLOCKER 1 → BLOCKER 2 → Continue Phase 1A-1D
 
 ---
 
@@ -9,6 +20,7 @@
 
 - ✅ **Implemented** - Feature is live and working
 - 🚧 **Partial** - Some parts implemented, needs completion
+- ❌ **BROKEN** - Implemented but does not match GDD spec
 - 📋 **Planned** - Designed but not started
 - ❌ **Not Planned** - Future consideration
 
@@ -20,33 +32,32 @@
 | Feature | Status | Location | Notes |
 |---------|--------|----------|-------|
 | Base 5 resources (Food, Water, Wood, Stone, Ore) | ✅ | `server/src/game/resource-calculator.ts` | Fully functional |
-| Production calculation | ✅ | `server/src/game/resource-calculator.ts` | Quality + biome modifiers |
-| Consumption calculation | ✅ | `server/src/game/consumption-calculator.ts` | Population + structure maintenance |
-| Storage system | ✅ | `server/src/game/storage-calculator.ts` | Capacity, waste tracking |
+| Production calculation | ❌ **BROKEN** | `server/src/game/resource-calculator.ts` | **CRITICAL: Automatic from plots, should require extractors** |
+| Consumption calculation | ❌ **BROKEN** | `server/src/game/consumption-calculator.ts` | **60-80x lower than GDD spec** |
+| Storage system | 🚧 | `server/src/game/storage-calculator.ts` | Capacity tracking works, but wood/stone/ore 50% of spec |
 | Special resources | 📋 | - | Gems, Exotic Wood, etc. designed but not implemented |
 | Resource conversion/refining | 📋 | - | Transform base → advanced resources |
 
-**Priority Actions**:
-1. Add special resource spawning to world generation
-2. Create refining structures (Smelter, Sawmill, etc.)
-3. Implement resource quality tiers
+**⚠️ BLOCKERS IDENTIFIED** (See: `AUDIT-GDD-vs-Implementation.md`):
+- **BLOCKER 2**: Production system must be refactored to extractor-based (4-6 hours)
+- **Issue #2**: Consumption rates 60-80x too low (30 min fix)
+- **Issue #3**: Storage capacity inconsistent (15 min fix)
 
 ---
 
 ### 2. Settlement System
 | Feature | Status | Location | Notes |
 |---------|--------|----------|-------|
-| Settlement creation | ✅ | `server/src/api/routes/settlements.ts` | Players can found settlements |
+| Settlement creation | 🚧 | `server/src/api/routes/settlements.ts` | **Works but missing starting TENT, insufficient resources** |
 | Settlement types | ❌ | - | All settlements are same type currently |
 | Plot claiming | ✅ | `server/src/api/routes/plots.ts` | Claim tiles for settlement expansion |
 | Settlement renaming | ✅ | `server/src/api/routes/settlements.ts` | Update settlement properties |
 | Multiple settlements per player | 🚧 | Implemented but UI needs work | Backend supports, frontend limited |
 | Settlement upgrades | 📋 | - | Outpost → Village → Town → City |
 
-**Priority Actions**:
-1. Implement settlement tier system with requirements
-2. Create UI for managing multiple settlements
-3. Add benefits for higher-tier settlements (unlock structures, bonuses)
+**⚠️ BLOCKERS IDENTIFIED** (See: `AUDIT-GDD-vs-Implementation.md`):
+- **BLOCKER 1**: Starting configuration missing (TENT + proper resources) (30 min fix)
+- **Issue #8**: Settlement creation needs TENT structure and food:50, water:100, wood:50, stone:30
 
 ---
 
