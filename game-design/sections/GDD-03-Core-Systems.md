@@ -2449,7 +2449,7 @@ function handleEmergencyConstruction(
   
   // Create construction item (jumps queue, becomes active)
   const construction: ConstructionItem = {
-    id: generateId(),
+    id: createId(),
     structureType,
     startedAt: currentTime,
     completesAt: currentTime + emergencyTime,
