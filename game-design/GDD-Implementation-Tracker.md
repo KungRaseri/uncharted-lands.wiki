@@ -7,6 +7,13 @@
 
 ## 🎉 RECENT ACHIEVEMENTS
 
+**API Integration Test Refactoring** (November 24, 2025):
+- ✅ **Settlements Tests**: 12/12 passing (4 rounds of iterative fixes)
+- ✅ **Structures Tests**: 14/14 passing (app + auth migration)
+- ✅ **Total Integration Tests**: 26/26 passing (100% success rate)
+- ✅ **Authentication Standardized**: Bearer tokens → Session cookies across all tests
+- ✅ **Pattern Established**: Real exported app (not mocks) validated across multiple files
+
 **Integration Test Factory Pattern Implementation** (November 24, 2025):
 - ✅ **Factory Created**: `integration-test-factory.ts` (510 lines, production-ready)
 - ✅ **Part 6.7 Complete**: Damage → Production integration tests (2/2 passing)
@@ -21,6 +28,13 @@
 - Provides consistent test data across integration tests
 - Proven across multiple test patterns (full factory + settlement base)
 
+**Key Patterns Established**:
+1. **Real App Export**: `import { app } from '../../../src/index.js'` (not mocks)
+2. **Session Auth**: `.set('Cookie', 'session=${authToken}')` (not Bearer tokens)
+3. **Factory Data**: Use integration-test-factory for test setup
+4. **Reality Assertions**: Match actual route behavior, verify queries first
+5. **Iterative Refinement**: Fix → Test → Diagnose → Refine → Repeat
+
 ---
 
 ## ⚠️ CRITICAL: Audit Findings
@@ -30,7 +44,18 @@
 - **2 Architectural Blockers** ✅ RESOLVED (BLOCKER 1 & 2 fixed)
 - **Integration Test Infrastructure** ✅ COMPLETE (factory pattern implemented)
 
-**NEXT STEPS**: Analyze remaining integration tests for refactoring opportunities
+**NEXT STEPS**: Refactor remaining integration tests with established patterns
+
+**Pending Test Refactoring**:
+- ⏳ `plots.test.ts` (475 lines) - Apply real app + session auth pattern
+- ⏳ `worlds.test.ts` (517 lines) - Apply real app + session auth pattern
+
+**Pattern to Apply**:
+1. Import real app: `import { app } from '../../../src/index.js'`
+2. Session auth: `.set('Cookie', 'session=${authToken}')`
+3. Factory data: Use integration-test-factory
+4. Reality assertions: Match actual route responses
+5. Remove mocks: Test real behavior only
 
 ---
 
