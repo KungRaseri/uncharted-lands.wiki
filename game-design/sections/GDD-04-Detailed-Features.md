@@ -13,29 +13,29 @@
 **Description**: Automatic resource generation based on tile quality, biome efficiency, and structure levels.
 
 **Implementation**:
+
 ```typescript
 // File: server/src/game/resource-calculator.ts
 
-export function calculateProduction(
-  plot: Plot,
-  tickCount: number = 1
-): Resources {
-  const baseRate = getBaseProductionRate(plot.primaryResource);
-  const quality = plot.quality / 100;
-  const biomeEfficiency = getBiomeEfficiency(plot.biome, plot.primaryResource);
-  
-  return {
-    [plot.primaryResource]: baseRate * quality * biomeEfficiency * tickCount
-  };
+export function calculateProduction(plot: Plot, tickCount: number = 1): Resources {
+	const baseRate = getBaseProductionRate(plot.primaryResource);
+	const quality = plot.quality / 100;
+	const biomeEfficiency = getBiomeEfficiency(plot.biome, plot.primaryResource);
+
+	return {
+		[plot.primaryResource]: baseRate * quality * biomeEfficiency * tickCount
+	};
 }
 ```
 
 **Balance**:
+
 - Base production: 1-10 units per tick depending on resource
 - Quality multiplier: 0.01 to 1.0 (linear scaling)
 - Biome efficiency: 0.5 to 2.0 (varies by resource/biome pair)
 
 **UI/UX**:
+
 - Real-time counter on settlement dashboard
 - Production rate tooltip on hover
 - Visual indicators for high/low production
@@ -49,34 +49,36 @@ export function calculateProduction(
 **Description**: Dynamic population system with happiness-based growth, immigration, and emigration.
 
 **Implementation**:
+
 ```typescript
 // File: server/src/game/population-calculator.ts
 
 export function calculatePopulationState(
-  currentPopulation: number,
-  capacity: number,
-  morale: number,
-  resources: Resources,
-  structures: Structure[]
+	currentPopulation: number,
+	capacity: number,
+	morale: number,
+	resources: Resources,
+	structures: Structure[]
 ): PopulationState {
-  const happiness = calculateHappiness(morale, resources, structures);
-  const growthRate = calculateGrowthRate(happiness, currentPopulation, capacity);
-  const immigrationChance = calculateImmigrationChance(happiness);
-  const emigrationChance = calculateEmigrationChance(happiness);
-  
-  return {
-    current: currentPopulation,
-    capacity,
-    growthRate,
-    happiness,
-    immigrationChance,
-    emigrationChance,
-    lastGrowthTick: Date.now()
-  };
+	const happiness = calculateHappiness(morale, resources, structures);
+	const growthRate = calculateGrowthRate(happiness, currentPopulation, capacity);
+	const immigrationChance = calculateImmigrationChance(happiness);
+	const emigrationChance = calculateEmigrationChance(happiness);
+
+	return {
+		current: currentPopulation,
+		capacity,
+		growthRate,
+		happiness,
+		immigrationChance,
+		emigrationChance,
+		lastGrowthTick: Date.now()
+	};
 }
 ```
 
 **Database Schema**:
+
 ```sql
 CREATE TABLE SettlementPopulation (
   id TEXT PRIMARY KEY,
@@ -90,10 +92,12 @@ CREATE TABLE SettlementPopulation (
 ```
 
 **Game Loop Integration**:
+
 - Checked every 36,000 ticks (10 minutes real-time)
 - Emits events: `population-growth`, `settler-arrived`, `settler-left`, `population-warning`
 
 **UI Components**:
+
 - `PopulationPanel.svelte`: Shows current/capacity, happiness meter, growth rate, recent events
 - Real-time updates via Socket.IO
 
@@ -106,6 +110,7 @@ CREATE TABLE SettlementPopulation (
 **Description**: Player can construct buildings and extractors to expand settlements.
 
 **Flow**:
+
 ```
 1. Player selects structure from build menu
 2. Client validates requirements (UI-only)
@@ -119,6 +124,7 @@ CREATE TABLE SettlementPopulation (
 ```
 
 **API Endpoint**:
+
 ```typescript
 // File: server/src/api/routes/structures.ts
 
@@ -140,6 +146,7 @@ Response: {
 ```
 
 **Validation**:
+
 - ✅ Settlement exists
 - ✅ Player owns settlement
 - ✅ Resources available
@@ -156,33 +163,36 @@ Response: {
 **Description**: Resource storage with capacity limits, waste tracking, and warnings.
 
 **Implementation**:
+
 ```typescript
 // File: server/src/game/storage-calculator.ts
 
 export function calculateStorageCapacity(structures: Structure[]): number {
-  const BASE_CAPACITY = 1000;
-  const warehouseBonus = structures
-    .filter(s => s.name.includes('Warehouse'))
-    .reduce((sum, s) => sum + (500 * s.level), 0);
-  
-  return BASE_CAPACITY + warehouseBonus;
+	const BASE_CAPACITY = 1000;
+	const warehouseBonus = structures
+		.filter((s) => s.name.includes('Warehouse'))
+		.reduce((sum, s) => sum + 500 * s.level, 0);
+
+	return BASE_CAPACITY + warehouseBonus;
 }
 
 export function clampToCapacity(
-  resources: Resources,
-  capacity: number
+	resources: Resources,
+	capacity: number
 ): { clamped: Resources; waste: Resources } {
-  // Prevent resources from exceeding capacity
-  // Track waste for analytics
+	// Prevent resources from exceeding capacity
+	// Track waste for analytics
 }
 ```
 
 **Warnings**:
+
 - **80% Full**: Yellow alert, suggests building warehouse
 - **100% Full**: Red alert, resources being wasted
 - **Resource Low** (<10%): Alert for specific resource
 
 **UI**:
+
 - Capacity bars on settlement dashboard
 - Waste notification toast
 - Warning icons on resource counters
@@ -196,6 +206,7 @@ export function clampToCapacity(
 **Description**: Procedural world creation with biomes, resources, and terrain features.
 
 **Process**:
+
 ```
 1. Generate base elevation map (Perlin noise)
 2. Apply precipitation patterns
@@ -207,11 +218,13 @@ export function clampToCapacity(
 ```
 
 **Performance**:
+
 - Generation time: ~2-5 seconds for Medium world
 - Database inserts: Batched in transactions
 - Progress tracking: Status enum ('PENDING', 'GENERATING', 'READY', 'FAILED')
 
 **API Endpoints**:
+
 ```typescript
 POST /api/worlds/create
 GET  /api/worlds/:id

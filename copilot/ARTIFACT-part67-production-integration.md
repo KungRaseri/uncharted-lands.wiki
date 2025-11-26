@@ -14,6 +14,7 @@
 Connect the effectiveness system (Part 6.5 ✅) to the production system (BLOCKER 2 ✅) so that damaged structures produce fewer resources according to the GDD effectiveness curve.
 
 **✅ COMPLETION STATUS** (November 24, 2025):
+
 - ✅ Code Implementation: `getEffectiveness()` integrated into production calculator
 - ✅ Unit Tests: 6/6 passing (effectiveness validation)
 - ✅ Integration Tests: 2/2 passing (damage → production chain)
@@ -30,17 +31,20 @@ Connect the effectiveness system (Part 6.5 ✅) to the production system (BLOCKE
 ### Implementation Achievements
 
 **Code Changes**:
+
 - ✅ Imported `getEffectiveness()` into `resource-calculator.ts`
 - ✅ Added effectiveness multiplier to production formula (line 175)
 - ✅ Zero compile errors, Biome linter compliant
 
 **Testing Results**:
+
 - ✅ Unit Tests: 6/6 passing (effectiveness at different health levels)
 - ✅ Integration Tests: 2/2 passing (damage → production chain)
 - ✅ **Total**: 14/14 tests passing (100% success rate)
 - ✅ Zero regressions in existing test suite (977 tests, 972 passing)
 
 **Factory Pattern Refactoring**:
+
 - ✅ **File 1**: `damage-production-chain.test.ts`
   - Code reduction: 96% (80+ lines → 3 lines setup)
   - Tests: 2/2 passing
@@ -53,6 +57,7 @@ Connect the effectiveness system (Part 6.5 ✅) to the production system (BLOCKE
   - Factory usage: Settlement base + per-test structures
 
 **Total Impact**:
+
 - **Lines Eliminated**: ~315 lines across both test files
 - **Tests Passing**: 14/14 (100%)
 - **Factory Validation**: ✅ Proven across 2 different test patterns
@@ -63,11 +68,13 @@ Connect the effectiveness system (Part 6.5 ✅) to the production system (BLOCKE
 **File**: `server/tests/helpers/integration-test-factory.ts` (510 lines)
 
 **Key Functions**:
+
 - `createTestSettlement()` - Creates full entity chain (account → profile → world → settlement)
 - `createTestSettlementWithStructure()` - Creates chain + specific structure
 - `cleanupTestChain()` - Handles cleanup in correct FK order
 
 **Benefits Achieved**:
+
 - Eliminates 82-96% of test setup code duplication
 - Handles complex FK relationships automatically
 - Provides consistent test data across integration tests
@@ -76,11 +83,13 @@ Connect the effectiveness system (Part 6.5 ✅) to the production system (BLOCKE
 ### Performance & Quality Metrics
 
 **Test Execution Times**:
+
 - `damage-production-chain.test.ts`: 70ms (2 tests)
 - `passive-repair-integration.test.ts`: 502ms (12 tests)
 - **Total**: 572ms for all Part 6.7 tests
 
 **Code Quality**:
+
 - ✅ TypeScript strict mode compliant
 - ✅ Biome linter: Zero errors
 - ✅ Test isolation: Perfect (no shared state)
@@ -144,16 +153,19 @@ Health Range | Effectiveness | Production Impact
 ### Example Scenarios
 
 **Farm at 100% health**:
+
 - Base production: 100 food/hour
 - Effectiveness: 1.0 (100%)
 - Actual production: 100 food/hour ✅
 
 **Farm at 50% health** (Damaged):
+
 - Base production: 100 food/hour
 - Effectiveness: 0.7 (70%) ← from `getEffectiveness(50)`
 - Actual production: 70 food/hour ✅
 
 **Farm at 0% health** (Destroyed):
+
 - Base production: 100 food/hour
 - Effectiveness: 0.0 (0%)
 - Actual production: 0 food/hour ✅
@@ -173,28 +185,30 @@ import { getEffectiveness } from './structure-effectiveness.js';
 ### Step 2: Modify Production Calculation
 
 **Current Formula** (from BLOCKER 2 fix):
+
 ```typescript
 const extractorProduction =
-  BASE_RATE_PER_TICK *
-  plotResourceValue *
-  quality *
-  resourceBiomeEfficiency *
-  levelMultiplier *
-  tickCount *
-  worldTemplateMultiplier;
+	BASE_RATE_PER_TICK *
+	plotResourceValue *
+	quality *
+	resourceBiomeEfficiency *
+	levelMultiplier *
+	tickCount *
+	worldTemplateMultiplier;
 ```
 
 **New Formula** (with effectiveness):
+
 ```typescript
 const extractorProduction =
-  BASE_RATE_PER_TICK *
-  plotResourceValue *
-  quality *
-  resourceBiomeEfficiency *
-  levelMultiplier *
-  getEffectiveness(extractor.health ?? 100) * // ← NEW
-  tickCount *
-  worldTemplateMultiplier;
+	BASE_RATE_PER_TICK *
+	plotResourceValue *
+	quality *
+	resourceBiomeEfficiency *
+	levelMultiplier *
+	getEffectiveness(extractor.health ?? 100) * // ← NEW
+	tickCount *
+	worldTemplateMultiplier;
 ```
 
 ### Step 3: Locate Modification Point
@@ -203,31 +217,33 @@ const extractorProduction =
 **Lines**: ~150-200 (within extractor loop)
 
 **Current Code Pattern**:
+
 ```typescript
 // For each extractor type
 for (const extractor of extractors) {
   const plotResourceValue = plot[resourceMapKey] ?? 0;
-  
+
   // ... quality, biome efficiency, level calculations
-  
+
   const extractorProduction = BASE_RATE_PER_TICK * ... * levelMultiplier * tickCount * ...;
-  
+
   production[resourceType] += extractorProduction;
 }
 ```
 
 **Modified Code Pattern**:
+
 ```typescript
 // For each extractor type
 for (const extractor of extractors) {
   const plotResourceValue = plot[resourceMapKey] ?? 0;
-  
+
   // ... quality, biome efficiency, level calculations
-  
+
   const effectiveness = getEffectiveness(extractor.health ?? 100); // ← NEW
-  
+
   const extractorProduction = BASE_RATE_PER_TICK * ... * levelMultiplier * effectiveness * tickCount * ...;
-  
+
   production[resourceType] += extractorProduction;
 }
 ```
@@ -241,56 +257,61 @@ for (const extractor of extractors) {
 **File**: `server/tests/unit/game/production-system.test.ts`
 
 #### Test 1: Full Health (100%) → Full Production
+
 ```typescript
 test('should produce full resources when structure at 100% health', async () => {
   const extractor = mockFarm({ health: 100 });
   const production = calculateProduction([extractor], ...);
-  
+
   expect(production.food).toBe(expectedFullProduction);
 });
 ```
 
 #### Test 2: Damaged (50%) → 70% Production
+
 ```typescript
 test('should reduce production when structure damaged (50% health → 70% effectiveness)', async () => {
   const extractor = mockFarm({ health: 50 });
   const production = calculateProduction([extractor], ...);
-  
+
   const expectedReduction = expectedFullProduction * 0.7; // 70% effectiveness
   expect(production.food).toBeCloseTo(expectedReduction, 2);
 });
 ```
 
 #### Test 3: Critical (10%) → 10% Production
+
 ```typescript
 test('should severely reduce production when structure critical (10% health)', async () => {
   const extractor = mockFarm({ health: 10 });
   const production = calculateProduction([extractor], ...);
-  
+
   const expectedReduction = expectedFullProduction * 0.1; // 10% effectiveness
   expect(production.food).toBeCloseTo(expectedReduction, 2);
 });
 ```
 
 #### Test 4: Destroyed (0%) → No Production
+
 ```typescript
 test('should produce nothing when structure destroyed (0% health)', async () => {
   const extractor = mockFarm({ health: 0 });
   const production = calculateProduction([extractor], ...);
-  
+
   expect(production.food).toBe(0);
 });
 ```
 
 #### Test 5: Multiple Structures, Different Health Levels
+
 ```typescript
 test('should correctly calculate production from multiple structures with different health', async () => {
   const farm1 = mockFarm({ health: 100 }); // 100% production
   const farm2 = mockFarm({ health: 50 });  // 70% production
   const farm3 = mockFarm({ health: 20 });  // 50% production
-  
+
   const production = calculateProduction([farm1, farm2, farm3], ...);
-  
+
   // Total: 100% + 70% + 50% = 220% of single farm
   const expectedTotal = singleFarmProduction * 2.2;
   expect(production.food).toBeCloseTo(expectedTotal, 2);
@@ -298,11 +319,12 @@ test('should correctly calculate production from multiple structures with differ
 ```
 
 #### Test 6: Null/Undefined Health → Treats as 100%
+
 ```typescript
 test('should treat null/undefined health as 100% (pristine)', async () => {
   const extractor = mockFarm({ health: null });
   const production = calculateProduction([extractor], ...);
-  
+
   expect(production.food).toBe(expectedFullProduction);
 });
 ```
@@ -312,53 +334,57 @@ test('should treat null/undefined health as 100% (pristine)', async () => {
 **File**: `server/tests/integration/game/damage-production-chain.test.ts`
 
 #### Test 1: Disaster → Damage → Production Decrease
+
 ```typescript
 test('should reduce production after disaster damages structure', async () => {
-  // 1. Create settlement with farm at 100% health
-  const settlement = await createTestSettlement();
-  const farm = await createTestStructure(settlement, 'FARM', { health: 100 });
-  
-  // 2. Calculate initial production
-  const initialProduction = await calculateProductionForSettlement(settlement);
-  expect(initialProduction.food).toBeGreaterThan(0);
-  
-  // 3. Simulate disaster damage (reduce health to 50%)
-  await updateStructureHealth(farm.id, 50);
-  
-  // 4. Calculate production after damage
-  const damagedProduction = await calculateProductionForSettlement(settlement);
-  
-  // 5. Verify production reduced by ~30% (50% health → 70% effectiveness)
-  const expectedReduction = initialProduction.food * 0.7;
-  expect(damagedProduction.food).toBeCloseTo(expectedReduction, 2);
+	// 1. Create settlement with farm at 100% health
+	const settlement = await createTestSettlement();
+	const farm = await createTestStructure(settlement, 'FARM', { health: 100 });
+
+	// 2. Calculate initial production
+	const initialProduction = await calculateProductionForSettlement(settlement);
+	expect(initialProduction.food).toBeGreaterThan(0);
+
+	// 3. Simulate disaster damage (reduce health to 50%)
+	await updateStructureHealth(farm.id, 50);
+
+	// 4. Calculate production after damage
+	const damagedProduction = await calculateProductionForSettlement(settlement);
+
+	// 5. Verify production reduced by ~30% (50% health → 70% effectiveness)
+	const expectedReduction = initialProduction.food * 0.7;
+	expect(damagedProduction.food).toBeCloseTo(expectedReduction, 2);
 });
 ```
 
 #### Test 2: Repair → Production Restoration
+
 ```typescript
 test('should restore production after structure repaired', async () => {
-  // 1. Create damaged structure
-  const farm = await createTestStructure(settlement, 'FARM', { health: 50 });
-  const damagedProduction = await calculateProductionForSettlement(settlement);
-  
-  // 2. Repair to 100% health
-  await updateStructureHealth(farm.id, 100);
-  
-  // 3. Verify production restored to full
-  const repairedProduction = await calculateProductionForSettlement(settlement);
-  expect(repairedProduction.food).toBeGreaterThan(damagedProduction.food);
-  expect(repairedProduction.food).toBe(expectedFullProduction);
+	// 1. Create damaged structure
+	const farm = await createTestStructure(settlement, 'FARM', { health: 50 });
+	const damagedProduction = await calculateProductionForSettlement(settlement);
+
+	// 2. Repair to 100% health
+	await updateStructureHealth(farm.id, 100);
+
+	// 3. Verify production restored to full
+	const repairedProduction = await calculateProductionForSettlement(settlement);
+	expect(repairedProduction.food).toBeGreaterThan(damagedProduction.food);
+	expect(repairedProduction.food).toBe(expectedFullProduction);
 });
 ```
 
 ### Regression Tests
 
 **Ensure no existing tests break**:
+
 - Run `npm test` in server directory
 - All 43 production tests should still pass
 - No new failures introduced
 
 **Expected Test Count**:
+
 - Current: 900 passing
 - After Part 6.7: 906 passing (+6 new tests)
 
@@ -416,14 +442,17 @@ test('should restore production after structure repaired', async () => {
 ### Key Design Decisions
 
 **Decision 1**: Where to apply effectiveness multiplier?
+
 - **Chosen**: Inside extractor loop, after level multiplier
 - **Rationale**: Consistent with other multiplier placement, easy to understand formula order
 
 **Decision 2**: How to handle null/undefined health?
+
 - **Chosen**: Use `extractor.health ?? 100` (defaults to 100%)
 - **Rationale**: Matches `getEffectiveness()` behavior, assumes pristine if not set
 
 **Decision 3**: Test file organization?
+
 - **Chosen**: Add tests to existing `production-system.test.ts`, create new integration file
 - **Rationale**: Keep related tests together, separate unit from integration
 
@@ -438,12 +467,15 @@ test('should restore production after structure repaired', async () => {
 ### Potential Issues
 
 **Issue 1**: Floating-point precision errors
+
 - **Mitigation**: Use `toBeCloseTo(expected, 2)` in tests (2 decimal places)
 
 **Issue 2**: Test data setup complexity
+
 - **Mitigation**: Use existing mock factories from `production-system.test.ts`
 
 **Issue 3**: Integration test flakiness
+
 - **Mitigation**: Use deterministic test data (no randomness)
 
 ---

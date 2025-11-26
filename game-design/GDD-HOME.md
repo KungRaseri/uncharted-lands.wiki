@@ -10,11 +10,13 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 ## 📖 Quick Navigation
 
 **Start Here**:
+
 - **[[Table of Contents|GDD-Table-of-Contents]]** - Complete design document index
 - **[[Quick Reference|GDD-Quick-Start]]** - How to use these docs
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - What's built vs. planned
 
 **Core Concept**:
+
 - **Genre**: Cooperative PvE Settlement-Building & Disaster Survival
 - **Platform**: Browser-based (Desktop & Mobile)
 - **Focus**: Strategic resource management, disaster preparation, and multiplayer cooperation
@@ -26,6 +28,7 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 **Uncharted Lands** is a purely cooperative multiplayer game where players build and manage settlements in a procedurally generated world. Unlike traditional strategy games with PvP combat, our focus is on **cooperative disaster survival** and **resource management**.
 
 ### Core Pillars
+
 1. **Strategic Resource Management** - Balance production, consumption, and storage
 2. **Settlement Growth** - Expand from camps to thriving cities
 3. **Disaster Survival** - Prepare for and recover from natural disasters
@@ -33,6 +36,7 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 5. **Real-Time Progression** - 60Hz game loop with continuous resource production
 
 ### Unique Features
+
 - **No PvP Combat** - Purely cooperative gameplay
 - **Disaster-Focused** - Earthquakes, floods, droughts, plagues, storms
 - **Real-Time Persistence** - Resources accumulate even when offline
@@ -44,6 +48,7 @@ Welcome to the **Uncharted Lands** game design documentation. This wiki contains
 ## 📚 Documentation Structure
 
 ### Design Documents
+
 All detailed specifications are organized by topic:
 
 1. **[[Executive Summary|GDD-01-Executive-Summary]]** - High-level game concept
@@ -57,6 +62,7 @@ All detailed specifications are organized by topic:
 9. **[[Appendices|GDD-09-Appendices]]** - Reference materials
 
 ### Implementation Resources
+
 - **[[Implementation Tracker|GDD-Implementation-Tracker]]** - Current development status
 - **[[Feature Spec Template]]** - Template for new features
 - **[[Design Docs README|GDD-Quick-Start]]** - How to use and maintain docs
@@ -68,6 +74,7 @@ All detailed specifications are organized by topic:
 **Development Phase**: Phase 2 (Expansion)
 
 **Completed Systems** ✅:
+
 - Authentication & account management
 - Procedural world generation (7 biomes)
 - Real-time resource production (60Hz game loop)
@@ -78,11 +85,13 @@ All detailed specifications are organized by topic:
 - Socket.IO multiplayer infrastructure
 
 **In Progress** 🚧:
+
 - Structure upgrade UI improvements
 - Multiple settlements per player (UI refinement)
 - Advanced resource chains
 
 **Next Phase** 📋:
+
 - Disaster event system (earthquakes, floods, droughts, plagues)
 - Construction time system (instant to 30-day builds)
 - Structure damage & repair mechanics
@@ -93,21 +102,27 @@ All detailed specifications are organized by topic:
 ## 🎯 Design Philosophy
 
 ### Cooperative PvE Focus
+
 **No warfare, no PvP combat, no resource theft**. Players succeed by helping each other survive disasters and building resilient communities.
 
 ### Disaster-Driven Gameplay
+
 Disasters are the primary challenge. Players must:
+
 - **Prepare**: Build shelters, warning systems, stockpile resources
 - **Respond**: Evacuate populations, send emergency aid to allies
 - **Recover**: Repair structures, restore happiness, rebuild communities
 
 ### Meaningful Progression
+
 Three distinct progression paths:
+
 1. **Reserves** - Stockpile resources for long-term survival
 2. **Diversification** - Defend against all disaster types
 3. **Efficiency** - Optimize production and minimize waste
 
 ### Accessible Complexity
+
 - **Easy to start**: Simple resource production and building
 - **Deep mastery**: Complex disaster mechanics and cooperative systems
 - **No pay-to-win**: Monetization through cosmetics only
@@ -117,16 +132,19 @@ Three distinct progression paths:
 ## 🛠️ Technical Stack
 
 **Frontend**:
+
 - SvelteKit 2.x + Svelte 5 (runes)
 - Socket.IO Client (real-time updates)
 - Skeleton UI + Tailwind CSS
 
 **Backend**:
+
 - Node.js + Express
 - Socket.IO Server (60Hz game loop)
 - PostgreSQL 17.5 + Drizzle ORM
 
 **Architecture**:
+
 - Server-authoritative gameplay
 - Room-based multiplayer (Socket.IO rooms per world)
 - Real-time resource calculation (60 ticks/second)
@@ -137,18 +155,21 @@ Three distinct progression paths:
 ## 📞 For Developers
 
 ### Getting Started
+
 1. Read **[[Design Docs README|GDD-Quick-Start]]** for workflow
 2. Check **[[Implementation Tracker|GDD-Implementation-Tracker]]** for current status
 3. Use **[[Feature Spec Template]]** for new features
 4. Review **[[Technical Architecture|GDD-05-Technical-Architecture]]** for system design
 
 ### Key Documents
+
 - **Server Architecture**: `server/README.md`
 - **Client Setup**: `client/README.md`
 - **Database Schema**: `server/src/db/README.md`
 - **Socket.IO Events**: `server/src/types/socket-events.ts`
 
 ### Contributing
+
 See `PRE_COMMIT_HOOKS.md` for development workflow.
 
 ---

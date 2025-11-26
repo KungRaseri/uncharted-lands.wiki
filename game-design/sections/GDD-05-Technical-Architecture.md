@@ -64,6 +64,7 @@
 ### Technology Stack
 
 **Frontend**:
+
 - **Framework**: SvelteKit 2.x
 - **Language**: TypeScript
 - **UI Library**: Skeleton UI v4.2.2 (migrating)
@@ -74,6 +75,7 @@
 - **Deployment**: Vercel
 
 **Backend**:
+
 - **Runtime**: Node.js 20+
 - **Framework**: Express.js
 - **Language**: TypeScript
@@ -86,6 +88,7 @@
 - **Deployment**: Railway/Render
 
 **Infrastructure**:
+
 - **Version Control**: Git + GitHub
 - **CI/CD**: GitHub Actions
 - **Monitoring**: Sentry (errors), custom analytics
@@ -93,7 +96,8 @@
 
 ### Database Schema Overview
 
-**Core Tables** *(Implemented)*:
+**Core Tables** _(Implemented)_:
+
 ```sql
 -- Authentication & Accounts
 Account (id, email, passwordHash, userAuthToken, role)
@@ -117,7 +121,8 @@ StructureRequirements (id, area, solar, wind, food, water, wood, stone, ore)
 StructureModifier (id, structureId, name, description, value)
 ```
 
-**Disaster & Events Tables** *(Planned)*:
+**Disaster & Events Tables** _(Planned)_:
+
 ```sql
 -- Disaster System
 DisasterEvent (
@@ -165,7 +170,8 @@ ConstructionQueue (
 );
 ```
 
-**Multiplayer Tables** *(Planned)*:
+**Multiplayer Tables** _(Planned)_:
+
 ```sql
 -- Trading System
 TradeOffer (
@@ -289,7 +295,8 @@ ResearchProgress (
 );
 ```
 
-**Performance Indexes** *(Critical)*:
+**Performance Indexes** _(Critical)_:
+
 ```sql
 -- Existing Indexes
 CREATE INDEX idx_settlement_player ON Settlement(playerProfileId);
@@ -324,6 +331,7 @@ CREATE INDEX idx_research_player ON ResearchProgress(playerId);
 ### API Structure
 
 **REST API** (`/api/*`):
+
 ```
 /auth
   POST /register    - Create account
@@ -410,6 +418,7 @@ CREATE INDEX idx_research_player ON ResearchProgress(playerId);
 ### Communication Patterns
 
 #### Admin Operations (client → server REST API):
+
 ```typescript
 // User management
 GET/PUT/DELETE /api/players/:id
@@ -422,6 +431,7 @@ GET/PUT/DELETE /api/players/:id
 ```
 
 #### Game Operations (client ↔ server Socket.IO):
+
 ```typescript
 // Real-time resource updates
 'resource-tick' (server → client, every second)
@@ -438,6 +448,7 @@ GET/PUT/DELETE /api/players/:id
 ### Data Flow Examples
 
 #### Example 1: Building a Structure
+
 ```
 1. Client UI: User clicks "Build Farm" button
 2. SvelteKit Action: Form submission triggers buildStructure action
@@ -449,6 +460,7 @@ GET/PUT/DELETE /api/players/:id
 ```
 
 #### Example 2: Disaster Warning → Impact → Recovery
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ PHASE 1: WARNING (2-4 hours before impact)                 │
@@ -543,6 +555,7 @@ GET/PUT/DELETE /api/players/:id
 ```
 
 #### Example 3: Emergency Aid Between Allies
+
 ```
 1. Disaster Impact Active: Settlement A being damaged
 2. Settlement B (ally): Player clicks "Send Emergency Aid"
@@ -552,7 +565,7 @@ GET/PUT/DELETE /api/players/:id
    - Check alliance exists (Alliance Pavilion required)
    - Check resources available in Settlement B
    - Deduct resources from Settlement B storage
-5. Server → Database: 
+5. Server → Database:
    UPDATE SettlementStorage (Settlement B) - deduct
    UPDATE SettlementStorage (Settlement A) + add
 6. Socket.IO Broadcast:
@@ -569,50 +582,61 @@ GET/PUT/DELETE /api/players/:id
 ### Architecture Decisions & Rationale
 
 #### Decision 1: 60Hz Resources, 10Hz Disasters
+
 **Choice**: Different processing frequencies for different systems
 
 **Rationale**:
+
 - Resources change constantly (every tick) and need smooth updates
 - Disasters are slower events (minutes/hours) with less frequent calculations
 - Processing disasters at 60Hz would waste CPU on unchanged state
 - 10Hz (every 6 ticks) provides responsive updates without performance cost
 
 **Trade-offs**:
+
 - Slightly more complex game loop logic
 - Need to track tick counts for different intervals
 - **Benefit**: Can handle 100+ settlements with active disasters without lag
 
 #### Decision 2: Hybrid Disaster Scheduling
+
 **Choice**: Random probability checks + pre-scheduled world events
 
 **Rationale**:
+
 - **Regional disasters (random)**: Creates unpredictability, emergent gameplay
 - **World-scale disasters (scheduled)**: Allows for dramatic build-up, coordination
 - Probability checks every hour prevent constant disaster spam
 - Pre-scheduling enables long warning periods (7 days for Megaquake)
 
 **Trade-offs**:
+
 - Two systems to maintain and balance
 - **Benefit**: Regional disasters feel organic, world events feel epic
 
 #### Decision 3: Gradual Damage (Every 10 Minutes)
+
 **Choice**: Apply damage progressively during impact, not instantly
 
 **Rationale**:
+
 - Creates tension and drama (players watch buildings deteriorate)
 - Allows mid-disaster reactions (send aid, redistribute resources)
 - More realistic (disasters don't instantly destroy everything)
 - Reduces perception of "nothing I can do" helplessness
 
 **Trade-offs**:
+
 - More UI updates needed
 - State management complexity (partial damage)
 - **Benefit**: Engaging gameplay, opportunities for heroic rescues
 
 #### Decision 4: Cooperative PvE Focus
+
 **Choice**: No warfare, no PvP combat, pure cooperative disaster survival
 
 **Rationale**:
+
 - Differentiate from other strategy games (most have PvP)
 - Encourage positive community interactions
 - Reduce toxicity and griefing
@@ -620,48 +644,58 @@ GET/PUT/DELETE /api/players/:id
 - Guilds/alliances are cooperative, not competitive
 
 **Trade-offs**:
+
 - Lose some competitive players
 - Need strong PvE content to maintain engagement
 - **Benefit**: Welcoming community, unique gameplay loop, accessible to casual players
 
 #### Decision 5: Server Authority
+
 **Choice**: All game logic on server, client is "dumb display"
 
 **Rationale**:
+
 - Prevent cheating (client can't manipulate resources)
 - Single source of truth (server state is always correct)
 - Easier to maintain consistency across players
 - WebSocket broadcasting ensures synchronized state
 
 **Trade-offs**:
+
 - Network latency can affect perceived responsiveness
 - Server load higher than client-side prediction
 - **Benefit**: Cheat-proof, perfectly synchronized multiplayer
 
 #### Decision 6: Time-Based Construction
+
 **Choice**: Buildings take real-world time to complete (minutes to days)
 
 **Rationale**:
+
 - Creates strategic planning (prepare for disasters in advance)
 - Pacing mechanism (can't spam structures)
 - Persistent progression (check back to see completion)
 - Emergency construction (2x speed) adds meaningful choice
 
 **Trade-offs**:
+
 - New players may feel slow progression
 - Requires queue management UI
 - **Benefit**: Strategic depth, encourages return visits
 
 #### Decision 7: Active vs Passive Upkeep
+
 **Choice**: Hybrid model - Active for disaster/research, Passive for guild/specialization
 
 **Rationale**:
+
 - **Active (disaster structures)**: Players control costs by toggling on/off
 - **Passive (guild/specialization)**: Committed choice, can't cheese by disabling
 - Disaster structures optional (toggle when needed)
 - Specialization structures permanent (commitment matters)
 
 **Trade-offs**:
+
 - More complex resource consumption logic
 - **Benefit**: Flexibility for disaster prep, commitment for long-term choices
 

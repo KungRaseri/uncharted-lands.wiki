@@ -9,6 +9,7 @@
 ## Onboarding Flow
 
 **New Player Tutorial** (Future Implementation):
+
 ```
 1. Welcome screen with game overview
 2. Account creation
@@ -31,6 +32,7 @@
 ### Screen Layouts
 
 **Settlement Dashboard**:
+
 ```
 ┌─────────────────────────────────────────────────────┐
 │ Settlement Name              [⚙️ Settings]          │
@@ -60,6 +62,7 @@
 #### Disaster Warning Display
 
 **Warning Banner** (Appears at top of screen):
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ ⚠️ EARTHQUAKE WARNING - SEVERITY: MAJOR (60)                │
@@ -71,6 +74,7 @@
 ```
 
 **Warning Details Modal**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Earthquake Warning                                     [✕]  │
@@ -99,6 +103,7 @@
 ```
 
 **Countdown Timer Widget** (Persistent, minimizable):
+
 ```
 ┌─────────────────────────────┐
 │ ⚠️ EARTHQUAKE IN 1:23:45    │
@@ -110,6 +115,7 @@
 #### Disaster Impact UI
 
 **Impact Phase Banner**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ 🔴 EARTHQUAKE IN PROGRESS - DO NOT PANIC                    │
@@ -122,6 +128,7 @@
 ```
 
 **Real-Time Damage Feed** (Scrolling log):
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Disaster Impact Feed                                   [✕]  │
@@ -140,6 +147,7 @@
 ```
 
 **Structure Damage Visualization** (On settlement map):
+
 ```
 Farm #1:     🟢 ████████████████████ 100% (Pristine)
 Farm #2:     🟡 ████████████░░░░░░░░ 54% (Damaged)
@@ -154,6 +162,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 #### Post-Disaster Recovery UI
 
 **Aftermath Summary Modal**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Earthquake Aftermath Report                            [✕]  │
@@ -188,6 +197,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ```
 
 **Repair Priority Interface**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Structure Repair Manager                               [✕]  │
@@ -241,6 +251,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ### Construction Queue UI
 
 **Construction Queue Panel** (In settlement view):
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ 🏗️ Construction Queue                                       │
@@ -262,6 +273,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ```
 
 **Emergency Construction Modal** (During disaster warning):
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Emergency Construction Available                       [✕]  │
@@ -298,6 +310,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 #### Alliance & Aid System
 
 **Alliance Panel**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ 🤝 Alliances & Cooperation                                  │
@@ -327,6 +340,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ```
 
 **Send Aid Modal**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Send Emergency Aid to PlayerB                          [✕]  │
@@ -364,6 +378,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ```
 
 **Request Aid Interface**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Request Emergency Aid                                  [✕]  │
@@ -400,6 +415,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 #### Guild Interface
 
 **Guild Overview Panel**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ 🏰 [GUILD_EMBLEM] The Resilient                             │
@@ -437,6 +453,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ```
 
 **Cooperative Project Interface**:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Guild Project: Monument of Resilience                  [✕]  │
@@ -486,6 +503,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 **Notification Types & Priorities**:
 
 **🔴 Critical (Modal popup, blocks gameplay)**:
+
 - Disaster warning (first notification)
 - Disaster impact started
 - Settlement under attack (future warfare)
@@ -493,6 +511,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 - Population below 10
 
 **🟠 High Priority (Banner + sound)**:
+
 - Disaster aftermath report
 - Emergency aid request from ally
 - Construction complete (important buildings)
@@ -500,6 +519,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 - Guild project milestone
 
 **🟡 Medium Priority (Banner, dismissible)**:
+
 - Resource storage at 80%
 - Structure health below 40%
 - Population happiness below 35%
@@ -507,6 +527,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 - NPC quest available
 
 **🟢 Low Priority (Toast notification)**:
+
 - Construction progress (25%, 50%, 75%)
 - Resource milestones
 - Achievement progress
@@ -514,6 +535,7 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 - Chat messages
 
 **Notification Center** (Persistent icon):
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ 🔔 Notifications (8)                                   [✕]  │
@@ -532,22 +554,24 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
 ```
-│                                                     │
-│  📊 Resources                 👥 Population         │
-│  ├─ Food: 1,234 / 5,000      ├─ Current: 150       │
-│  ├─ Water: 890 / 5,000       ├─ Capacity: 200      │
-│  ├─ Wood: 2,100 / 5,000      ├─ Happiness: 75% 😊  │
-│  ├─ Stone: 450 / 5,000       └─ Growth: +2.1%/hr   │
-│  └─ Ore: 89 / 5,000                                │
-│                                                     │
-│  🏗️ Structures (12)          ⚡ Production          │
-│  ├─ Houses: 5                ├─ Food: +50/min      │
-│  ├─ Farms: 3                 ├─ Water: +30/min     │
-│  └─ Warehouses: 2            └─ Wood: +20/min      │
-│                                                     │
-│  [➕ Build Structure]  [🗺️ View Map]  [💱 Trade]    │
-│                                                     │
+
+│ │
+│ 📊 Resources 👥 Population │
+│ ├─ Food: 1,234 / 5,000 ├─ Current: 150 │
+│ ├─ Water: 890 / 5,000 ├─ Capacity: 200 │
+│ ├─ Wood: 2,100 / 5,000 ├─ Happiness: 75% 😊 │
+│ ├─ Stone: 450 / 5,000 └─ Growth: +2.1%/hr │
+│ └─ Ore: 89 / 5,000 │
+│ │
+│ 🏗️ Structures (12) ⚡ Production │
+│ ├─ Houses: 5 ├─ Food: +50/min │
+│ ├─ Farms: 3 ├─ Water: +30/min │
+│ └─ Warehouses: 2 └─ Wood: +20/min │
+│ │
+│ [➕ Build Structure] [🗺️ View Map] [💱 Trade] │
+│ │
 └─────────────────────────────────────────────────────┘
+
 ```
 
 ### Mobile & Responsive Design
@@ -555,28 +579,30 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 **Compact Dashboard (Mobile View)**:
 
 ```
+
 ┌─────────────────────────┐
 │ [☰] UNCHARTED LANDS [🔔]│
 ├─────────────────────────┤
-│ 📦 Resources ▼          │
-│  Food: 1,234 / 5,000    │
-│  Water: 890 / 5,000     │
-│  [View All ▼]           │
+│ 📦 Resources ▼ │
+│ Food: 1,234 / 5,000 │
+│ Water: 890 / 5,000 │
+│ [View All ▼] │
 ├─────────────────────────┤
-│ 👥 Population ▼         │
-│  Current: 150 / 200     │
-│  Happiness: 75% 😊      │
+│ 👥 Population ▼ │
+│ Current: 150 / 200 │
+│ Happiness: 75% 😊 │
 ├─────────────────────────┤
-│ 🏗️ Structures (12) ▼    │
-│  Houses: 5              │
-│  Farms: 3               │
-│  [View All ▼]           │
+│ 🏗️ Structures (12) ▼ │
+│ Houses: 5 │
+│ Farms: 3 │
+│ [View All ▼] │
 ├─────────────────────────┤
-│ ⚠️ EARTHQUAKE WARNING   │
-│  Impact in: 1h 23m      │
-│  [Details] [Prepare]    │
+│ ⚠️ EARTHQUAKE WARNING │
+│ Impact in: 1h 23m │
+│ [Details] [Prepare] │
 └─────────────────────────┘
-```
+
+````
 
 **Touch Interactions**:
 - **Tap**: Select structure, open details
@@ -594,13 +620,14 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
   desktop: "1024px - 1919px",   // Full layout, standard spacing
   ultrawide: "1920px+"          // Extended layout, side panels
 }
-```
+````
 
 ### Accessibility Features
 
 **WCAG 2.1 AA Compliance**:
 
 **Keyboard Navigation**:
+
 - `Tab` / `Shift+Tab`: Navigate between interactive elements
 - `Enter` / `Space`: Activate buttons, toggle checkboxes
 - `Escape`: Close modals, cancel actions
@@ -613,22 +640,23 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 ```html
 <!-- Disaster Warning Example -->
 <div role="alert" aria-live="assertive" aria-atomic="true">
-  <h2>Earthquake Warning</h2>
-  <p>Severity: Major (60 out of 100)</p>
-  <p>Impact in: 1 hour, 23 minutes, 45 seconds</p>
-  <p>Affected region: Coastal Plains</p>
-  <p>Preparedness: 65 out of 100. Good preparedness level.</p>
+	<h2>Earthquake Warning</h2>
+	<p>Severity: Major (60 out of 100)</p>
+	<p>Impact in: 1 hour, 23 minutes, 45 seconds</p>
+	<p>Affected region: Coastal Plains</p>
+	<p>Preparedness: 65 out of 100. Good preparedness level.</p>
 </div>
 
 <!-- Structure Health Example -->
 <div role="status" aria-live="polite">
-  <h3>Farm Number 2</h3>
-  <progress value="54" max="100" aria-label="Structure health"></progress>
-  <p>Health: 54 percent. Damaged. Production reduced by 60 percent.</p>
+	<h3>Farm Number 2</h3>
+	<progress value="54" max="100" aria-label="Structure health"></progress>
+	<p>Health: 54 percent. Damaged. Production reduced by 60 percent.</p>
 </div>
 ```
 
 **Visual Accessibility**:
+
 - **Color Contrast**: 4.5:1 for normal text, 3:1 for large text
 - **Color Blind Modes**:
   - Deuteranopia (red-green)
@@ -640,21 +668,23 @@ Legend: 🟢 Good | 🟡 Damaged | 🟠 Poor | 🔴 Critical | ⚫ Destroyed
 - **Alternative Text Labels**: Toggle to show text labels alongside icons
 
 **Reduced Motion**:
+
 ```css
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: opacity 0.2s ease !important;
-  }
-  
-  /* Disable disaster shake effects */
-  .earthquake-effect {
-    animation: none;
-  }
+	* {
+		animation: none !important;
+		transition: opacity 0.2s ease !important;
+	}
+
+	/* Disable disaster shake effects */
+	.earthquake-effect {
+		animation: none;
+	}
 }
 ```
 
 **Customizable UI**:
+
 - **High Contrast Mode**: Black/white/yellow color schemes
 - **Dyslexia-Friendly Font**: OpenDyslexic font option
 - **Simplified UI**: Reduce visual complexity, hide decorative elements
@@ -701,14 +731,17 @@ System (Utility)
 ```
 
 **Context-Sensitive Help**:
+
 - **Hover Tooltips**: Brief description + keyboard shortcut
 - **[?] Icon**: Opens detailed help modal with examples
 
 Example Tooltips:
+
 - "**Emergency Shelter**: Protects 50 population during disasters. Costs 5 food, 10 water per hour when active. Press 'S' to toggle shelter activation."
 - "**Construction Queue**: Build up to 3 structures simultaneously. Queue up to 10 structures in advance. Drag to reorder queue."
 
 **Global Search** (`Ctrl+K`):
+
 - **Structures**: "Find Hospital" → Shows all hospitals + build option
 - **Resources**: "Food production" → Shows all farms + production stats
 - **Players**: "@PlayerB" → Opens player profile + aid interface
@@ -747,6 +780,7 @@ Example Tooltips:
 ```
 
 **Progressive Enhancement**:
+
 1. **0-2 seconds**: Show dashboard skeleton (empty panels with loading spinners)
 2. **2-3 seconds**: Display resources & population (from cached data if available)
 3. **3-4 seconds**: Render structure list with basic stats
@@ -778,6 +812,7 @@ Example Tooltips:
 **Error Display**:
 
 **Validation Error**:
+
 ```
 ┌───────────────────────────────┐
 │  ❌ Cannot Build Hospital     │
@@ -794,6 +829,7 @@ Example Tooltips:
 ```
 
 **Network Error (Recoverable)**:
+
 ```
 ┌───────────────────────────────────┐
 │  ⚠️ Action Failed                 │
@@ -808,6 +844,7 @@ Example Tooltips:
 ```
 
 **Server Error (Critical)**:
+
 ```
 ┌──────────────────────────────────────┐
 │  🔴 SERVER ERROR                     │
@@ -825,6 +862,7 @@ Example Tooltips:
 ```
 
 **Success Feedback**:
+
 ```
 Toast notification (bottom-right, auto-dismiss):
 ┌─────────────────────────────────┐
@@ -838,6 +876,7 @@ Toast notification (bottom-right, auto-dismiss):
 **Interactive Tutorial**:
 
 **Step 1: Welcome**
+
 ```
 ┌──────────────────────────────────────────┐
 │        Welcome to Uncharted Lands!       │
@@ -858,6 +897,7 @@ Toast notification (bottom-right, auto-dismiss):
 ```
 
 **Step 2: Settlement Placement**
+
 ```
 ┌──────────────────────────────────────┐
 │      Choose Your Starting Location   │
@@ -875,6 +915,7 @@ Toast notification (bottom-right, auto-dismiss):
 ```
 
 **Step 3: First Structure**
+
 ```
 ┌──────────────────────────────────┐
 │      Build Your First Farm       │
@@ -891,6 +932,7 @@ Toast notification (bottom-right, auto-dismiss):
 ```
 
 **Contextual Tips** (non-intrusive):
+
 ```
 ┌─────────────────────────────────────────┐
 │ 💡 Tip of the Hour:                     │

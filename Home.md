@@ -71,6 +71,7 @@ This wiki contains comprehensive documentation for the Uncharted Lands multiplay
 ### For Developers
 
 **New to the project?** Start here:
+
 1. Read the **[Design Docs Quick Start](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Quick-Start)** to understand the documentation structure
 2. Review the **[Game Design Document](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Monolith)** to understand game mechanics
 3. Check the **[Implementation Tracker](https://github.com/KungRaseri/uncharted-lands/wiki/GDD-Implementation-Tracker)** to see what's implemented

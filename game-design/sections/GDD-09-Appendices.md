@@ -9,16 +9,19 @@
 ### A. Balance Formulas
 
 **Production Formula**:
+
 ```
 Production = BaseRate × Quality × BiomeEfficiency × StructureLevel × TickCount
 ```
 
 **Happiness Formula**:
+
 ```
 Happiness = 0.35×ResourceSufficiency + 0.25×HousingQuality + 0.20×Morale + 0.15×Defense + 0.05×Other
 ```
 
 **Growth Formula**:
+
 ```
 GrowthRate = BaseGrowth × (Happiness/100) × (1 - Current/Capacity)
 ```
@@ -32,6 +35,7 @@ GrowthRate = BaseGrowth × (Happiness/100) × (1 - Current/Capacity)
 ### C. Contributing
 
 See individual README files:
+
 - `server/README.md` - Server architecture
 - `client/README.md` - Client setup
 - `PRE_COMMIT_HOOKS.md` - Development workflow

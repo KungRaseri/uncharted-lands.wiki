@@ -182,16 +182,16 @@ import { settlements, settlementStorage } from './db/schema';
 import { eq } from 'drizzle-orm';
 
 const settlement = await db
-  .select({
-    id: settlements.id,
-    name: settlements.name,
-    food: settlementStorage.food,
-    water: settlementStorage.water
-  })
-  .from(settlements)
-  .leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
-  .where(eq(settlements.id, settlementId))
-  .limit(1);
+	.select({
+		id: settlements.id,
+		name: settlements.name,
+		food: settlementStorage.food,
+		water: settlementStorage.water
+	})
+	.from(settlements)
+	.leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
+	.where(eq(settlements.id, settlementId))
+	.limit(1);
 
 // ❌ Bad - selecting all fields when you only need a few
 const settlement = await db.select().from(settlements);

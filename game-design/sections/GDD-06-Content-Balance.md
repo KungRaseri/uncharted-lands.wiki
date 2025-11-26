@@ -8,13 +8,13 @@
 
 ## Resource Balance Table
 
-| Resource | Base Rate | Common Uses | Storage Priority | Abundance |
-|----------|-----------|-------------|------------------|-----------|
-| Food | 2.0/tick | Population, Trading | High | High (grassland) |
-| Water | 1.5/tick | Population, Farming | High | Medium |
-| Wood | 1.0/tick | Construction, Fuel | Medium | High (forest) |
-| Stone | 0.8/tick | Buildings, Walls | Medium | Medium |
-| Ore | 0.5/tick | Tools, Weapons | Low | Low (mountains) |
+| Resource | Base Rate | Common Uses         | Storage Priority | Abundance        |
+| -------- | --------- | ------------------- | ---------------- | ---------------- |
+| Food     | 2.0/tick  | Population, Trading | High             | High (grassland) |
+| Water    | 1.5/tick  | Population, Farming | High             | Medium           |
+| Wood     | 1.0/tick  | Construction, Fuel  | Medium           | High (forest)    |
+| Stone    | 0.8/tick  | Buildings, Walls    | Medium           | Medium           |
+| Ore      | 0.5/tick  | Tools, Weapons      | Low              | Low (mountains)  |
 
 ---
 
@@ -32,20 +32,22 @@
 **Note**: Probabilities are per region, not per world. Larger worlds with more regions will see more total disasters, but any individual settlement's region maintains the same frequency.
 
 **World-Scale Disasters** (Pre-Scheduled):
+
 - **First World Event**: 100 hours after world creation
 - **Subsequent Events**: Every 30-60 days (randomized)
 - **Late Game Frequency**: Every 15-30 days (after 500+ hours world time)
 
 #### Disaster Severity Scale
 
-| Severity | Range | Casualties (Unsheltered) | Structure Damage | Happiness Impact | Description |
-|----------|-------|-------------------------|------------------|------------------|-------------|
-| **Minor** | 0-25 | 0-5% population | 5-15% health loss | -10 happiness | Small inconvenience, minimal lasting impact |
-| **Moderate** | 26-50 | 5-15% population | 15-35% health loss | -20 happiness | Significant damage, requires repair effort |
-| **Major** | 51-75 | 15-30% population | 35-60% health loss | -30 happiness | Heavy damage, substantial casualties |
-| **Catastrophic** | 76-100 | 30-60% population | 60-90% health loss | -50 happiness | Devastating impact, long recovery period |
+| Severity         | Range  | Casualties (Unsheltered) | Structure Damage   | Happiness Impact | Description                                 |
+| ---------------- | ------ | ------------------------ | ------------------ | ---------------- | ------------------------------------------- |
+| **Minor**        | 0-25   | 0-5% population          | 5-15% health loss  | -10 happiness    | Small inconvenience, minimal lasting impact |
+| **Moderate**     | 26-50  | 5-15% population         | 15-35% health loss | -20 happiness    | Significant damage, requires repair effort  |
+| **Major**        | 51-75  | 15-30% population        | 35-60% health loss | -30 happiness    | Heavy damage, substantial casualties        |
+| **Catastrophic** | 76-100 | 30-60% population        | 60-90% health loss | -50 happiness    | Devastating impact, long recovery period    |
 
 **Severity Formula** (for random disasters):
+
 ```
 Base Severity = 20 + (rand(0, 60)) // Random 20-80 range
 
@@ -65,6 +67,7 @@ Final Severity = min(100, Base × Template × Biome)
 #### Structure Damage Calculation
 
 **Base Damage Formula**:
+
 ```
 Net Damage = (Disaster Severity - Settlement Preparedness) ± 20% variance
 
@@ -83,6 +86,7 @@ Net = (60 - 30) ± 20% = 30 ± 6 = 24-36% damage
 ```
 
 **Structure Health Impact**:
+
 ```
 Health Loss = Net Damage × (1 - Structure Resistance)
 
@@ -96,6 +100,7 @@ Structure-Specific Resistances:
 ```
 
 **Casualty Calculation**:
+
 ```
 Base Casualties = (Unsheltered Population) × (Severity / 100) × Disaster Multiplier
 
@@ -133,6 +138,7 @@ Hospital Save Rates:
 | **Catastrophic** | 0.50 (50%) | Extreme damage, may be cheaper to rebuild |
 
 **Repair Cost Formula**:
+
 ```
 Repair Cost = Original Structure Cost × Disaster Multiplier × (Health to Restore / 10)
 
@@ -145,6 +151,7 @@ Cost = { wood: 500, stone: 300, ore: 100 } × 0.25 × 3
 ```
 
 **Emergency Repair Discount**:
+
 ```
 Available: 48 hours after disaster impact ends
 Discount: 50% off repair costs
@@ -156,6 +163,7 @@ Emergency: { wood: 188, stone: 113, ore: 38 }
 ```
 
 **Passive Repair** (Automatic, if Workshop exists):
+
 ```
 Rate: 1% health per hour
 Cost: FREE
@@ -224,6 +232,7 @@ Rationale: Slow recovery without player intervention
 #### Construction Speed Modifiers
 
 **Workshop Bonus**:
+
 ```
 Speed Increase: +10% faster construction (0.9x time)
 Applies to: All structures
@@ -236,6 +245,7 @@ With 3 Workshops: 420 seconds (7 min)
 ```
 
 **Guild Workshop Bonus** (For guild projects only):
+
 ```
 Speed Increase: +20% faster construction (0.8x time)
 Applies to: Guild-specific structures (Guild Workshop, Monument, etc.)
@@ -247,6 +257,7 @@ With Guild Workshop: 2,073,600 seconds (24 days)
 ```
 
 **Emergency Construction** (During disaster warning/aftermath):
+
 ```
 Available: 24 hours before disaster + 72 hours after
 Speed: 2x faster (0.5x time)
@@ -282,6 +293,7 @@ Per-Settlement Queues:
 #### Upgrade Time & Costs
 
 **Upgrade Time Formula**:
+
 ```
 Upgrade Time = Base Construction Time × 0.5
 
@@ -291,6 +303,7 @@ Upgrade time: 300 seconds (5 min) per level
 ```
 
 **Upgrade Cost Formula**:
+
 ```
 Level N Cost = Base Cost × (1.5 ^ (N - 1))
 
@@ -309,6 +322,7 @@ Level 5: { wood: 254, stone: 102 }         (5.06x)
 #### Population Consumption (Per Capita Per Tick)
 
 **Base Rates** (60 ticks/second):
+
 ```
 Food:  0.005 units per person per tick  = 18 units/hour
 Water: 0.010 units per person per tick  = 36 units/hour
@@ -325,6 +339,7 @@ Water: 86,400 units/day  = 3600 units/hour
 #### Structure Maintenance (Passive Upkeep)
 
 **Resource Extractors & Basic Buildings** (Per tick):
+
 ```
 Wood maintenance:  0.001 units per structure per tick  = 3.6 units/hour
 Stone maintenance: 0.0005 units per structure per tick = 1.8 units/hour
@@ -377,6 +392,7 @@ Town Hall (Tier 3): ~15 units wood+stone+ore per day
 | **Disaster Command** | Coordinating response | 20 | - | 10 | 5 | Command center during disasters |
 
 **Hospital Treatment** (Per Casualty):
+
 ```
 Resources consumed per person treated:
 Herbs: 2 units
@@ -393,6 +409,7 @@ If resources insufficient: Hospital effectiveness reduced proportionally
 ```
 
 **Relief Center Distribution** (Post-Disaster):
+
 ```
 Active: 48 hours after disaster impact ends
 Distribution per hour:
@@ -404,6 +421,7 @@ Total 48hr cost: { food: 2400, water: 4800 }
 ```
 
 **NPC Guest Quarters Hosting** (Per NPC Per Day):
+
 ```
 Food:  20 units
 Water: 20 units
@@ -427,6 +445,7 @@ Benefit: Production/research bonuses, relationship gains
 | **Advanced Academy** | 35 | 20 | 15 | +50% research speed (specialization) |
 
 **Total Research Costs**:
+
 ```
 Example: Researching "Advanced Shelter Tech" (10 hour research)
 With Research Lab + Library:
@@ -440,6 +459,7 @@ Player Choice: Can pause research to save resources
 #### Emergency & Disaster Costs
 
 **Rush Construction** (Emergency Mode):
+
 ```
 Resource Cost: 2.5x normal construction cost
 Speed: 2x faster (0.5x time)
@@ -451,6 +471,7 @@ Emergency: { wood: 750, stone: 500 } in 1 hour
 ```
 
 **Structure Repair** (See Disaster Balance section for formulas):
+
 ```
 Cost varies by:
 - Disaster type (15%-50% of original cost per 10% health)
@@ -459,6 +480,7 @@ Cost varies by:
 ```
 
 **Resource Redistribution** (Between Own Settlements):
+
 ```
 Cost: 10% of transferred amount (transport loss)
 Time: Based on distance (1 hour per 100 tiles)
@@ -471,6 +493,7 @@ Arrives: 900 food
 ```
 
 **Emergency Aid to Allies**:
+
 ```
 Cost: Resources sent (no additional cost)
 Benefit: +10 reputation, +20 relationship with recipient
@@ -485,6 +508,7 @@ Benefit: Ally receives full amount, your reputation increases
 ### Population Balance
 
 **Growth Curve**:
+
 ```
 Population 0-50:   Fast growth (4% per hour at 100 happiness)
 Population 50-200: Medium growth (2% per hour)
@@ -492,6 +516,7 @@ Population 200+:   Slow growth (1% per hour)
 ```
 
 **Immigration Rates**:
+
 ```
 Happiness > 90: 30% chance per 10min check
 Happiness > 80: 20% chance
@@ -500,6 +525,7 @@ Happiness < 75: 0% chance
 ```
 
 **Emigration Rates**:
+
 ```
 Happiness < 20: 30% chance per 10min check
 Happiness < 30: 20% chance
@@ -514,54 +540,56 @@ Happiness > 35: 0% chance
 #### Health Thresholds & Performance Effects
 
 **Structure Health States**:
+
 ```typescript
 interface HealthEffects {
-  pristine: {
-    range: '95-100%',
-    effectiveness: 1.0, // 100% performance
-    label: 'Pristine',
-    visual: 'No damage indicators'
-  },
-  excellent: {
-    range: '80-94%',
-    effectiveness: 0.95, // 95% performance
-    label: 'Excellent Condition',
-    visual: 'Minor wear visible'
-  },
-  good: {
-    range: '60-79%',
-    effectiveness: 0.85, // 85% performance
-    label: 'Good Condition',
-    visual: 'Some damage, functional'
-  },
-  damaged: {
-    range: '40-59%',
-    effectiveness: 0.60, // 60% performance
-    label: 'Damaged',
-    visual: 'Visible cracks, smoke'
-  },
-  poor: {
-    range: '20-39%',
-    effectiveness: 0.25, // 25% performance
-    label: 'Poor Condition',
-    visual: 'Heavy damage, unstable'
-  },
-  critical: {
-    range: '1-19%',
-    effectiveness: 0.10, // 10% performance
-    label: 'Critical',
-    visual: 'Near collapse, debris'
-  },
-  destroyed: {
-    range: '0%',
-    effectiveness: 0.0, // Non-functional
-    label: 'Destroyed',
-    visual: 'Rubble only'
-  }
+	pristine: {
+		range: '95-100%';
+		effectiveness: 1.0; // 100% performance
+		label: 'Pristine';
+		visual: 'No damage indicators';
+	};
+	excellent: {
+		range: '80-94%';
+		effectiveness: 0.95; // 95% performance
+		label: 'Excellent Condition';
+		visual: 'Minor wear visible';
+	};
+	good: {
+		range: '60-79%';
+		effectiveness: 0.85; // 85% performance
+		label: 'Good Condition';
+		visual: 'Some damage, functional';
+	};
+	damaged: {
+		range: '40-59%';
+		effectiveness: 0.6; // 60% performance
+		label: 'Damaged';
+		visual: 'Visible cracks, smoke';
+	};
+	poor: {
+		range: '20-39%';
+		effectiveness: 0.25; // 25% performance
+		label: 'Poor Condition';
+		visual: 'Heavy damage, unstable';
+	};
+	critical: {
+		range: '1-19%';
+		effectiveness: 0.1; // 10% performance
+		label: 'Critical';
+		visual: 'Near collapse, debris';
+	};
+	destroyed: {
+		range: '0%';
+		effectiveness: 0.0; // Non-functional
+		label: 'Destroyed';
+		visual: 'Rubble only';
+	};
 }
 ```
 
 **Performance Impact Examples**:
+
 ```
 Farm at 100% health: Produces 100 food/hour
 Farm at 85% health:  Produces 85 food/hour  (excellent condition)
@@ -577,6 +605,7 @@ Watchtower at 40% health: Warning time reduced to 24 min (instead of 1 hour)
 ```
 
 **Repair Priority Recommendations**:
+
 ```
 1. Critical structures (0-19% health): Repair immediately or demolish
 2. Poor condition (20-39% health): Repair soon to avoid further degradation
@@ -588,6 +617,7 @@ Watchtower at 40% health: Warning time reduced to 24 min (instead of 1 hour)
 #### Structure Damage Display
 
 **Visual Indicators**:
+
 ```
 Health Range | Color | Icon | Animation
 -------------|-------|------|------------
@@ -601,6 +631,7 @@ Health Range | Color | Icon | Animation
 ```
 
 **Tooltip Information** (On Hover):
+
 ```
 ┌───────────────────────────────────────┐
 │ Farm #1                               │
@@ -627,6 +658,7 @@ Health Range | Color | Icon | Animation
 #### Template Types & Settings
 
 **1. SURVIVAL MODE** (Hardcore Realism):
+
 ```
 Magic Level: NONE
 Difficulty: HARDCORE
@@ -656,6 +688,7 @@ Target Audience: Hardcore strategy fans, simulation enthusiasts
 ```
 
 **2. STANDARD MODE** (Balanced Experience) - **DEFAULT**:
+
 ```
 Magic Level: LOW
 Difficulty: NORMAL
@@ -685,6 +718,7 @@ Target Audience: Most players, recommended for first playthrough
 ```
 
 **3. RELAXED MODE** (Casual Building):
+
 ```
 Magic Level: LOW
 Difficulty: CASUAL
@@ -714,6 +748,7 @@ Target Audience: Casual players, builders, social/cooperative focus
 ```
 
 **4. FANTASY MODE** (High Magic):
+
 ```
 Magic Level: HIGH
 Difficulty: NORMAL
@@ -746,6 +781,7 @@ Target Audience: Fantasy fans, creative gameplay
 ```
 
 **5. APOCALYPSE MODE** (Extreme Challenge):
+
 ```
 Magic Level: LOW
 Difficulty: EXTREME
@@ -785,6 +821,7 @@ Target Audience: Elite players, guilds seeking ultimate challenge
 #### Custom Template Builder
 
 **Player-Configurable Settings**:
+
 ```
 Base Template: Choose from 5 presets
 Then customize:
@@ -823,6 +860,7 @@ Restrictions:
 The late game requires mastery of three distinct but interconnected systems:
 
 **Pillar 1: RESERVES** (Quantitative Stockpiling)
+
 ```
 Goal: Maintain sufficient resource reserves to survive extended disasters
 
@@ -853,6 +891,7 @@ Challenges:
 ```
 
 **Pillar 2: DIVERSIFICATION** (Disaster Coverage)
+
 ```
 Goal: Have defenses for all disaster types in your biome
 
@@ -890,6 +929,7 @@ Challenges:
 ```
 
 **Pillar 3: EFFICIENCY** (Resource Optimization)
+
 ```
 Goal: Maximize output per resource invested, minimize waste
 
@@ -931,6 +971,7 @@ Challenges:
 #### End-Game Progression Milestones
 
 **Milestone 1: Regional Dominance** (200+ hours)
+
 ```
 Requirements:
 - 3+ settlements in different biomes
@@ -946,6 +987,7 @@ Unlocks:
 ```
 
 **Milestone 2: Disaster Master** (500+ hours)
+
 ```
 Requirements:
 - Survived 25+ disasters with <10% casualties each
@@ -962,6 +1004,7 @@ Unlocks:
 ```
 
 **Milestone 3: Three-Pillar Mastery** (1000+ hours)
+
 ```
 Requirements:
 - 14+ day reserves across all settlements
@@ -980,6 +1023,7 @@ Unlocks:
 #### End-Game Cooperative Challenges
 
 **World Wonder Projects** (Requires guild coordination):
+
 ```
 Project: Construct massive cooperative structures
 Requirements:
@@ -998,6 +1042,7 @@ Rewards: Permanent world-wide benefits, legendary cosmetic titles
 ```
 
 **Apocalypse Survival Events** (World-scale mandatory):
+
 ```
 Trigger: After 1000+ hours world time
 Frequency: Once every 60-90 days

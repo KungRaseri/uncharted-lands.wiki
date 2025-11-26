@@ -7,6 +7,7 @@
 ---
 
 ### Phase 1: Foundation (✅ Complete)
+
 - ✅ Authentication system
 - ✅ World generation
 - ✅ Resource production
@@ -17,6 +18,7 @@
 - ✅ Population system
 
 ### Phase 2: Expansion (🚧 In Progress)
+
 - 🚧 Structure upgrades (backend complete, UI needs polish)
 - 🚧 Multiple settlements per player (works, needs better UI)
 - 📋 Research/Technology tree
@@ -25,6 +27,7 @@
 - 📋 Random events (non-disaster: festivals, discoveries, NPC visitors)
 
 ### Phase 3: Core Disaster Systems (📋 High Priority - Next)
+
 - 📋 **Disaster event system** (droughts, floods, earthquakes, plagues, storms)
   - Regional disaster scheduling (random probability-based)
   - World-scale disaster scheduling (pre-planned catastrophic events)
@@ -49,6 +52,7 @@
   - Relief Center (post-disaster recovery)
 
 ### Phase 4: Cooperative Multiplayer (📋 Planned)
+
 - 📋 **Guild system** (permanent player organizations)
   - Guild Headquarters and Outposts
   - Shared storage with contribution-based access policies
@@ -71,6 +75,7 @@
   - Cosmetic rewards (titles, badges, settlement themes)
 
 ### Phase 5: Late Game Content (📋 Planned)
+
 - 📋 **Special resources & extraction** (6 low-magic resources)
   - Ancient Stone, Storm Crystals, Resilient Wood, Medicinal Herbs, etc.
   - Disaster-specific applications (earthquake resistance, plague treatment)
@@ -103,6 +108,7 @@
   - No gameplay advantages (purely prestige)
 
 ### Phase 6: Polish & Launch Preparation (📋 Planned)
+
 - 📋 **Mobile optimization** (responsive design complete in Phase 3)
   - Touch interactions (tap, long press, swipe, pinch, drag)
   - Compact layouts for 320px+ screens

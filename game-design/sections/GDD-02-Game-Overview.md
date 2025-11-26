@@ -7,6 +7,7 @@
 ---
 
 ## Genre & Platform
+
 - **Genre**: Real-time Strategy / City-Builder / MMO
 - **Platform**: Browser-based (Desktop & Mobile)
 - **Monetization**: TBD (Free-to-play with optional cosmetics)
@@ -35,6 +36,7 @@
 ```
 
 ### Session Types
+
 - **Quick Check-In** (2-5 minutes): Collect resources, queue buildings
 - **Active Management** (15-30 minutes): Optimize production, explore, trade
 - **Deep Planning** (1+ hour): Large-scale expansion, trade networks, disaster preparation
@@ -51,4 +53,3 @@
 ---
 
 **Navigation**: [[← Previous: Executive Summary|GDD-01-Executive-Summary]] | [[📖 Table of Contents|GDD-Table-of-Contents]] | [[Next: Core Systems →|GDD-03-Core-Game-Systems]]
-
