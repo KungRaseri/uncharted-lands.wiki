@@ -22,18 +22,19 @@ This audit compares the current implementation of Uncharted Lands against the sp
 - **Medium Priority Gaps**: 8 (construction time, disaster system, etc.)
 - **Documentation Quality**: Excellent (GDD is comprehensive and detailed)
 
-**Test Infrastructure Status** (November 24, 2025):
-- ✅ **API Integration Tests**: 26/26 passing (100% success rate)
-  - Settlements: 12/12 tests passing
-  - Structures: 14/14 tests passing
+**Test Infrastructure Status** (November 25, 2025):
+- ✅ **API Integration Tests**: 160/162 passing (98.8% success rate)
+  - Settlements: 12/12 tests passing ✅
+  - Structures: 14/14 tests passing ✅
+  - Worlds: 19/19 tests passing ✅ (NEWLY REFACTORED - Nov 25, 2025)
+  - Full Suite: 160 passing, 2 skipped (plots.test.ts - intentional)
 - ✅ **Pattern Standardization**:
   - Real app export (not mocks): `import { app } from '../../../src/index.js'`
   - Session authentication: `.set('Cookie', 'session=${authToken}')`
-  - Factory-based test data: `integration-test-factory.ts`
-  - Reality-based assertions: Match actual route responses
+  - Factory-based test data: `createTestPlotChain()` with options
+  - Reality-based assertions: Read route + schema FIRST, then assert
 - ⏳ **Pending Refactoring**:
-  - plots.test.ts (475 lines) - needs same pattern migration
-  - worlds.test.ts (517 lines) - needs same pattern migration
+  - plots.test.ts (475 lines) - needs pattern migration (16 passing, 2 skipped)
 
 **Phase Numbering Clarification**:
 - **Issue Resolution Phases** (this AUDIT document): Phase 1-4 for fixing critical issues (ALL COMPLETE ✅)
