@@ -243,10 +243,10 @@ Production = 50 × 1.2 × 0.2 × 10 (Tier 2, L5) × 0.5 (health) × 1
 **Combined Production Formula**:
 
 ```typescript
-function calculateProduction(plot: Plot, extractor?: Structure): number {
-	const baseRate = getBaseResourceRate(plot.resourceType); // e.g., 1.0 wood/tick
-	const quality = plot.quality / 100;
-	const biomeEfficiency = getBiomeEfficiency(plot.biome, plot.resourceType);
+function calculateProduction(tile: Tile, extractor?: Structure): number {
+	const baseRate = getBaseResourceRate(extractor.resourceType); // e.g., 1.0 wood/tick
+	const quality = tile[`${extractor.resourceType}Quality`] / 100; // foodQuality, woodQuality, etc.
+	const biomeEfficiency = getBiomeEfficiency(tile.biome, extractor.resourceType);
 
 	// Base passive production (20% of potential)
 	const passiveProduction = baseRate * quality * biomeEfficiency * 0.2;
@@ -264,7 +264,7 @@ function calculateProduction(plot: Plot, extractor?: Structure): number {
 }
 ```
 
-**Example Production Rates** (Forest plot, 80% quality, 1.2 biome efficiency):
+**Example Production Rates** (Forest tile, 80% woodQuality, 1.2 biome efficiency):
 
 - **No Extractor**: 1.0 × 0.8 × 1.2 × 0.20 = **0.192 wood/tick** (~692/hour)
 - **Tier 1 Lumber Mill (L1)**: 0.192 × 5 = **0.96 wood/tick** (~3,456/hour)
@@ -278,7 +278,7 @@ Disasters have **variable impact** based on type:
 **Type 1: Structure Destruction** (Earthquake, Tornado, Tsunami)
 
 - Destroys extractor structures (health → 0%)
-- Base production (20%) **remains intact** (plot is damaged but still yields resources)
+- Base production (20%) **remains intact** (tile is damaged but still yields resources)
 - Recovery: Rebuild or repair extractor to restore full production
 - Impact: **Immediate production drop from 100% → 20%**
 
@@ -322,11 +322,11 @@ Disasters have **variable impact** based on type:
 └─────────────────────────────────────────────┘
 ```
 
-**Plot Inspection Tooltip**:
+**Tile Inspection Tooltip**:
 
 ```
 ┌─────────────────────────────────────────────┐
-│ Forest Plot (Quality: 85%, Fertile)         │
+│ Forest Tile (Wood Quality: 85%, Fertile)    │
 ├─────────────────────────────────────────────┤
 │ 🪵 Wood Production:                         │
 │   Base (No Extractor):    +720/hour         │
@@ -335,6 +335,7 @@ Disasters have **variable impact** based on type:
 │                                             │
 │ Current: +720/hour (no extractor built)     │
 │                                             │
+│ Slots: 2/5 used                             │
 │ [Build Lumber Mill] (Cost: 20W, 10S)        │
 └─────────────────────────────────────────────┘
 ```
@@ -410,7 +411,7 @@ Settlement created:
 After 60 ticks (1 second):
 - Food production: +60/hour (from TENT passive + quality)
 - Water production: +0 (no water source)
-- Wood production: +60/hour (from forest plot)
+- Wood production: +60/hour (from forest tile passive)
 - Population: 10 (starting)
 - Happiness: 75% (adequate housing)
 
@@ -428,7 +429,7 @@ Result: ✅ Settlement survives without extractors (20% passive production worki
 ✅ **Production Effectiveness Tests** (3/3 fixed):
 
 1. "Multiple extractors" - Updated from 2.35 (sum) to 1.0 (Highest-Level-Wins)
-2. "Multiple resource types" - Updated water from 0.425 to 0.85 (uniform plot quality)
+2. "Multiple resource types" - Updated water from 0.425 to 0.85 (uniform tile quality)
 3. "Level multiplier stacking" - Updated from 1.19 (linear) to 0.85 (tier-based 5×)
 
 ✅ **Disaster Damage Calculator Tests** (5/5 fixed):
@@ -551,7 +552,7 @@ warehouse: {
 - Settlement types: Outpost → Village → Town → City
 - Starting configuration: TENT structure + resources (50 food, 100 water, 50 wood, 30 stone, 10 ore)
 - 7 structure categories (30+ total structures)
-- Plot claiming system
+- Tile claiming system (direct tile → settlement relationship, Plot table removed Nov 28, 2025)
 - Settlement vulnerability by biome
 - Multiple settlements per player
 
@@ -561,7 +562,7 @@ warehouse: {
 
 - Settlement creation with proper starting resources (`server/src/api/routes/settlements.ts`)
 - TENT structure automatically created on settlement founding (verified in code)
-- Plot claiming system functional (`server/src/db/schema.ts` - Plot table)
+- Tile claiming system functional via direct relationship (`server/src/db/schema.ts` - Tile.settlementId, Settlement.tileId)
 - Multiple settlements per player supported (database schema allows it)
 - Settlement renaming/updating
 
@@ -1466,15 +1467,16 @@ well: { wood: 20, stone: 40, ore: 5 },
 - ✅ `Profile` - Player profiles
 - ✅ `Server` - Game servers
 - ✅ `World` - Procedurally generated worlds
-- ✅ `Tile` - World tiles with resources
-- ✅ `Plot` - Claimed tiles for settlements
-- ✅ `Settlement` - Player settlements
+- ✅ `Tile` - World tiles with resources (direct settlement ownership via settlementId)
+- ✅ `Settlement` - Player settlements (founding tile via tileId)
 - ✅ `SettlementStorage` - Resource storage
 - ✅ `SettlementPopulation` - Population tracking
-- ✅ `SettlementStructure` - Built structures
+- ✅ `SettlementStructure` - Built structures (extractor placement via tileId + slotPosition)
 - ✅ `Structure` - Structure templates (types)
 - ✅ `StructureRequirements` - Building costs
 - ✅ `StructureModifier` - Structure bonuses
+
+**Note**: Plot table removed Nov 28, 2025 (Migration 0016). Replaced with direct Tile↔Settlement bidirectional relationship.
 
 ---
 

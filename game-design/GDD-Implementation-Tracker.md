@@ -190,7 +190,7 @@
 | ------------------------------- | ------ | -------------------------------------- | -------------------------------------------------------- |
 | Settlement creation             | ✅     | `server/src/api/routes/settlements.ts` | **Fixed: Now includes TENT + proper starting resources** |
 | Settlement types                | ❌     | -                                      | All settlements are same type currently                  |
-| Plot claiming                   | ✅     | `server/src/api/routes/plots.ts`       | Claim tiles for settlement expansion                     |
+| Tile claiming for settlement    | ✅     | Direct tile → settlement relationship  | Tiles claimed directly (Plot table removed Nov 28, 2025) |
 | Settlement renaming             | ✅     | `server/src/api/routes/settlements.ts` | Update settlement properties                             |
 | Multiple settlements per player | 🚧     | Implemented but UI needs work          | Backend supports, frontend limited                       |
 | Settlement upgrades             | 📋     | -                                      | Outpost → Village → Town → City                          |

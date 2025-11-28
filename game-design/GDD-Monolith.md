@@ -873,14 +873,89 @@ interface SettlementNetwork {
 
 #### 2.5 Settlement Placement & Founding
 
-- **Plot System**: Settlements built on specific tiles
-- **Terrain Requirements**: Must be land (not ocean)
-- **Resource Access**: Nearby tiles determine available resources
-- **Strategic Positioning**:
-  - Biome selection impacts disaster vulnerability
-  - Distance from other players affects cooperation opportunities
-  - Proximity to NPC settlements provides trade/quest access
-  - Network distribution (your own settlements) affects disaster resilience
+**Tile Claiming System**:
+- Settlements are founded on **tiles directly** (no Plot intermediary)
+- Each tile can support **one settlement** as the founding location
+- Tiles have **5 extractor slots** by default (`plotSlots: 5`)
+- Extractors are built in specific slots on specific tiles
+
+**Settlement Creation Process**:
+
+```typescript
+interface SettlementCreation {
+  // Step 1: Player selects a tile to claim
+  selectedTile: Tile;
+  
+  // Step 2: Validate tile availability
+  validation: {
+    isTileOccupied: false; // tile.settlementId must be null
+    isTileLand: true; // tile.tileType === 'LAND'
+    hasResourceAccess: true; // Tile has resource quality > 0
+  };
+  
+  // Step 3: Claim tile for settlement
+  tileUpdate: {
+    settlementId: newSettlementId; // Mark tile as claimed
+  };
+  
+  // Step 4: Create settlement record
+  settlement: {
+    tileId: selectedTile.id; // Reference to founding tile
+    playerProfileId: playerId;
+    name: settlementName;
+  };
+  
+  // Step 5: Create starting structure (TENT)
+  startingStructure: {
+    structureId: 'TENT';
+    tileId: selectedTile.id; // Built on founding tile
+    slotPosition: 0; // First slot
+    level: 1;
+  };
+}
+```
+
+**Tile Slot System**:
+
+```typescript
+interface TileSlots {
+  totalSlots: 5; // Default plotSlots value
+  
+  // Slot positions: 0, 1, 2, 3, 4
+  slotUsage: {
+    slot0: 'TENT'; // Starting structure
+    slot1: null; // Available
+    slot2: null; // Available
+    slot3: null; // Available
+    slot4: null; // Available
+  };
+  
+  // Building validation
+  canBuildExtractor: (tileId: string, slotPosition: number) => {
+    // Check if slot is occupied
+    const existingStructure = settlementStructures.find(
+      s => s.tileId === tileId && s.slotPosition === slotPosition
+    );
+    return existingStructure === null;
+  };
+}
+```
+
+**Terrain Requirements**:
+- Must be land (not ocean): `tile.tileType === 'LAND'`
+- Must be unclaimed: `tile.settlementId === null`
+- Recommended: Good resource quality (foodQuality + waterQuality > 100)
+
+**Resource Access**:
+- Nearby tiles determine available resources for expansion
+- Tiles with high quality values provide better production
+- Special resources (if present) provide unique bonuses
+
+**Strategic Positioning**:
+- **Biome selection** impacts disaster vulnerability (see Disaster System)
+- **Distance from other players** affects cooperation opportunities
+- **Proximity to NPC settlements** provides trade/quest access (planned)
+- **Network distribution** (your own settlements) affects disaster resilience
 
 ---
 
@@ -1302,17 +1377,70 @@ NPC Relationships:
 
 **EXTRACTOR** - Resource production
 
-- Placed on resource plots
-- Production scales with tile quality
+- Placed on **specific tiles** in **specific slots** (0 to 4)
+- Each tile has **5 slots** (`plotSlots: 5`) for extractors
+- Production scales with tile quality (0-100)
 - Upgradeable (Level 1-5)
 - Cannot be moved once built
+- Examples: Farm, Lumber Mill, Quarry, Mine, Fishing Dock
+
+**Structure Placement Data**:
+
+```typescript
+interface ExtractorPlacement {
+  structureId: string; // References Structure.id (e.g., 'FARM')
+  settlementId: string; // Which settlement owns it
+  tileId: string; // Which tile it's built on
+  slotPosition: number; // Which slot (0-4)
+  level: number; // Current level (1-5)
+}
+
+// Example: Farm on tile ABC123, slot 2
+{
+  structureId: 'FARM',
+  settlementId: 'settlement_xyz',
+  tileId: 'tile_ABC123',
+  slotPosition: 2,
+  level: 1
+}
+```
+
+**Slot Validation**:
+
+```typescript
+// Check if slot is available
+function canBuildOnSlot(tileId: string, slotPosition: number): boolean {
+  // Check position is valid (0-4)
+  if (slotPosition < 0 || slotPosition >= 5) return false;
+  
+  // Check slot is not occupied
+  const existingStructure = settlementStructures.find(
+    s => s.tileId === tileId && s.slotPosition === slotPosition
+  );
+  
+  return existingStructure === null;
+}
+
+// Get available slots on a tile
+function getAvailableSlots(tileId: string): number[] {
+  const usedSlots = settlementStructures
+    .filter(s => s.tileId === tileId)
+    .map(s => s.slotPosition);
+  
+  const allSlots = [0, 1, 2, 3, 4];
+  return allSlots.filter(slot => !usedSlots.includes(slot));
+}
+```
 
 **BUILDING** - Settlement infrastructure
 
-- Placed in settlement area
-- Provides modifiers/bonuses
+- Placed in settlement area (not tied to specific tiles)
+- `tileId` is `null` for buildings
+- `slotPosition` is `null` for buildings
+- Provides modifiers/bonuses to settlement
 - Upgradeable (Level 1-10)
 - Can be demolished for 50% refund
+- Examples: House, Town Hall, Workshop, Marketplace
 
 #### 4.2 Construction Time System _(Planned)_
 
@@ -2392,24 +2520,32 @@ interface DisasterHistory {
 ```typescript
 interface Tile {
 	id: string;
-	worldId: string;
-	x: number;
-	y: number;
+	regionId: string;
+	biomeId: string;
+	xCoord: number;
+	yCoord: number;
 	tileType: 'OCEAN' | 'LAND';
 
-	// Resource properties
-	primaryResource: ResourceType;
-	quality: number; // 1-100
+	// Resource quality (0-100 scale)
+	foodQuality: number; // 0-100
+	woodQuality: number; // 0-100
+	stoneQuality: number; // 0-100
+	oreQuality: number; // 0-100
 
 	// Biome properties
-	biome: BiomeType;
-	elevation: number; // -100 to 100
-	precipitation: number; // 0-100
-	temperature: number; // -50 to 50
+	elevation: number; // Elevation value
+	precipitation: number; // Precipitation value
+	temperature: number; // Temperature value
+
+	// Settlement ownership
+	settlementId?: string; // Which settlement owns this tile
+	plotSlots: number; // Number of extractor slots (default: 5)
 
 	// Special features
 	specialResource?: SpecialResource;
-	landmark?: string;
+
+	// Disaster impact modifier
+	baseProductionModifier: number; // Default 1.0, reduced by disasters (e.g., 0.4 for drought)
 }
 ```
 
@@ -3507,22 +3643,47 @@ interface TradeOffer {
 ```typescript
 // File: server/src/game/resource-calculator.ts
 
-export function calculateProduction(plot: Plot, tickCount: number = 1): Resources {
-	const baseRate = getBaseProductionRate(plot.primaryResource);
-	const quality = plot.quality / 100;
-	const biomeEfficiency = getBiomeEfficiency(plot.biome, plot.primaryResource);
+export function calculateProduction(
+  settlement: Settlement,
+  structures: SettlementStructure[],
+  tiles: Tile[],
+  tickCount: number = 1
+): Resources {
+  const production: Resources = { food: 0, water: 0, wood: 0, stone: 0, ore: 0 };
 
-	return {
-		[plot.primaryResource]: baseRate * quality * biomeEfficiency * tickCount
-	};
+  // For each resource type, find extractors and sum production
+  for (const resourceType of ['food', 'water', 'wood', 'stone', 'ore']) {
+    const extractors = structures.filter(s => 
+      s.category === 'EXTRACTOR' && 
+      producesResource(s.structureId, resourceType)
+    );
+
+    for (const extractor of extractors) {
+      const tile = tiles.find(t => t.id === extractor.tileId);
+      if (!tile) continue;
+
+      const baseRate = getBaseProductionRate(resourceType);
+      const quality = tile[`${resourceType}Quality`] / 100; // 0-100 scale
+      const level = extractor.level; // 1-5
+      const health = extractor.health / 100; // Disaster damage reduces production
+      const disasterModifier = tile.baseProductionModifier; // Disaster impact on tile
+
+      production[resourceType] += 
+        baseRate * quality * level * health * disasterModifier * tickCount;
+    }
+  }
+
+  return production;
 }
 ```
 
 **Balance**:
 
 - Base production: 1-10 units per tick depending on resource
-- Quality multiplier: 0.01 to 1.0 (linear scaling)
-- Biome efficiency: 0.5 to 2.0 (varies by resource/biome pair)
+- Quality multiplier: 0.01 to 1.0 (linear scaling based on tile quality)
+- Level multiplier: 1.0 to 5.0 (extractor upgrade level)
+- Health multiplier: 0.0 to 1.0 (damaged structures produce less)
+- Disaster modifier: 0.0 to 1.0 (tile-level disaster impact)
 
 **UI/UX**:
 
@@ -3829,13 +3990,12 @@ Tile (id, worldId, x, y, tileType, biome, resources, quality, specialResource)
 
 -- Player Progress
 ProfileServerData (profileId, serverId, joinedAt)
-Settlement (id, playerProfileId, worldId, plotId, name, resilience)
+Settlement (id, playerProfileId, worldId, tileId, name, resilience)
 SettlementStorage (id, settlementId, food, water, wood, stone, ore, capacity)
 SettlementPopulation (id, settlementId, currentPopulation, happiness, lastGrowthTick)
 
 -- Structures & Buildings
-Plot (id, tileId, settlementId, claimedAt)
-SettlementStructure (id, settlementId, plotId, category, type, level, health, staffed)
+SettlementStructure (id, settlementId, tileId, slotPosition, category, type, level, health, staffed)
 StructureRequirements (id, area, solar, wind, food, water, wood, stone, ore)
 StructureModifier (id, structureId, name, description, value)
 ```
@@ -4081,9 +4241,9 @@ CREATE INDEX idx_research_player ON ResearchProgress(playerId);
   DELETE /:id       - Demolish structure
   POST /:id/repair  - Repair damaged structure (planned)
 
-/plots
-  GET  /:id         - Get plot details
-  POST /claim       - Claim plot for settlement
+/tiles
+  GET  /:id         - Get tile details
+  GET  /world/:worldId/available - List unclaimed tiles in world
 
 /disasters (planned)
   GET  /world/:worldId/active    - Get active disasters
