@@ -11,7 +11,7 @@
 
 - ✅ **All Unit Tests**: 61/61 passing (100%)
   - `resource-calculator.test.ts`: 26/26 passing
-  - `production-effectiveness.test.ts`: 16/16 passing  
+  - `production-effectiveness.test.ts`: 16/16 passing
   - `disaster-damage-calculator.test.ts`: 45/45 passing
 - ✅ **Test Fixes Applied**: 8/8 tests fixed
   - 3 production effectiveness tests (tier-based expectations)
@@ -99,7 +99,7 @@
 - **Final Test Results**:
   - Unit Tests: **61/61 passing** (100%) ✅
     - resource-calculator.test.ts: 26/26
-    - production-effectiveness.test.ts: 16/16  
+    - production-effectiveness.test.ts: 16/16
     - disaster-damage-calculator.test.ts: 45/45
   - Test Fixes: **8/8 applied** ✅
     - 3 production tests (tier-based expectations)

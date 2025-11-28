@@ -12,7 +12,8 @@
 
 **Objective**: Implement time-based construction queue system to replace instant building and enable emergency construction during disasters.
 
-**Why Critical**: 
+**Why Critical**:
+
 - Blocks emergency construction feature (disaster system completeness)
 - Required for strategic gameplay depth (planning vs. instant gratification)
 - Foundation for construction-related UI components
@@ -27,12 +28,14 @@
 ### Current State
 
 **What Works**:
+
 - ✅ Instant structure building (all structures complete immediately)
 - ✅ Resource validation before building
 - ✅ Structure placement in database
 - ✅ Socket.IO broadcast of structure-built event
 
 **What's Missing**:
+
 - ❌ Time-based construction (all instant currently)
 - ❌ Construction queue (can't queue builds)
 - ❌ Emergency construction (no 2x speed option)
@@ -81,12 +84,14 @@ Emergency Mode:
 ### Related Systems
 
 **Depends On** (Already Complete):
+
 - ✅ Structure definitions (`client/src/lib/game/structures.ts`)
 - ✅ Resource system (`server/src/game/resource-calculator.ts`)
 - ✅ Game loop (60Hz tick system in `server/src/game/game-loop.ts`)
 - ✅ Disaster system backend (disaster-scheduler.ts, disaster-processor.ts)
 
 **Blocks** (Waiting on This):
+
 - 🚧 Artifact 2: Disaster UI Components (emergency construction UI)
 - 🚧 Artifact 3: E2E Testing (construction time scenarios)
 
@@ -102,34 +107,38 @@ Emergency Mode:
 
 ```typescript
 export const ConstructionQueue = pgTable('ConstructionQueue', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
-  settlementId: text('settlementId').notNull().references(() => Settlement.id, { onDelete: 'cascade' }),
-  structureType: text('structureType').notNull(), // 'FARM', 'HOUSE', etc.
-  
-  // Timing
-  startedAt: timestamp('startedAt'), // NULL if queued but not started
-  completesAt: timestamp('completesAt'), // When construction finishes
-  
-  // Resources (already deducted when queued)
-  resourcesCost: jsonb('resourcesCost').notNull(), // { wood: 100, stone: 50, ... }
-  
-  // Queue Management
-  status: text('status').notNull().default('QUEUED'), // 'QUEUED', 'IN_PROGRESS', 'COMPLETE', 'CANCELLED'
-  position: integer('position').notNull(), // 0-2 = active, 3-9 = queued
-  
-  // Emergency Construction
-  isEmergency: boolean('isEmergency').default(false),
-  
-  // Metadata
-  createdAt: timestamp('createdAt').defaultNow(),
-  updatedAt: timestamp('updatedAt').defaultNow()
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => createId()),
+	settlementId: text('settlementId')
+		.notNull()
+		.references(() => Settlement.id, { onDelete: 'cascade' }),
+	structureType: text('structureType').notNull(), // 'FARM', 'HOUSE', etc.
+
+	// Timing
+	startedAt: timestamp('startedAt'), // NULL if queued but not started
+	completesAt: timestamp('completesAt'), // When construction finishes
+
+	// Resources (already deducted when queued)
+	resourcesCost: jsonb('resourcesCost').notNull(), // { wood: 100, stone: 50, ... }
+
+	// Queue Management
+	status: text('status').notNull().default('QUEUED'), // 'QUEUED', 'IN_PROGRESS', 'COMPLETE', 'CANCELLED'
+	position: integer('position').notNull(), // 0-2 = active, 3-9 = queued
+
+	// Emergency Construction
+	isEmergency: boolean('isEmergency').default(false),
+
+	// Metadata
+	createdAt: timestamp('createdAt').defaultNow(),
+	updatedAt: timestamp('updatedAt').defaultNow()
 });
 
 export const ConstructionQueueRelations = relations(ConstructionQueue, ({ one }) => ({
-  settlement: one(Settlement, {
-    fields: [ConstructionQueue.settlementId],
-    references: [Settlement.id]
-  })
+	settlement: one(Settlement, {
+		fields: [ConstructionQueue.settlementId],
+		references: [Settlement.id]
+	})
 }));
 
 export type ConstructionQueue = typeof ConstructionQueue.$inferSelect;
@@ -142,17 +151,19 @@ export type NewConstructionQueue = typeof ConstructionQueue.$inferInsert;
 // In schema.ts after table definition
 CREATE INDEX idx_construction_settlement ON ConstructionQueue(settlementId);
 CREATE INDEX idx_construction_status ON ConstructionQueue(status);
-CREATE INDEX idx_construction_active ON ConstructionQueue(settlementId, status) 
+CREATE INDEX idx_construction_active ON ConstructionQueue(settlementId, status)
   WHERE status = 'IN_PROGRESS';
 ```
 
 **Migration Steps**:
+
 1. Run `npm run db:generate` (generates migration SQL)
 2. Review generated SQL in `server/drizzle/` folder
 3. Run `npm run db:push` (apply to database)
 4. Verify table exists: `npm run db:studio`
 
 **Success Criteria**:
+
 - ✅ ConstructionQueue table exists in database
 - ✅ Relations to Settlement work
 - ✅ Indexes created for performance
@@ -178,200 +189,204 @@ import { io } from '../index.js'; // Socket.IO instance
  * Called every tick (60 times per second)
  */
 export async function processConstructionQueues(worldId: string, currentTime: number) {
-  // 1. Get all active constructions (IN_PROGRESS status)
-  const activeConstructions = await db
-    .select()
-    .from(ConstructionQueue)
-    .innerJoin(Settlement, eq(ConstructionQueue.settlementId, Settlement.id))
-    .where(
-      and(
-        eq(Settlement.worldId, worldId),
-        eq(ConstructionQueue.status, 'IN_PROGRESS'),
-        lte(ConstructionQueue.completesAt, new Date(currentTime)) // Time's up
-      )
-    );
+	// 1. Get all active constructions (IN_PROGRESS status)
+	const activeConstructions = await db
+		.select()
+		.from(ConstructionQueue)
+		.innerJoin(Settlement, eq(ConstructionQueue.settlementId, Settlement.id))
+		.where(
+			and(
+				eq(Settlement.worldId, worldId),
+				eq(ConstructionQueue.status, 'IN_PROGRESS'),
+				lte(ConstructionQueue.completesAt, new Date(currentTime)) // Time's up
+			)
+		);
 
-  // 2. Complete finished constructions
-  for (const { ConstructionQueue: construction, Settlement: settlement } of activeConstructions) {
-    await completeConstruction(settlement, construction, currentTime);
-  }
+	// 2. Complete finished constructions
+	for (const { ConstructionQueue: construction, Settlement: settlement } of activeConstructions) {
+		await completeConstruction(settlement, construction, currentTime);
+	}
 
-  // 3. Start next queued constructions (if slots available)
-  const settlements = await db
-    .select()
-    .from(Settlement)
-    .where(eq(Settlement.worldId, worldId));
+	// 3. Start next queued constructions (if slots available)
+	const settlements = await db.select().from(Settlement).where(eq(Settlement.worldId, worldId));
 
-  for (const settlement of settlements) {
-    await startNextQueuedConstruction(settlement.id, currentTime);
-  }
+	for (const settlement of settlements) {
+		await startNextQueuedConstruction(settlement.id, currentTime);
+	}
 }
 
 /**
  * Complete a construction that has finished
  */
 async function completeConstruction(
-  settlement: Settlement,
-  construction: ConstructionQueue,
-  currentTime: number
+	settlement: Settlement,
+	construction: ConstructionQueue,
+	currentTime: number
 ) {
-  // 1. Create the actual structure in database
-  const newStructure = await db.insert(SettlementStructure).values({
-    id: createId(),
-    settlementId: settlement.id,
-    name: construction.structureType, // e.g., 'Farm', 'House'
-    category: getStructureCategory(construction.structureType),
-    buildingType: construction.structureType,
-    level: 1,
-    health: 100, // Structures start at full health
-    staffed: false // Population assignment (future)
-  }).returning();
+	// 1. Create the actual structure in database
+	const newStructure = await db
+		.insert(SettlementStructure)
+		.values({
+			id: createId(),
+			settlementId: settlement.id,
+			name: construction.structureType, // e.g., 'Farm', 'House'
+			category: getStructureCategory(construction.structureType),
+			buildingType: construction.structureType,
+			level: 1,
+			health: 100, // Structures start at full health
+			staffed: false // Population assignment (future)
+		})
+		.returning();
 
-  // 2. Mark construction as complete
-  await db
-    .update(ConstructionQueue)
-    .set({ 
-      status: 'COMPLETE',
-      updatedAt: new Date(currentTime)
-    })
-    .where(eq(ConstructionQueue.id, construction.id));
+	// 2. Mark construction as complete
+	await db
+		.update(ConstructionQueue)
+		.set({
+			status: 'COMPLETE',
+			updatedAt: new Date(currentTime)
+		})
+		.where(eq(ConstructionQueue.id, construction.id));
 
-  // 3. Emit Socket.IO event
-  io.to(`world:${settlement.worldId}`).emit('construction-complete', {
-    settlementId: settlement.id,
-    structureId: newStructure[0].id,
-    structureType: construction.structureType,
-    constructionTime: construction.completesAt.getTime() - construction.startedAt.getTime(),
-    timestamp: currentTime
-  });
+	// 3. Emit Socket.IO event
+	io.to(`world:${settlement.worldId}`).emit('construction-complete', {
+		settlementId: settlement.id,
+		structureId: newStructure[0].id,
+		structureType: construction.structureType,
+		constructionTime: construction.completesAt.getTime() - construction.startedAt.getTime(),
+		timestamp: currentTime
+	});
 
-  console.log(`[CONSTRUCTION] Completed ${construction.structureType} for settlement ${settlement.id}`);
+	console.log(
+		`[CONSTRUCTION] Completed ${construction.structureType} for settlement ${settlement.id}`
+	);
 }
 
 /**
  * Start next queued construction if slots available
  */
 async function startNextQueuedConstruction(settlementId: string, currentTime: number) {
-  // 1. Count active constructions
-  const activeCount = await db
-    .select()
-    .from(ConstructionQueue)
-    .where(
-      and(
-        eq(ConstructionQueue.settlementId, settlementId),
-        eq(ConstructionQueue.status, 'IN_PROGRESS')
-      )
-    );
+	// 1. Count active constructions
+	const activeCount = await db
+		.select()
+		.from(ConstructionQueue)
+		.where(
+			and(
+				eq(ConstructionQueue.settlementId, settlementId),
+				eq(ConstructionQueue.status, 'IN_PROGRESS')
+			)
+		);
 
-  // 2. If slots available (max 3 simultaneous)
-  if (activeCount.length < 3) {
-    // 3. Get next queued construction (lowest position)
-    const nextQueued = await db
-      .select()
-      .from(ConstructionQueue)
-      .where(
-        and(
-          eq(ConstructionQueue.settlementId, settlementId),
-          eq(ConstructionQueue.status, 'QUEUED')
-        )
-      )
-      .orderBy(ConstructionQueue.position)
-      .limit(1);
+	// 2. If slots available (max 3 simultaneous)
+	if (activeCount.length < 3) {
+		// 3. Get next queued construction (lowest position)
+		const nextQueued = await db
+			.select()
+			.from(ConstructionQueue)
+			.where(
+				and(
+					eq(ConstructionQueue.settlementId, settlementId),
+					eq(ConstructionQueue.status, 'QUEUED')
+				)
+			)
+			.orderBy(ConstructionQueue.position)
+			.limit(1);
 
-    if (nextQueued.length > 0) {
-      const construction = nextQueued[0];
-      
-      // 4. Calculate completion time
-      const baseTime = getConstructionTime(construction.structureType);
-      const completionTime = construction.isEmergency 
-        ? currentTime + (baseTime / 2) // 2x faster
-        : currentTime + baseTime;
+		if (nextQueued.length > 0) {
+			const construction = nextQueued[0];
 
-      // 5. Start construction
-      await db
-        .update(ConstructionQueue)
-        .set({
-          status: 'IN_PROGRESS',
-          startedAt: new Date(currentTime),
-          completesAt: new Date(completionTime),
-          updatedAt: new Date(currentTime)
-        })
-        .where(eq(ConstructionQueue.id, construction.id));
+			// 4. Calculate completion time
+			const baseTime = getConstructionTime(construction.structureType);
+			const completionTime = construction.isEmergency
+				? currentTime + baseTime / 2 // 2x faster
+				: currentTime + baseTime;
 
-      // 6. Emit Socket.IO event
-      const settlement = await db.query.Settlement.findFirst({
-        where: eq(Settlement.id, settlementId)
-      });
+			// 5. Start construction
+			await db
+				.update(ConstructionQueue)
+				.set({
+					status: 'IN_PROGRESS',
+					startedAt: new Date(currentTime),
+					completesAt: new Date(completionTime),
+					updatedAt: new Date(currentTime)
+				})
+				.where(eq(ConstructionQueue.id, construction.id));
 
-      io.to(`world:${settlement.worldId}`).emit('construction-started', {
-        settlementId,
-        constructionId: construction.id,
-        structureType: construction.structureType,
-        completesAt: completionTime,
-        isEmergency: construction.isEmergency,
-        timestamp: currentTime
-      });
+			// 6. Emit Socket.IO event
+			const settlement = await db.query.Settlement.findFirst({
+				where: eq(Settlement.id, settlementId)
+			});
 
-      console.log(`[CONSTRUCTION] Started ${construction.structureType} for settlement ${settlementId}`);
-    }
-  }
+			io.to(`world:${settlement.worldId}`).emit('construction-started', {
+				settlementId,
+				constructionId: construction.id,
+				structureType: construction.structureType,
+				completesAt: completionTime,
+				isEmergency: construction.isEmergency,
+				timestamp: currentTime
+			});
+
+			console.log(
+				`[CONSTRUCTION] Started ${construction.structureType} for settlement ${settlementId}`
+			);
+		}
+	}
 }
 
 /**
  * Get construction time for structure type (in milliseconds)
  */
 function getConstructionTime(structureType: string): number {
-  const times: Record<string, number> = {
-    // Tier 1: Basic (0-5 minutes)
-    TENT: 0,
-    FARM: 180000, // 3 minutes
-    LUMBER_MILL: 180000,
-    QUARRY: 180000,
-    MINE: 240000, // 4 minutes
-    STORAGE: 300000, // 5 minutes
-    
-    // Tier 2: Intermediate (5-30 minutes)
-    HOUSE: 600000, // 10 minutes
-    WORKSHOP: 900000, // 15 minutes
-    MARKETPLACE: 1800000, // 30 minutes
-    
-    // Tier 3: Advanced (1-4 hours)
-    TOWN_HALL: 3600000, // 1 hour
-    RESEARCH_LAB: 5400000, // 1.5 hours
-    HOSPITAL: 7200000, // 2 hours
-    
-    // Tier 4: Disaster Defense (2-8 hours)
-    EMERGENCY_SHELTER: 7200000, // 2 hours
-    WATCHTOWER: 10800000, // 3 hours
-    
-    // Default: 10 minutes
-  };
-  
-  return times[structureType] || 600000;
+	const times: Record<string, number> = {
+		// Tier 1: Basic (0-5 minutes)
+		TENT: 0,
+		FARM: 180000, // 3 minutes
+		LUMBER_MILL: 180000,
+		QUARRY: 180000,
+		MINE: 240000, // 4 minutes
+		STORAGE: 300000, // 5 minutes
+
+		// Tier 2: Intermediate (5-30 minutes)
+		HOUSE: 600000, // 10 minutes
+		WORKSHOP: 900000, // 15 minutes
+		MARKETPLACE: 1800000, // 30 minutes
+
+		// Tier 3: Advanced (1-4 hours)
+		TOWN_HALL: 3600000, // 1 hour
+		RESEARCH_LAB: 5400000, // 1.5 hours
+		HOSPITAL: 7200000, // 2 hours
+
+		// Tier 4: Disaster Defense (2-8 hours)
+		EMERGENCY_SHELTER: 7200000, // 2 hours
+		WATCHTOWER: 10800000 // 3 hours
+
+		// Default: 10 minutes
+	};
+
+	return times[structureType] || 600000;
 }
 
 /**
  * Get structure category from type
  */
 function getStructureCategory(structureType: string): string {
-  const categories: Record<string, string> = {
-    FARM: 'EXTRACTOR',
-    LUMBER_MILL: 'EXTRACTOR',
-    QUARRY: 'EXTRACTOR',
-    MINE: 'EXTRACTOR',
-    HOUSE: 'BUILDING',
-    WORKSHOP: 'BUILDING',
-    TOWN_HALL: 'BUILDING',
-    MARKETPLACE: 'BUILDING',
-    RESEARCH_LAB: 'BUILDING',
-    HOSPITAL: 'BUILDING',
-    EMERGENCY_SHELTER: 'BUILDING',
-    WATCHTOWER: 'BUILDING',
-    TENT: 'BUILDING',
-    STORAGE: 'BUILDING'
-  };
-  
-  return categories[structureType] || 'BUILDING';
+	const categories: Record<string, string> = {
+		FARM: 'EXTRACTOR',
+		LUMBER_MILL: 'EXTRACTOR',
+		QUARRY: 'EXTRACTOR',
+		MINE: 'EXTRACTOR',
+		HOUSE: 'BUILDING',
+		WORKSHOP: 'BUILDING',
+		TOWN_HALL: 'BUILDING',
+		MARKETPLACE: 'BUILDING',
+		RESEARCH_LAB: 'BUILDING',
+		HOSPITAL: 'BUILDING',
+		EMERGENCY_SHELTER: 'BUILDING',
+		WATCHTOWER: 'BUILDING',
+		TENT: 'BUILDING',
+		STORAGE: 'BUILDING'
+	};
+
+	return categories[structureType] || 'BUILDING';
 }
 ```
 
@@ -385,16 +400,17 @@ import { processConstructionQueues } from './construction-queue-processor.js';
 
 // In processWorld() function, add after resource processing:
 async function processWorld(world: World) {
-  // ... existing resource/population code ...
-  
-  // Process construction queues (every tick)
-  await processConstructionQueues(world.id, Date.now());
-  
-  // ... rest of function ...
+	// ... existing resource/population code ...
+
+	// Process construction queues (every tick)
+	await processConstructionQueues(world.id, Date.now());
+
+	// ... rest of function ...
 }
 ```
 
 **Success Criteria**:
+
 - ✅ Construction queue processor runs every tick
 - ✅ Completed constructions create structures
 - ✅ Next queued items start when slots available
@@ -413,12 +429,12 @@ async function processWorld(world: World) {
 // BEFORE (instant building):
 router.post('/create', async (req, res) => {
   // ... validation ...
-  
+
   // Create structure immediately
   const newStructure = await db.insert(SettlementStructure).values({
     // ... fields ...
   });
-  
+
   // Broadcast immediately
   io.to(`world:${settlement.worldId}`).emit('structure-built', { ... });
 });
@@ -426,19 +442,19 @@ router.post('/create', async (req, res) => {
 // AFTER (queued building):
 router.post('/create', async (req, res) => {
   const { settlementId, buildingType, isEmergency = false } = req.body;
-  
+
   // 1. Validate settlement ownership
   const settlement = await db.query.Settlement.findFirst({
     where: eq(Settlement.id, settlementId)
   });
-  
+
   if (!settlement || settlement.playerProfileId !== req.user.profileId) {
     return res.status(403).json({ error: 'Unauthorized' });
   }
-  
+
   // 2. Get structure cost
   const cost = getStructureCost(buildingType);
-  
+
   // 3. Emergency construction validation
   if (isEmergency) {
     // Check if disaster warning active
@@ -448,36 +464,36 @@ router.post('/create', async (req, res) => {
         eq(DisasterEvent.status, 'WARNING')
       )
     });
-    
+
     if (!activeDisaster) {
-      return res.status(400).json({ 
-        error: 'Emergency construction only available during disaster warnings' 
+      return res.status(400).json({
+        error: 'Emergency construction only available during disaster warnings'
       });
     }
-    
+
     // Check if structure is eligible for emergency construction
     const eligibleStructures = ['EMERGENCY_SHELTER', 'HOSPITAL', 'RELIEF_CENTER', 'HOUSE'];
     if (!eligibleStructures.includes(buildingType)) {
-      return res.status(400).json({ 
-        error: `${buildingType} cannot be rush constructed` 
+      return res.status(400).json({
+        error: `${buildingType} cannot be rush constructed`
       });
     }
-    
+
     // Apply 2.5x cost multiplier
     cost.wood = Math.floor(cost.wood * 2.5);
     cost.stone = Math.floor(cost.stone * 2.5);
     cost.ore = Math.floor(cost.ore * 2.5);
   }
-  
+
   // 4. Check resources available
   const storage = await db.query.SettlementStorage.findFirst({
     where: eq(SettlementStorage.settlementId, settlementId)
   });
-  
+
   if (storage.wood < cost.wood || storage.stone < cost.stone || storage.ore < cost.ore) {
     return res.status(400).json({ error: 'Insufficient resources' });
   }
-  
+
   // 5. Check queue size (max 10)
   const queueCount = await db
     .select()
@@ -488,11 +504,11 @@ router.post('/create', async (req, res) => {
         eq(ConstructionQueue.status, 'QUEUED')
       )
     );
-  
+
   if (queueCount.length >= 10) {
     return res.status(400).json({ error: 'Construction queue full (max 10)' });
   }
-  
+
   // 6. Deduct resources immediately
   await db
     .update(SettlementStorage)
@@ -502,10 +518,10 @@ router.post('/create', async (req, res) => {
       ore: storage.ore - cost.ore
     })
     .where(eq(SettlementStorage.id, storage.id));
-  
+
   // 7. Add to construction queue
   const position = isEmergency ? 0 : queueCount.length; // Emergency jumps to front
-  
+
   const construction = await db.insert(ConstructionQueue).values({
     id: createId(),
     settlementId,
@@ -517,19 +533,19 @@ router.post('/create', async (req, res) => {
     createdAt: new Date(),
     updatedAt: new Date()
   }).returning();
-  
+
   // 8. Emit Socket.IO event
   io.to(`world:${settlement.worldId}`).emit('queue-updated', {
     settlementId,
     construction: construction[0],
     timestamp: Date.now()
   });
-  
+
   // 9. Return success
-  res.json({ 
-    success: true, 
+  res.json({
+    success: true,
     construction: construction[0],
-    message: isEmergency 
+    message: isEmergency
       ? 'Emergency construction started (2x speed, 2.5x cost)'
       : 'Structure added to construction queue'
   });
@@ -541,60 +557,62 @@ router.post('/create', async (req, res) => {
 ```typescript
 // GET /api/structures/queue/:settlementId - Get construction queue
 router.get('/queue/:settlementId', async (req, res) => {
-  const { settlementId } = req.params;
-  
-  const queue = await db
-    .select()
-    .from(ConstructionQueue)
-    .where(eq(ConstructionQueue.settlementId, settlementId))
-    .orderBy(ConstructionQueue.position);
-  
-  res.json({ queue });
+	const { settlementId } = req.params;
+
+	const queue = await db
+		.select()
+		.from(ConstructionQueue)
+		.where(eq(ConstructionQueue.settlementId, settlementId))
+		.orderBy(ConstructionQueue.position);
+
+	res.json({ queue });
 });
 
 // DELETE /api/structures/queue/:constructionId - Cancel construction
 router.delete('/queue/:constructionId', async (req, res) => {
-  const { constructionId } = req.params;
-  
-  const construction = await db.query.ConstructionQueue.findFirst({
-    where: eq(ConstructionQueue.id, constructionId)
-  });
-  
-  if (!construction) {
-    return res.status(404).json({ error: 'Construction not found' });
-  }
-  
-  // Refund resources
-  const refundPercent = construction.status === 'QUEUED' ? 1.0 : 0.5;
-  const refund = {
-    wood: Math.floor(construction.resourcesCost.wood * refundPercent),
-    stone: Math.floor(construction.resourcesCost.stone * refundPercent),
-    ore: Math.floor(construction.resourcesCost.ore * refundPercent)
-  };
-  
-  await db
-    .update(SettlementStorage)
-    .set({
-      wood: sql`wood + ${refund.wood}`,
-      stone: sql`stone + ${refund.stone}`,
-      ore: sql`ore + ${refund.ore}`
-    })
-    .where(eq(SettlementStorage.settlementId, construction.settlementId));
-  
-  // Delete construction
-  await db.delete(ConstructionQueue).where(eq(ConstructionQueue.id, constructionId));
-  
-  res.json({ 
-    success: true, 
-    refund,
-    message: construction.status === 'QUEUED' 
-      ? '100% resources refunded'
-      : '50% resources refunded (construction in progress)'
-  });
+	const { constructionId } = req.params;
+
+	const construction = await db.query.ConstructionQueue.findFirst({
+		where: eq(ConstructionQueue.id, constructionId)
+	});
+
+	if (!construction) {
+		return res.status(404).json({ error: 'Construction not found' });
+	}
+
+	// Refund resources
+	const refundPercent = construction.status === 'QUEUED' ? 1.0 : 0.5;
+	const refund = {
+		wood: Math.floor(construction.resourcesCost.wood * refundPercent),
+		stone: Math.floor(construction.resourcesCost.stone * refundPercent),
+		ore: Math.floor(construction.resourcesCost.ore * refundPercent)
+	};
+
+	await db
+		.update(SettlementStorage)
+		.set({
+			wood: sql`wood + ${refund.wood}`,
+			stone: sql`stone + ${refund.stone}`,
+			ore: sql`ore + ${refund.ore}`
+		})
+		.where(eq(SettlementStorage.settlementId, construction.settlementId));
+
+	// Delete construction
+	await db.delete(ConstructionQueue).where(eq(ConstructionQueue.id, constructionId));
+
+	res.json({
+		success: true,
+		refund,
+		message:
+			construction.status === 'QUEUED'
+				? '100% resources refunded'
+				: '50% resources refunded (construction in progress)'
+	});
 });
 ```
 
 **Success Criteria**:
+
 - ✅ POST /create adds to queue instead of instant build
 - ✅ Emergency construction validated and costed correctly
 - ✅ Resources deducted immediately when queued
@@ -611,48 +629,49 @@ router.delete('/queue/:constructionId', async (req, res) => {
 ```typescript
 // Add to ServerToClientEvents interface
 export interface ServerToClientEvents {
-  // ... existing events ...
-  
-  // Construction Events
-  'construction-started': (data: ConstructionStartedEvent) => void;
-  'construction-progress': (data: ConstructionProgressEvent) => void;
-  'construction-complete': (data: ConstructionCompleteEvent) => void;
-  'queue-updated': (data: QueueUpdatedEvent) => void;
+	// ... existing events ...
+
+	// Construction Events
+	'construction-started': (data: ConstructionStartedEvent) => void;
+	'construction-progress': (data: ConstructionProgressEvent) => void;
+	'construction-complete': (data: ConstructionCompleteEvent) => void;
+	'queue-updated': (data: QueueUpdatedEvent) => void;
 }
 
 export interface ConstructionStartedEvent {
-  settlementId: string;
-  constructionId: string;
-  structureType: string;
-  completesAt: number; // Timestamp
-  isEmergency: boolean;
-  timestamp: number;
+	settlementId: string;
+	constructionId: string;
+	structureType: string;
+	completesAt: number; // Timestamp
+	isEmergency: boolean;
+	timestamp: number;
 }
 
 export interface ConstructionProgressEvent {
-  settlementId: string;
-  constructionId: string;
-  progress: number; // 0-100 percentage
-  timeRemaining: number; // Milliseconds
-  timestamp: number;
+	settlementId: string;
+	constructionId: string;
+	progress: number; // 0-100 percentage
+	timeRemaining: number; // Milliseconds
+	timestamp: number;
 }
 
 export interface ConstructionCompleteEvent {
-  settlementId: string;
-  structureId: string;
-  structureType: string;
-  constructionTime: number; // Total time taken (ms)
-  timestamp: number;
+	settlementId: string;
+	structureId: string;
+	structureType: string;
+	constructionTime: number; // Total time taken (ms)
+	timestamp: number;
 }
 
 export interface QueueUpdatedEvent {
-  settlementId: string;
-  construction: ConstructionQueue;
-  timestamp: number;
+	settlementId: string;
+	construction: ConstructionQueue;
+	timestamp: number;
 }
 ```
 
 **Success Criteria**:
+
 - ✅ 4 construction events defined
 - ✅ Type safety for all event payloads
 - ✅ Events documented in Socket.IO docs
@@ -665,40 +684,43 @@ export interface QueueUpdatedEvent {
 
 ```typescript
 import { describe, test, expect, beforeEach } from 'vitest';
-import { processConstructionQueues, getConstructionTime } from '../../../src/game/construction-queue-processor.js';
+import {
+	processConstructionQueues,
+	getConstructionTime
+} from '../../../src/game/construction-queue-processor.js';
 
 describe('Construction Queue Processor', () => {
-  describe('getConstructionTime', () => {
-    test('should return 0 for TENT (instant)', () => {
-      expect(getConstructionTime('TENT')).toBe(0);
-    });
-    
-    test('should return 3 minutes for FARM', () => {
-      expect(getConstructionTime('FARM')).toBe(180000);
-    });
-    
-    test('should return 1 hour for TOWN_HALL', () => {
-      expect(getConstructionTime('TOWN_HALL')).toBe(3600000);
-    });
-    
-    test('should return default 10 minutes for unknown structure', () => {
-      expect(getConstructionTime('UNKNOWN')).toBe(600000);
-    });
-  });
-  
-  describe('processConstructionQueues', () => {
-    test('should complete finished constructions', async () => {
-      // TODO: Integration test with database
-    });
-    
-    test('should start next queued construction when slot available', async () => {
-      // TODO: Integration test with database
-    });
-    
-    test('should respect max 3 simultaneous constructions', async () => {
-      // TODO: Integration test with database
-    });
-  });
+	describe('getConstructionTime', () => {
+		test('should return 0 for TENT (instant)', () => {
+			expect(getConstructionTime('TENT')).toBe(0);
+		});
+
+		test('should return 3 minutes for FARM', () => {
+			expect(getConstructionTime('FARM')).toBe(180000);
+		});
+
+		test('should return 1 hour for TOWN_HALL', () => {
+			expect(getConstructionTime('TOWN_HALL')).toBe(3600000);
+		});
+
+		test('should return default 10 minutes for unknown structure', () => {
+			expect(getConstructionTime('UNKNOWN')).toBe(600000);
+		});
+	});
+
+	describe('processConstructionQueues', () => {
+		test('should complete finished constructions', async () => {
+			// TODO: Integration test with database
+		});
+
+		test('should start next queued construction when slot available', async () => {
+			// TODO: Integration test with database
+		});
+
+		test('should respect max 3 simultaneous constructions', async () => {
+			// TODO: Integration test with database
+		});
+	});
 });
 ```
 
@@ -710,31 +732,32 @@ import request from 'supertest';
 import { app } from '../../../src/index.js';
 
 describe('POST /api/structures/create', () => {
-  test('should add structure to queue', async () => {
-    const response = await request(app)
-      .post('/api/structures/create')
-      .send({
-        settlementId: 'test-settlement',
-        buildingType: 'FARM',
-        isEmergency: false
-      })
-      .set('Cookie', 'session=test-session');
-    
-    expect(response.status).toBe(200);
-    expect(response.body.construction.status).toBe('QUEUED');
-  });
-  
-  test('should apply 2.5x cost for emergency construction', async () => {
-    // TODO: Test emergency construction cost
-  });
-  
-  test('should reject emergency construction for non-eligible structures', async () => {
-    // TODO: Test WATCHTOWER emergency construction fails
-  });
+	test('should add structure to queue', async () => {
+		const response = await request(app)
+			.post('/api/structures/create')
+			.send({
+				settlementId: 'test-settlement',
+				buildingType: 'FARM',
+				isEmergency: false
+			})
+			.set('Cookie', 'session=test-session');
+
+		expect(response.status).toBe(200);
+		expect(response.body.construction.status).toBe('QUEUED');
+	});
+
+	test('should apply 2.5x cost for emergency construction', async () => {
+		// TODO: Test emergency construction cost
+	});
+
+	test('should reject emergency construction for non-eligible structures', async () => {
+		// TODO: Test WATCHTOWER emergency construction fails
+	});
 });
 ```
 
 **Success Criteria**:
+
 - ✅ 10+ unit tests covering construction times
 - ✅ Integration tests for queue management
 - ✅ Emergency construction scenarios tested
@@ -744,12 +767,14 @@ describe('POST /api/structures/create', () => {
 ## Execution Checklist
 
 **Pre-Implementation**:
+
 - [ ] Read GDD Section 4.2 (Construction Time System)
 - [ ] Read GDD Section 6.3 (Construction Time Balance)
 - [ ] Review `server/src/api/routes/structures.ts` (current implementation)
 - [ ] Review `server/src/game/game-loop.ts` (tick system)
 
 **Phase 1: Database (30 min)**:
+
 - [ ] Add ConstructionQueue table to schema.ts
 - [ ] Add relations to Settlement
 - [ ] Add indexes for performance
@@ -758,6 +783,7 @@ describe('POST /api/structures/create', () => {
 - [ ] Verify in db:studio
 
 **Phase 2: Queue Processor (1.5 hours)**:
+
 - [ ] Create construction-queue-processor.ts
 - [ ] Implement processConstructionQueues()
 - [ ] Implement completeConstruction()
@@ -766,6 +792,7 @@ describe('POST /api/structures/create', () => {
 - [ ] Integrate with game-loop.ts
 
 **Phase 3: API Endpoints (1 hour)**:
+
 - [ ] Modify POST /create to add to queue
 - [ ] Add emergency construction validation
 - [ ] Deduct resources immediately
@@ -774,17 +801,20 @@ describe('POST /api/structures/create', () => {
 - [ ] Test refund logic (100% queued, 50% in-progress)
 
 **Phase 4: Socket.IO Events (30 min)**:
+
 - [ ] Add 4 construction events to socket-events.ts
 - [ ] Update Socket.IO documentation
 - [ ] Verify type safety
 
 **Phase 5: Testing (30 min)**:
+
 - [ ] Write 10+ unit tests
 - [ ] Write integration tests for API
 - [ ] Test emergency construction scenarios
 - [ ] Run all tests: `npm test`
 
 **Post-Implementation**:
+
 - [ ] Update ARTIFACT-TRACKER-Nov27-2025.md (mark as complete)
 - [ ] Update AUDIT-GDD-Implementation-Status.md
 - [ ] Create PR with detailed description
@@ -820,6 +850,7 @@ describe('POST /api/structures/create', () => {
 ### Manual Testing Scenarios
 
 **Scenario 1: Normal Construction**:
+
 1. Player has 1000 wood, 500 stone
 2. Player builds FARM (cost: 20 wood, 10 stone)
 3. Verify: Resources deducted immediately
@@ -828,6 +859,7 @@ describe('POST /api/structures/create', () => {
 6. Verify: Farm structure created, queue item removed
 
 **Scenario 2: Emergency Construction**:
+
 1. Trigger disaster warning (earthquake)
 2. Player builds EMERGENCY_SHELTER
 3. Select "Emergency Construction" checkbox
@@ -837,6 +869,7 @@ describe('POST /api/structures/create', () => {
 7. Verify: Shelter ready before earthquake hits
 
 **Scenario 3: Queue Management**:
+
 1. Player queues 5 structures (FARM, HOUSE, WORKSHOP, STORAGE, MARKETPLACE)
 2. Verify: First 3 start immediately (IN_PROGRESS)
 3. Verify: Last 2 remain queued (QUEUED)
@@ -848,6 +881,7 @@ describe('POST /api/structures/create', () => {
 9. Verify: 50% resources refunded
 
 **Scenario 4: Simultaneous Constructions**:
+
 1. Start 3 constructions (max simultaneous)
 2. Try to start 4th
 3. Verify: 4th goes to queue, not IN_PROGRESS
@@ -910,6 +944,7 @@ describe('POST /api/structures/create', () => {
    - Emit progress every 25%, 50%, 75% completion
 
 **Expected Load**:
+
 - 100 settlements × 3 active constructions = 300 active items
 - Database query: <1ms (with indexes)
 - Acceptable impact on 60Hz game loop
@@ -984,17 +1019,20 @@ describe('POST /api/structures/create', () => {
 ## Risk Assessment
 
 **Low Risk**:
+
 - ✅ All dependencies complete (game loop, disaster system, resources)
 - ✅ Well-defined in GDD (clear specifications)
 - ✅ Similar patterns exist (resource production, disaster processing)
 
 **Medium Risk**:
+
 - ⚠️ Game loop performance (processing 300+ queue items at 60Hz)
   - **Mitigation**: Indexed queries, only check completions
 - ⚠️ Socket.IO event spam (progress updates every tick)
   - **Mitigation**: Throttle to milestones (25%, 50%, 75%, 100%)
 
 **High Risk**:
+
 - None identified
 
 ---
@@ -1042,16 +1080,19 @@ describe('POST /api/structures/create', () => {
 ## Contact & Escalation
 
 **Questions?**
+
 - GDD Interpretation: Refer to GDD-Monolith.md sections 4.2, 6.3, 4.6
 - Technical Architecture: Refer to server/README.md
 - Disaster System Integration: Refer to disaster-processor.ts
 
 **Blockers?**
+
 - Database migration issues: Check drizzle documentation
 - Game loop performance: Profile with console.time()
 - Socket.IO events not firing: Check room membership
 
 **Scope Creep?**
+
 - Construction progress UI: DEFER to Artifact 2 (Disaster UI)
 - Workshop speed bonus: DEFER (not specified in immediate scope)
 - Multiple settlement queue coordination: DEFER (not specified)

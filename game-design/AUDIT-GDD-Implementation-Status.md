@@ -433,8 +433,7 @@ Result: ✅ Settlement survives without extractors (20% passive production worki
 
 ✅ **Disaster Damage Calculator Tests** (5/5 fixed):
 
-1-4. AFTERMATH intensity tests - Added `resolvedAt` timestamps for proper 60-minute durations
-5. Mixed disasters test - Added `resolvedAt` to AFTERMATH disasters
+1-4. AFTERMATH intensity tests - Added `resolvedAt` timestamps for proper 60-minute durations 5. Mixed disasters test - Added `resolvedAt` to AFTERMATH disasters
 
 **Final Status**: ✅ **BLOCKER 2 COMPLETE** - All unit tests passing (61/61), production system fully GDD-compliant
 
@@ -971,12 +970,14 @@ const structureTypes: Record<string, {...}> = { ... }
 **IMPLEMENTED (Backend 100% Complete)**:
 
 **Part 1: Database Schema** ✅
+
 - DisasterEvent table exists (`server/src/db/schema.ts` line 740)
 - DisasterHistory table exists (`server/src/db/schema.ts` line 786)
 - Relations configured (lines 824-843: disasterEventsRelations, disasterHistoryRelations)
 - TypeScript types exported (DisasterEvent, NewDisasterEvent, DisasterHistory, NewDisasterHistory)
 
 **Part 2: Disaster Scheduler** ✅ (347 lines, 34/34 tests)
+
 - File: `server/src/game/disaster-scheduler.ts`
 - Hourly probability-based disaster triggering
 - World configuration integration
@@ -984,6 +985,7 @@ const structureTypes: Record<string, {...}> = { ... }
 - All tests passing
 
 **Part 3: Disaster Processor** ✅ (645 lines, 10Hz game loop)
+
 - File: `server/src/game/disaster-processor.ts`
 - 4 lifecycle phases: SCHEDULED → WARNING → IMPACT → AFTERMATH
 - Structure damage calculations
@@ -991,6 +993,7 @@ const structureTypes: Record<string, {...}> = { ... }
 - Game loop integration: `processDisasters()` called every 100ms (game-loop.ts lines 51, 155)
 
 **Part 4: Impact Calculator** ✅ (365 lines, 40/40 tests)
+
 - File: `server/src/game/disaster-impact-calculator.ts`
 - Settlement impact calculations
 - Population casualty formulas
@@ -998,6 +1001,7 @@ const structureTypes: Record<string, {...}> = { ... }
 - All tests passing
 
 **Part 5: Damage Calculator** ✅ (341 lines, 45/45 tests)
+
 - File: `server/src/game/disaster-damage-calculator.ts`
 - Hybrid damage model: `Severity - Preparedness ± 20% variance`
 - Structure health integration
@@ -1005,12 +1009,14 @@ const structureTypes: Record<string, {...}> = { ... }
 - All tests passing
 
 **Part 6: Socket.IO Events** ✅ (7 events implemented)
+
 - File: `server/src/types/socket-events.ts` (lines 54-64)
 - `disaster-warning`, `disaster-imminent`, `disaster-impact-start`
 - `disaster-damage-update`, `disaster-impact-end`
 - `disaster-aftermath`, `disaster-resolved`
 
 **Total Implementation**:
+
 - **Code**: 1,698 lines across 4 core files
 - **Tests**: 119/119 passing (100% coverage)
   - Scheduler: 34/34
@@ -1021,6 +1027,7 @@ const structureTypes: Record<string, {...}> = { ... }
 - **Integration**: 10Hz processing in game loop
 
 **NOT YET IMPLEMENTED**:
+
 - ⏳ Construction time system (blocks emergency construction feature)
 - 📋 Disaster UI components (warning banners, impact feeds, recovery interface)
 - 📋 E2E disaster testing

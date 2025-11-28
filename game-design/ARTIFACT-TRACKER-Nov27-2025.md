@@ -11,6 +11,7 @@
 This tracker manages the implementation roadmap following the discovery that the disaster system backend is 85% complete (1,698 lines, 119/119 tests). It organizes work items by priority and tracks dependencies.
 
 **Current Project Status**:
+
 - ✅ Disaster System Backend: 100% complete (scheduler, processor, impact calculator, damage calculator)
 - ✅ Production System: GDD-compliant hybrid formula implemented
 - ✅ Database: DisasterEvent + DisasterHistory tables with relations
@@ -33,11 +34,13 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: None (disaster backend complete)
 
 **Objectives**:
+
 1. Implement time-based construction queue (instant → 30 days)
 2. Emergency construction during disasters (2x speed, 2.5x cost)
 3. Integrate disaster damage with construction completion
 
 **Deliverables**:
+
 - [x] **Database Schema Changes** (30 min):
   - `ConstructionQueue` table (id, settlementId, structureType, startedAt, completesAt, resourcesCost, status, position, isEmergency)
   - Indexes: `idx_construction_settlement`, `idx_construction_status`, `idx_construction_active`
@@ -56,6 +59,7 @@ This tracker manages the implementation roadmap following the discovery that the
   - **VERIFIED**: All construction tests passing
 
 **Success Criteria**:
+
 - ✅ Structures take time to build (configurable per structure type) - **COMPLETE**
 - ✅ Players can queue up to 10 structures, 3 build simultaneously - **COMPLETE**
 - ✅ Emergency construction available during disaster warnings - **COMPLETE**
@@ -63,6 +67,7 @@ This tracker manages the implementation roadmap following the discovery that the
 - ✅ All tests passing - **COMPLETE**
 
 **Implementation Notes**:
+
 - Construction queue processes at 1Hz (every 60 ticks) to prevent memory leak
 - Times range from 0s (TENT) to configurable seconds per structure type
 - Emergency construction: `isEmergency` flag enables 2x speed calculation
@@ -70,10 +75,12 @@ This tracker manages the implementation roadmap following the discovery that the
 - Integration with game loop verified at `game-loop.ts` lines 158-185
 
 **GDD References**:
+
 - Section 4.2: Construction Time System (lines 730-780)
 - Section 6.3: Construction Time Balance (lines 1530-1600)
 
 **Files to Modify**:
+
 - `server/src/db/schema.ts` - Add ConstructionQueue table
 - `server/src/game/game-loop.ts` - Add construction processing (every tick)
 - `server/src/game/construction-queue-processor.ts` - NEW
@@ -93,12 +100,14 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: Artifact 1 (emergency construction UI)
 
 **Objectives**:
+
 1. Warning banners with countdown timers
 2. Real-time damage feed during impact
 3. Aftermath summary modal
 4. Repair priority interface
 
 **Deliverables**:
+
 - [ ] **Warning Phase UI** (1 hour):
   - `DisasterWarningBanner.svelte` - Top-of-screen persistent warning
   - `DisasterWarningModal.svelte` - Detailed preparedness assessment
@@ -116,6 +125,7 @@ This tracker manages the implementation roadmap following the discovery that the
   - Update on all 7 disaster events
 
 **Success Criteria**:
+
 - ✅ Players see warnings with advance notice
 - ✅ Real-time damage updates during impact
 - ✅ Clear aftermath summary with repair costs
@@ -123,10 +133,12 @@ This tracker manages the implementation roadmap following the discovery that the
 - ✅ Responsive design (desktop + mobile)
 
 **GDD References**:
+
 - Section 7.4: Disaster UI/UX Flows (lines 1850-1920)
 - Section 7.3: Screen Layouts (lines 1800-1850)
 
 **Files to Create**:
+
 - `client/src/lib/components/game/disaster/DisasterWarningBanner.svelte`
 - `client/src/lib/components/game/disaster/DisasterWarningModal.svelte`
 - `client/src/lib/components/game/disaster/CountdownTimer.svelte`
@@ -138,6 +150,7 @@ This tracker manages the implementation roadmap following the discovery that the
 - `client/src/lib/stores/game/disaster.svelte.ts`
 
 **Files to Modify**:
+
 - `client/src/routes/(protected)/game/settlements/[id]/+page.svelte` - Integrate disaster UI
 
 ---
@@ -151,17 +164,20 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: Artifacts 1 & 2 (full disaster flow functional)
 
 **Objectives**:
+
 1. Full disaster lifecycle E2E tests (warning → impact → aftermath)
 2. Player disaster response flows (activate shelters, rush construction, repair)
 3. Multi-settlement disaster scenarios
 
 **Deliverables**:
+
 - [ ] **E2E Test Suite** (2 hours):
   - `client/tests/e2e/disaster-lifecycle.test.ts` - Full disaster flow
   - `client/tests/e2e/disaster-response.test.ts` - Player actions
   - `client/tests/e2e/disaster-multi-settlement.test.ts` - Network scenarios
 
 **Test Scenarios**:
+
 1. **Warning Phase**:
    - Player receives warning 2 hours before impact
    - Player activates emergency shelters (resource consumption)
@@ -177,15 +193,18 @@ This tracker manages the implementation roadmap following the discovery that the
    - Passive repair begins (1% per hour with Workshop)
 
 **Success Criteria**:
+
 - ✅ All E2E tests passing (10+ scenarios)
 - ✅ Full disaster flow validated end-to-end
 - ✅ Player actions have correct effects
 - ✅ Multi-settlement coordination works
 
 **GDD References**:
+
 - Section 5.6.4: Disaster Event Processing (lines 1400-1480)
 
 **Files to Create**:
+
 - `client/tests/e2e/disaster-lifecycle.test.ts`
 - `client/tests/e2e/disaster-response.test.ts`
 - `client/tests/e2e/disaster-multi-settlement.test.ts`
@@ -205,11 +224,13 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: None (independent feature)
 
 **Objectives**:
+
 1. Implement 5 world configuration templates
 2. Template selection during world creation
 3. Template-specific modifiers (production, disaster frequency, etc.)
 
 **Deliverables**:
+
 - [ ] **Database Schema** (30 min):
   - Add `templateType` to World table (SURVIVAL, STANDARD, RELAXED, FANTASY, APOCALYPSE)
   - Migration to update existing worlds to STANDARD
@@ -228,22 +249,26 @@ This tracker manages the implementation roadmap following the discovery that the
   - Unit tests for template modifiers
 
 **Success Criteria**:
+
 - ✅ 5 distinct world templates functional
 - ✅ Players can select template during world creation
 - ✅ Template modifiers apply to production, disasters, consumption
 - ✅ All tests passing
 
 **GDD References**:
+
 - Section 5.1: World Template System (lines 1100-1180)
 - Section 6.7: World Template Modifiers (lines 1730-1790)
 
 **Files to Modify**:
+
 - `server/src/db/schema.ts` - Add templateType to World
 - `server/src/game/world-generator.ts` - Template modifiers
 - `server/src/game/resource-calculator.ts` - Production multipliers
 - `server/src/game/disaster-scheduler.ts` - Disaster frequency
 
 **Files to Create**:
+
 - `server/src/config/world-templates.ts` - Template definitions
 
 ---
@@ -257,11 +282,13 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: Artifact 4 (world templates control special resource availability)
 
 **Objectives**:
+
 1. Add 6 special resource types to world generation
 2. Special resource extraction structures
 3. Disaster-specific applications (earthquake resistance, plague treatment, etc.)
 
 **Deliverables**:
+
 - [ ] **World Generation** (1.5 hours):
   - `server/src/game/world-generator.ts` - Scatter special resources based on biome
   - Rarity: Very Rare (0.1% tiles), Rare (0.5% tiles)
@@ -279,16 +306,19 @@ This tracker manages the implementation roadmap following the discovery that the
   - Fertile Essence: Crop resilience (survive droughts/cold)
 
 **Success Criteria**:
+
 - ✅ 6 special resources spawn in appropriate biomes
 - ✅ Extraction structures functional
 - ✅ Special resources provide disaster bonuses
 - ✅ Template-dependent availability works
 
 **GDD References**:
+
 - Section 3.1.2: Special Resources (lines 280-320)
 - Section 5.2.3: Biomes & Terrain (lines 1140-1170)
 
 **Files to Modify**:
+
 - `server/src/db/schema.ts` - Add special resource types to Tile
 - `server/src/game/world-generator.ts` - Spawn special resources
 - `server/src/game/disaster-damage-calculator.ts` - Resistance modifiers
@@ -305,11 +335,13 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: None (independent feature)
 
 **Objectives**:
+
 1. Tile quality degradation over time (0.1% per hour of extraction)
 2. Extractor repurposing when tiles deplete
 3. Template-specific depletion rates
 
 **Deliverables**:
+
 - [ ] **Depletion Mechanics** (2 hours):
   - `server/src/game/resource-depletion-calculator.ts` - NEW
   - Track extraction time per tile
@@ -328,19 +360,23 @@ This tracker manages the implementation roadmap following the discovery that the
   - Relaxed/Fantasy: Disabled OR 0.5x rate
 
 **Success Criteria**:
+
 - ✅ Tile quality degrades during extraction
 - ✅ Players receive depletion warnings (50%, 75%, 90%)
 - ✅ Extractor repurposing options functional
 - ✅ Template-specific rates apply
 
 **GDD References**:
+
 - Section 3.1.4: Resource Depletion & Extractor Repurposing (lines 340-390)
 
 **Files to Create**:
+
 - `server/src/game/resource-depletion-calculator.ts`
 - `client/src/lib/components/game/ExtractorRepurposeModal.svelte`
 
 **Files to Modify**:
+
 - `server/src/game/game-loop.ts` - Track depletion every tick
 - `server/src/db/schema.ts` - Add depletion tracking to Tile
 
@@ -359,12 +395,14 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: None (independent feature)
 
 **Objectives**:
+
 1. Permanent player-formed guilds (Tier 1-3)
 2. Shared storage with contribution-based access
 3. Cooperative projects (monuments, 60-day builds)
 4. Guild reputation and progression
 
 **Deliverables**:
+
 - [ ] **Database Schema** (1 hour):
   - `Guild` table (id, name, leaderId, maxMembers, storagePolicy, guildReputation)
   - `GuildMember` table (id, guildId, playerId, role, joinedAt)
@@ -390,12 +428,14 @@ This tracker manages the implementation roadmap following the discovery that the
   - Integration tests for storage/projects
 
 **Success Criteria**:
+
 - ✅ Players can create/join guilds
 - ✅ Shared storage with configurable access policies
 - ✅ Cooperative projects functional
 - ✅ Guild progression (Tier 1→2→3)
 
 **GDD References**:
+
 - Section 7.3: Guild System (lines 1650-1710)
 - Section 3.2.3: Guild & Social Structures (lines 590-650)
 
@@ -410,11 +450,13 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: Artifact 7 (guild alliances)
 
 **Objectives**:
+
 1. Personal alliances (3-5 permanent with Alliance Pavilion)
 2. Disaster response alliances (temporary regional cooperation)
 3. Emergency aid system (send/request resources during disasters)
 
 **Deliverables**:
+
 - [ ] **Database Schema** (30 min):
   - `Alliance` table (id, name, type, createdAt, expiresAt)
   - `AllianceMember` table (id, allianceId, playerId, guildId, joinedAt)
@@ -436,12 +478,14 @@ This tracker manages the implementation roadmap following the discovery that the
   - Aid transfer mechanics
 
 **Success Criteria**:
+
 - ✅ Personal alliances functional
 - ✅ Disaster alliances auto-form and dissolve
 - ✅ Emergency aid transfers work
 - ✅ Reputation system tracks assistance
 
 **GDD References**:
+
 - Section 7.4: Alliance System (lines 1710-1760)
 - Section 7.6: Trade System (lines 1800-1830)
 
@@ -456,12 +500,14 @@ This tracker manages the implementation roadmap following the discovery that the
 **Dependencies**: Artifact 8 (NPC relationships use alliance system)
 
 **Objectives**:
+
 1. Cooperative NPC settlements (farming villages, mining towns, trading posts)
 2. NPC relationship system (0-100: Neutral → Friendly → Allied → Trusted)
 3. Resource donation quests and rewards
 4. Knowledge exchange (unique technologies)
 
 **Deliverables**:
+
 - [ ] **Database Schema** (1 hour):
   - `NPCSettlement` table (id, name, settlementType, population, resources, specialization)
   - `NPCRelationship` table (id, playerId, npcSettlementId, relationshipLevel, completedQuests)
@@ -486,12 +532,14 @@ This tracker manages the implementation roadmap following the discovery that the
   - Knowledge exchange modal
 
 **Success Criteria**:
+
 - ✅ NPCs spawn during world generation
 - ✅ Relationship system tracks interactions
 - ✅ Quests provide meaningful rewards
 - ✅ Unique technologies unlockable at Trusted tier
 
 **GDD References**:
+
 - Section 7.5: NPC Settlement System (lines 1760-1800)
 - Section 3.2.3: NPC Interaction Structures (lines 600-620)
 
@@ -502,16 +550,19 @@ This tracker manages the implementation roadmap following the discovery that the
 ### Completion Status
 
 **Immediate Priority** (9 hours):
+
 - ✅ Artifact 1: Construction Time Integration (100% - COMPLETE - Nov 27, 2025)
 - 📋 Artifact 2: Disaster UI Components (0% - Not Started)
 - 📋 Artifact 3: Disaster E2E Testing (0% - Not Started)
 
 **High Priority** (15 hours):
+
 - 📋 Artifact 4: World Templates (0% - Not Started)
 - 📋 Artifact 5: Special Resources (0% - Not Started)
 - 📋 Artifact 6: Resource Depletion (0% - Not Started)
 
 **Medium Priority** (30 hours):
+
 - 📋 Artifact 7: Guild System (0% - Not Started)
 - 📋 Artifact 8: Alliance System (0% - Not Started)
 - 📋 Artifact 9: NPC Settlements (0% - Not Started)
@@ -562,6 +613,7 @@ Artifact 8: Alliance System
 **Next Review**: After Artifact 3 completion (disaster system 100%)
 
 **Update Protocol**:
+
 1. Mark artifacts as In Progress when work begins
 2. Update completion % weekly
 3. Document blockers immediately

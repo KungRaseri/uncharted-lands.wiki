@@ -47,14 +47,14 @@
 ```typescript
 // Main processor (called every tick)
 export async function processConstructionQueues(
-  worldId: string,
-  currentTime: number,
-  io: SocketIOServer
-): Promise<void>
+	worldId: string,
+	currentTime: number,
+	io: SocketIOServer
+): Promise<void>;
 
 // Helper functions
-export function getConstructionTime(structureType: string): number
-export function getStructureCategory(structureType: string): string
+export function getConstructionTime(structureType: string): number;
+export function getStructureCategory(structureType: string): string;
 ```
 
 **Processing Logic**:
@@ -75,20 +75,20 @@ export function getStructureCategory(structureType: string): string
 
 **Structure Construction Times**:
 
-| Tier | Examples | Time Range | Notes |
-|------|----------|------------|-------|
-| **Tier 1** | TENT, FARM, MINE | 0ms - 5min | Basic structures |
-| **Tier 2** | HOUSE, WORKSHOP, MARKETPLACE | 10min - 30min | Intermediate |
-| **Tier 3** | TOWN_HALL, RESEARCH_LAB, HOSPITAL | 1hr - 4hr | Advanced |
-| **Tier 4** | EMERGENCY_SHELTER, WATCHTOWER | 2hr - 8hr | Disaster defense |
-| **Tier 5** | GUILD_HEADQUARTERS, SPECIALIZATION | 12hr - 30 days | Late game |
+| Tier       | Examples                           | Time Range     | Notes            |
+| ---------- | ---------------------------------- | -------------- | ---------------- |
+| **Tier 1** | TENT, FARM, MINE                   | 0ms - 5min     | Basic structures |
+| **Tier 2** | HOUSE, WORKSHOP, MARKETPLACE       | 10min - 30min  | Intermediate     |
+| **Tier 3** | TOWN_HALL, RESEARCH_LAB, HOSPITAL  | 1hr - 4hr      | Advanced         |
+| **Tier 4** | EMERGENCY_SHELTER, WATCHTOWER      | 2hr - 8hr      | Disaster defense |
+| **Tier 5** | GUILD_HEADQUARTERS, SPECIALIZATION | 12hr - 30 days | Late game        |
 
 **Emergency Construction**:
 
 ```typescript
 if (construction.isEmergency) {
-  baseTime = getConstructionTime(construction.structureType) / 2; // 2x faster
-  // Cost multiplier (2.5x) applied at queue creation, not here
+	baseTime = getConstructionTime(construction.structureType) / 2; // 2x faster
+	// Cost multiplier (2.5x) applied at queue creation, not here
 }
 ```
 
@@ -112,20 +112,20 @@ const currentTime = Date.now();
 // Get all active worlds to process their construction queues
 const { worlds: worldsTable } = await import('../db/schema.js');
 const activeWorlds = await db.query.worlds.findMany({
-  where: eq(worldsTable.status, 'READY'),
+	where: eq(worldsTable.status, 'READY')
 });
 
 // Process each world's construction queue
 for (const world of activeWorlds) {
-  try {
-    await processConstructionQueues(world.id, currentTime, io);
-  } catch (error) {
-    logger.error('[CONSTRUCTION QUEUE] Error processing construction queues', {
-      worldId: world.id,
-      error: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
-    });
-  }
+	try {
+		await processConstructionQueues(world.id, currentTime, io);
+	} catch (error) {
+		logger.error('[CONSTRUCTION QUEUE] Error processing construction queues', {
+			worldId: world.id,
+			error: error instanceof Error ? error.message : 'Unknown error',
+			stack: error instanceof Error ? error.stack : undefined
+		});
+	}
 }
 ```
 
@@ -210,11 +210,11 @@ Total: ~200 queries/tick at 60Hz = 12,000 queries/second
 
 ```typescript
 io.to(`world:${worldId}`).emit('construction-complete', {
-  settlementId: construction.settlementId,
-  structureId: createdStructure.id,
-  structureType: construction.structureType,
-  completedAt: currentTime,
-  constructionDuration: currentTime - construction.startedAt
+	settlementId: construction.settlementId,
+	structureId: createdStructure.id,
+	structureType: construction.structureType,
+	completedAt: currentTime,
+	constructionDuration: currentTime - construction.startedAt
 });
 ```
 
@@ -222,12 +222,12 @@ io.to(`world:${worldId}`).emit('construction-complete', {
 
 ```typescript
 io.to(`world:${worldId}`).emit('construction-started', {
-  settlementId: settlement.id,
-  constructionId: nextConstruction.id,
-  structureType: nextConstruction.structureType,
-  startedAt: currentTime,
-  completesAt: completesAt,
-  isEmergency: nextConstruction.isEmergency
+	settlementId: settlement.id,
+	constructionId: nextConstruction.id,
+	structureType: nextConstruction.structureType,
+	startedAt: currentTime,
+	completesAt: completesAt,
+	isEmergency: nextConstruction.isEmergency
 });
 ```
 
@@ -258,6 +258,7 @@ io.to(`world:${worldId}`).emit('construction-started', {
 ### Future Enhancements
 
 1. **Construction Progress Events** (Phase 4 - Socket.IO Events)
+
    ```typescript
    // Emit progress every hour for long builds
    if (construction.isLongBuild && currentTime % 3600000 === 0) {
@@ -266,6 +267,7 @@ io.to(`world:${worldId}`).emit('construction-started', {
    ```
 
 2. **Workshop Speed Bonus** (Phase 3 - API Integration)
+
    ```typescript
    const speedModifier = await getConstructionSpeedModifier(settlementId);
    const adjustedTime = baseTime * (1 - speedModifier); // 10% faster with Workshop
@@ -275,7 +277,7 @@ io.to(`world:${worldId}`).emit('construction-started', {
    ```typescript
    // Only allow emergency construction during disaster warnings
    if (isEmergency && !hasActiveDisasterWarning(worldId)) {
-     throw new Error('Emergency construction only during disasters');
+   	throw new Error('Emergency construction only during disasters');
    }
    ```
 
