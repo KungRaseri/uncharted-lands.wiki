@@ -22,6 +22,7 @@ Players need ways to interact, cooperate, and build social connections beyond ba
 - Database schema has placeholders
 
 **GDD Specification** (Section 3.7 Multiplayer Features):
+
 > "Guild system, alliance system, NPC settlements, trade, reputation tracking, leaderboards, achievements - all cooperative, no PvP warfare."
 
 ### Success Criteria
@@ -525,351 +526,441 @@ import { text, integer, timestamp, boolean, pgTable, index } from 'drizzle-orm/p
 // CHAT SYSTEM
 // ========================================
 
-export const ChatMessage = pgTable('ChatMessage', {
-  id: text('id').primaryKey(),
-  worldId: text('worldId').references(() => World.id, { onDelete: 'cascade' }).notNull(),
-  senderId: text('senderId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Message content
-  content: text('content').notNull(),
-  channel: text('channel').notNull(), // 'WORLD', 'WHISPER', 'GUILD', 'ALLIANCE'
-  
-  // Whisper target (if channel === 'WHISPER')
-  recipientId: text('recipientId').references(() => Profile.id, { onDelete: 'cascade' }),
-  
-  // Guild/Alliance context (if applicable)
-  guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }),
-  allianceId: text('allianceId').references(() => Alliance.id, { onDelete: 'cascade' }),
-  
-  // Moderation
-  deleted: boolean('deleted').default(false),
-  reportCount: integer('reportCount').default(0),
-  
-  createdAt: timestamp('createdAt').defaultNow().notNull(),
-}, (table) => ({
-  worldIdx: index('chat_world_idx').on(table.worldId),
-  senderIdx: index('chat_sender_idx').on(table.senderId),
-  recipientIdx: index('chat_recipient_idx').on(table.recipientId),
-  channelIdx: index('chat_channel_idx').on(table.channel),
-  createdAtIdx: index('chat_created_at_idx').on(table.createdAt),
-}));
+export const ChatMessage = pgTable(
+	'ChatMessage',
+	{
+		id: text('id').primaryKey(),
+		worldId: text('worldId')
+			.references(() => World.id, { onDelete: 'cascade' })
+			.notNull(),
+		senderId: text('senderId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// Message content
+		content: text('content').notNull(),
+		channel: text('channel').notNull(), // 'WORLD', 'WHISPER', 'GUILD', 'ALLIANCE'
+
+		// Whisper target (if channel === 'WHISPER')
+		recipientId: text('recipientId').references(() => Profile.id, { onDelete: 'cascade' }),
+
+		// Guild/Alliance context (if applicable)
+		guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }),
+		allianceId: text('allianceId').references(() => Alliance.id, { onDelete: 'cascade' }),
+
+		// Moderation
+		deleted: boolean('deleted').default(false),
+		reportCount: integer('reportCount').default(0),
+
+		createdAt: timestamp('createdAt').defaultNow().notNull()
+	},
+	(table) => ({
+		worldIdx: index('chat_world_idx').on(table.worldId),
+		senderIdx: index('chat_sender_idx').on(table.senderId),
+		recipientIdx: index('chat_recipient_idx').on(table.recipientId),
+		channelIdx: index('chat_channel_idx').on(table.channel),
+		createdAtIdx: index('chat_created_at_idx').on(table.createdAt)
+	})
+);
 
 // ========================================
 // GUILD SYSTEM
 // ========================================
 
-export const Guild = pgTable('Guild', {
-  id: text('id').primaryKey(),
-  name: text('name').unique().notNull(),
-  worldId: text('worldId').references(() => World.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Guild info
-  leaderId: text('leaderId').references(() => Profile.id, { onDelete: 'restrict' }).notNull(),
-  emblem: text('emblem').notNull(), // Emoji or image path
-  primaryColor: text('primaryColor').notNull(),
-  secondaryColor: text('secondaryColor').notNull(),
-  description: text('description'),
-  
-  // Settings
-  maxMembers: integer('maxMembers').default(50).notNull(),
-  storagePolicy: text('storagePolicy').default('CONTRIBUTION_BASED').notNull(),
-  contributionRatio: integer('contributionRatio').default(150), // 1.5x = 150%
-  minimumContribution: integer('minimumContribution').default(0),
-  
-  // Stats
-  guildReputation: integer('guildReputation').default(0).notNull(),
-  memberCount: integer('memberCount').default(1).notNull(),
-  
-  createdAt: timestamp('createdAt').defaultNow().notNull(),
-  updatedAt: timestamp('updatedAt').defaultNow().notNull(),
-}, (table) => ({
-  worldIdx: index('guild_world_idx').on(table.worldId),
-  leaderIdx: index('guild_leader_idx').on(table.leaderId),
-  nameIdx: index('guild_name_idx').on(table.name),
-}));
+export const Guild = pgTable(
+	'Guild',
+	{
+		id: text('id').primaryKey(),
+		name: text('name').unique().notNull(),
+		worldId: text('worldId')
+			.references(() => World.id, { onDelete: 'cascade' })
+			.notNull(),
 
-export const GuildMember = pgTable('GuildMember', {
-  id: text('id').primaryKey(),
-  guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }).notNull(),
-  playerId: text('playerId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Role
-  role: text('role').notNull(), // 'LEADER', 'OFFICER', 'MEMBER'
-  
-  // Contribution tracking
-  totalContribution: integer('totalContribution').default(0).notNull(),
-  totalWithdrawn: integer('totalWithdrawn').default(0).notNull(),
-  
-  joinedAt: timestamp('joinedAt').defaultNow().notNull(),
-}, (table) => ({
-  guildIdx: index('guild_member_guild_idx').on(table.guildId),
-  playerIdx: index('guild_member_player_idx').on(table.playerId),
-  roleIdx: index('guild_member_role_idx').on(table.role),
-}));
+		// Guild info
+		leaderId: text('leaderId')
+			.references(() => Profile.id, { onDelete: 'restrict' })
+			.notNull(),
+		emblem: text('emblem').notNull(), // Emoji or image path
+		primaryColor: text('primaryColor').notNull(),
+		secondaryColor: text('secondaryColor').notNull(),
+		description: text('description'),
 
-export const GuildStorage = pgTable('GuildStorage', {
-  id: text('id').primaryKey(),
-  guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Resources
-  food: integer('food').default(0).notNull(),
-  water: integer('water').default(0).notNull(),
-  wood: integer('wood').default(0).notNull(),
-  stone: integer('stone').default(0).notNull(),
-  ore: integer('ore').default(0).notNull(),
-  
-  // Capacity
-  capacity: integer('capacity').default(50000).notNull(),
-  
-  updatedAt: timestamp('updatedAt').defaultNow().notNull(),
-}, (table) => ({
-  guildIdx: index('guild_storage_guild_idx').on(table.guildId),
-}));
+		// Settings
+		maxMembers: integer('maxMembers').default(50).notNull(),
+		storagePolicy: text('storagePolicy').default('CONTRIBUTION_BASED').notNull(),
+		contributionRatio: integer('contributionRatio').default(150), // 1.5x = 150%
+		minimumContribution: integer('minimumContribution').default(0),
 
-export const GuildProject = pgTable('GuildProject', {
-  id: text('id').primaryKey(),
-  guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Project info
-  name: text('name').notNull(),
-  description: text('description'),
-  projectType: text('projectType').notNull(), // 'MONUMENT', 'RESEARCH', 'STRUCTURE'
-  
-  // Resource requirements
-  requiredFood: integer('requiredFood').default(0),
-  requiredWater: integer('requiredWater').default(0),
-  requiredWood: integer('requiredWood').default(0),
-  requiredStone: integer('requiredStone').default(0),
-  requiredOre: integer('requiredOre').default(0),
-  
-  // Progress
-  contributedFood: integer('contributedFood').default(0),
-  contributedWater: integer('contributedWater').default(0),
-  contributedWood: integer('contributedWood').default(0),
-  contributedStone: integer('contributedStone').default(0),
-  contributedOre: integer('contributedOre').default(0),
-  
-  // Status
-  status: text('status').default('IN_PROGRESS').notNull(), // 'IN_PROGRESS', 'COMPLETE', 'CANCELLED'
-  
-  startedAt: timestamp('startedAt').defaultNow().notNull(),
-  completedAt: timestamp('completedAt'),
-  deadline: timestamp('deadline'),
-}, (table) => ({
-  guildIdx: index('guild_project_guild_idx').on(table.guildId),
-  statusIdx: index('guild_project_status_idx').on(table.status),
-}));
+		// Stats
+		guildReputation: integer('guildReputation').default(0).notNull(),
+		memberCount: integer('memberCount').default(1).notNull(),
+
+		createdAt: timestamp('createdAt').defaultNow().notNull(),
+		updatedAt: timestamp('updatedAt').defaultNow().notNull()
+	},
+	(table) => ({
+		worldIdx: index('guild_world_idx').on(table.worldId),
+		leaderIdx: index('guild_leader_idx').on(table.leaderId),
+		nameIdx: index('guild_name_idx').on(table.name)
+	})
+);
+
+export const GuildMember = pgTable(
+	'GuildMember',
+	{
+		id: text('id').primaryKey(),
+		guildId: text('guildId')
+			.references(() => Guild.id, { onDelete: 'cascade' })
+			.notNull(),
+		playerId: text('playerId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// Role
+		role: text('role').notNull(), // 'LEADER', 'OFFICER', 'MEMBER'
+
+		// Contribution tracking
+		totalContribution: integer('totalContribution').default(0).notNull(),
+		totalWithdrawn: integer('totalWithdrawn').default(0).notNull(),
+
+		joinedAt: timestamp('joinedAt').defaultNow().notNull()
+	},
+	(table) => ({
+		guildIdx: index('guild_member_guild_idx').on(table.guildId),
+		playerIdx: index('guild_member_player_idx').on(table.playerId),
+		roleIdx: index('guild_member_role_idx').on(table.role)
+	})
+);
+
+export const GuildStorage = pgTable(
+	'GuildStorage',
+	{
+		id: text('id').primaryKey(),
+		guildId: text('guildId')
+			.references(() => Guild.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// Resources
+		food: integer('food').default(0).notNull(),
+		water: integer('water').default(0).notNull(),
+		wood: integer('wood').default(0).notNull(),
+		stone: integer('stone').default(0).notNull(),
+		ore: integer('ore').default(0).notNull(),
+
+		// Capacity
+		capacity: integer('capacity').default(50000).notNull(),
+
+		updatedAt: timestamp('updatedAt').defaultNow().notNull()
+	},
+	(table) => ({
+		guildIdx: index('guild_storage_guild_idx').on(table.guildId)
+	})
+);
+
+export const GuildProject = pgTable(
+	'GuildProject',
+	{
+		id: text('id').primaryKey(),
+		guildId: text('guildId')
+			.references(() => Guild.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// Project info
+		name: text('name').notNull(),
+		description: text('description'),
+		projectType: text('projectType').notNull(), // 'MONUMENT', 'RESEARCH', 'STRUCTURE'
+
+		// Resource requirements
+		requiredFood: integer('requiredFood').default(0),
+		requiredWater: integer('requiredWater').default(0),
+		requiredWood: integer('requiredWood').default(0),
+		requiredStone: integer('requiredStone').default(0),
+		requiredOre: integer('requiredOre').default(0),
+
+		// Progress
+		contributedFood: integer('contributedFood').default(0),
+		contributedWater: integer('contributedWater').default(0),
+		contributedWood: integer('contributedWood').default(0),
+		contributedStone: integer('contributedStone').default(0),
+		contributedOre: integer('contributedOre').default(0),
+
+		// Status
+		status: text('status').default('IN_PROGRESS').notNull(), // 'IN_PROGRESS', 'COMPLETE', 'CANCELLED'
+
+		startedAt: timestamp('startedAt').defaultNow().notNull(),
+		completedAt: timestamp('completedAt'),
+		deadline: timestamp('deadline')
+	},
+	(table) => ({
+		guildIdx: index('guild_project_guild_idx').on(table.guildId),
+		statusIdx: index('guild_project_status_idx').on(table.status)
+	})
+);
 
 // ========================================
 // ALLIANCE SYSTEM
 // ========================================
 
-export const Alliance = pgTable('Alliance', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  worldId: text('worldId').references(() => World.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Alliance type
-  type: text('type').notNull(), // 'PERSONAL', 'GUILD', 'DISASTER_RESPONSE'
-  
-  // Disaster context (if type === 'DISASTER_RESPONSE')
-  disasterId: text('disasterId').references(() => DisasterEvent.id, { onDelete: 'cascade' }),
-  
-  createdAt: timestamp('createdAt').defaultNow().notNull(),
-  expiresAt: timestamp('expiresAt'), // NULL for permanent
-}, (table) => ({
-  worldIdx: index('alliance_world_idx').on(table.worldId),
-  typeIdx: index('alliance_type_idx').on(table.type),
-  disasterIdx: index('alliance_disaster_idx').on(table.disasterId),
-}));
+export const Alliance = pgTable(
+	'Alliance',
+	{
+		id: text('id').primaryKey(),
+		name: text('name').notNull(),
+		worldId: text('worldId')
+			.references(() => World.id, { onDelete: 'cascade' })
+			.notNull(),
 
-export const AllianceMember = pgTable('AllianceMember', {
-  id: text('id').primaryKey(),
-  allianceId: text('allianceId').references(() => Alliance.id, { onDelete: 'cascade' }).notNull(),
-  playerId: text('playerId').references(() => Profile.id, { onDelete: 'cascade' }),
-  guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }),
-  
-  joinedAt: timestamp('joinedAt').defaultNow().notNull(),
-}, (table) => ({
-  allianceIdx: index('alliance_member_alliance_idx').on(table.allianceId),
-  playerIdx: index('alliance_member_player_idx').on(table.playerId),
-  guildIdx: index('alliance_member_guild_idx').on(table.guildId),
-}));
+		// Alliance type
+		type: text('type').notNull(), // 'PERSONAL', 'GUILD', 'DISASTER_RESPONSE'
+
+		// Disaster context (if type === 'DISASTER_RESPONSE')
+		disasterId: text('disasterId').references(() => DisasterEvent.id, { onDelete: 'cascade' }),
+
+		createdAt: timestamp('createdAt').defaultNow().notNull(),
+		expiresAt: timestamp('expiresAt') // NULL for permanent
+	},
+	(table) => ({
+		worldIdx: index('alliance_world_idx').on(table.worldId),
+		typeIdx: index('alliance_type_idx').on(table.type),
+		disasterIdx: index('alliance_disaster_idx').on(table.disasterId)
+	})
+);
+
+export const AllianceMember = pgTable(
+	'AllianceMember',
+	{
+		id: text('id').primaryKey(),
+		allianceId: text('allianceId')
+			.references(() => Alliance.id, { onDelete: 'cascade' })
+			.notNull(),
+		playerId: text('playerId').references(() => Profile.id, { onDelete: 'cascade' }),
+		guildId: text('guildId').references(() => Guild.id, { onDelete: 'cascade' }),
+
+		joinedAt: timestamp('joinedAt').defaultNow().notNull()
+	},
+	(table) => ({
+		allianceIdx: index('alliance_member_alliance_idx').on(table.allianceId),
+		playerIdx: index('alliance_member_player_idx').on(table.playerId),
+		guildIdx: index('alliance_member_guild_idx').on(table.guildId)
+	})
+);
 
 // ========================================
 // TRADING SYSTEM
 // ========================================
 
-export const TradeOffer = pgTable('TradeOffer', {
-  id: text('id').primaryKey(),
-  fromPlayerId: text('fromPlayerId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  toPlayerId: text('toPlayerId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Offering
-  offeringFood: integer('offeringFood').default(0),
-  offeringWater: integer('offeringWater').default(0),
-  offeringWood: integer('offeringWood').default(0),
-  offeringStone: integer('offeringStone').default(0),
-  offeringOre: integer('offeringOre').default(0),
-  
-  // Requesting
-  requestingFood: integer('requestingFood').default(0),
-  requestingWater: integer('requestingWater').default(0),
-  requestingWood: integer('requestingWood').default(0),
-  requestingStone: integer('requestingStone').default(0),
-  requestingOre: integer('requestingOre').default(0),
-  
-  // Status
-  status: text('status').default('PENDING').notNull(), // 'PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED', 'CANCELLED'
-  
-  // Trade metadata
-  fairTradeScore: integer('fairTradeScore'), // 0-100 balance score
-  escrowActive: boolean('escrowActive').default(true), // Resources locked?
-  
-  createdAt: timestamp('createdAt').defaultNow().notNull(),
-  expiresAt: timestamp('expiresAt').notNull(),
-  completedAt: timestamp('completedAt'),
-}, (table) => ({
-  fromIdx: index('trade_from_idx').on(table.fromPlayerId),
-  toIdx: index('trade_to_idx').on(table.toPlayerId),
-  statusIdx: index('trade_status_idx').on(table.status),
-  expiresIdx: index('trade_expires_idx').on(table.expiresAt),
-}));
+export const TradeOffer = pgTable(
+	'TradeOffer',
+	{
+		id: text('id').primaryKey(),
+		fromPlayerId: text('fromPlayerId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+		toPlayerId: text('toPlayerId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// Offering
+		offeringFood: integer('offeringFood').default(0),
+		offeringWater: integer('offeringWater').default(0),
+		offeringWood: integer('offeringWood').default(0),
+		offeringStone: integer('offeringStone').default(0),
+		offeringOre: integer('offeringOre').default(0),
+
+		// Requesting
+		requestingFood: integer('requestingFood').default(0),
+		requestingWater: integer('requestingWater').default(0),
+		requestingWood: integer('requestingWood').default(0),
+		requestingStone: integer('requestingStone').default(0),
+		requestingOre: integer('requestingOre').default(0),
+
+		// Status
+		status: text('status').default('PENDING').notNull(), // 'PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED', 'CANCELLED'
+
+		// Trade metadata
+		fairTradeScore: integer('fairTradeScore'), // 0-100 balance score
+		escrowActive: boolean('escrowActive').default(true), // Resources locked?
+
+		createdAt: timestamp('createdAt').defaultNow().notNull(),
+		expiresAt: timestamp('expiresAt').notNull(),
+		completedAt: timestamp('completedAt')
+	},
+	(table) => ({
+		fromIdx: index('trade_from_idx').on(table.fromPlayerId),
+		toIdx: index('trade_to_idx').on(table.toPlayerId),
+		statusIdx: index('trade_status_idx').on(table.status),
+		expiresIdx: index('trade_expires_idx').on(table.expiresAt)
+	})
+);
 
 // ========================================
 // FRIEND SYSTEM
 // ========================================
 
-export const Friendship = pgTable('Friendship', {
-  id: text('id').primaryKey(),
-  player1Id: text('player1Id').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  player2Id: text('player2Id').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  
-  status: text('status').default('PENDING').notNull(), // 'PENDING', 'ACCEPTED', 'BLOCKED'
-  
-  createdAt: timestamp('createdAt').defaultNow().notNull(),
-  acceptedAt: timestamp('acceptedAt'),
-}, (table) => ({
-  player1Idx: index('friendship_player1_idx').on(table.player1Id),
-  player2Idx: index('friendship_player2_idx').on(table.player2Id),
-  statusIdx: index('friendship_status_idx').on(table.status),
-}));
+export const Friendship = pgTable(
+	'Friendship',
+	{
+		id: text('id').primaryKey(),
+		player1Id: text('player1Id')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+		player2Id: text('player2Id')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		status: text('status').default('PENDING').notNull(), // 'PENDING', 'ACCEPTED', 'BLOCKED'
+
+		createdAt: timestamp('createdAt').defaultNow().notNull(),
+		acceptedAt: timestamp('acceptedAt')
+	},
+	(table) => ({
+		player1Idx: index('friendship_player1_idx').on(table.player1Id),
+		player2Idx: index('friendship_player2_idx').on(table.player2Id),
+		statusIdx: index('friendship_status_idx').on(table.status)
+	})
+);
 
 // ========================================
 // REPUTATION SYSTEM (Already partially defined in NPC Relations artifact)
 // ========================================
 
-export const PlayerReputation = pgTable('PlayerReputation', {
-  id: text('id').primaryKey(),
-  playerId: text('playerId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  worldId: text('worldId').references(() => World.id, { onDelete: 'cascade' }).notNull(),
-  
-  // 14 reputation factors (from GDD Section 7.2)
-  helpfulness: integer('helpfulness').default(0).notNull(),
-  reliability: integer('reliability').default(0).notNull(),
-  leadership: integer('leadership').default(0).notNull(),
-  innovation: integer('innovation').default(0).notNull(),
-  generosity: integer('generosity').default(0).notNull(),
-  responsiveness: integer('responsiveness').default(0).notNull(),
-  sustainability: integer('sustainability').default(0).notNull(),
-  exploration: integer('exploration').default(0).notNull(),
-  mentorship: integer('mentorship').default(0).notNull(),
-  resilience: integer('resilience').default(0).notNull(),
-  cooperation: integer('cooperation').default(0).notNull(),
-  stewardship: integer('stewardship').default(0).notNull(),
-  consistency: integer('consistency').default(0).notNull(),
-  versatility: integer('versatility').default(0).notNull(),
-  
-  // Overall score (weighted average)
-  overall: integer('overall').default(0).notNull(),
-  
-  // Tracked activities
-  resourcesGifted: integer('resourcesGifted').default(0),
-  disastersHelped: integer('disastersHelped').default(0),
-  projectsCompleted: integer('projectsCompleted').default(0),
-  playersRescued: integer('playersRescued').default(0),
-  npcQuestsCompleted: integer('npcQuestsCompleted').default(0),
-  
-  updatedAt: timestamp('updatedAt').defaultNow().notNull(),
-}, (table) => ({
-  playerWorldIdx: index('rep_player_world_idx').on(table.playerId, table.worldId),
-  overallIdx: index('rep_overall_idx').on(table.overall),
-}));
+export const PlayerReputation = pgTable(
+	'PlayerReputation',
+	{
+		id: text('id').primaryKey(),
+		playerId: text('playerId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+		worldId: text('worldId')
+			.references(() => World.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// 14 reputation factors (from GDD Section 7.2)
+		helpfulness: integer('helpfulness').default(0).notNull(),
+		reliability: integer('reliability').default(0).notNull(),
+		leadership: integer('leadership').default(0).notNull(),
+		innovation: integer('innovation').default(0).notNull(),
+		generosity: integer('generosity').default(0).notNull(),
+		responsiveness: integer('responsiveness').default(0).notNull(),
+		sustainability: integer('sustainability').default(0).notNull(),
+		exploration: integer('exploration').default(0).notNull(),
+		mentorship: integer('mentorship').default(0).notNull(),
+		resilience: integer('resilience').default(0).notNull(),
+		cooperation: integer('cooperation').default(0).notNull(),
+		stewardship: integer('stewardship').default(0).notNull(),
+		consistency: integer('consistency').default(0).notNull(),
+		versatility: integer('versatility').default(0).notNull(),
+
+		// Overall score (weighted average)
+		overall: integer('overall').default(0).notNull(),
+
+		// Tracked activities
+		resourcesGifted: integer('resourcesGifted').default(0),
+		disastersHelped: integer('disastersHelped').default(0),
+		projectsCompleted: integer('projectsCompleted').default(0),
+		playersRescued: integer('playersRescued').default(0),
+		npcQuestsCompleted: integer('npcQuestsCompleted').default(0),
+
+		updatedAt: timestamp('updatedAt').defaultNow().notNull()
+	},
+	(table) => ({
+		playerWorldIdx: index('rep_player_world_idx').on(table.playerId, table.worldId),
+		overallIdx: index('rep_overall_idx').on(table.overall)
+	})
+);
 
 // ========================================
 // ACHIEVEMENT SYSTEM
 // ========================================
 
-export const Achievement = pgTable('Achievement', {
-  id: text('id').primaryKey(),
-  
-  // Achievement info
-  name: text('name').notNull(),
-  description: text('description').notNull(),
-  category: text('category').notNull(), // 'SETTLEMENT', 'DISASTER', 'COOPERATION', 'EXPLORATION', 'TRADE'
-  
-  // Requirements
-  requirementType: text('requirementType').notNull(), // 'COUNT', 'MILESTONE', 'UNLOCK'
-  requirementValue: integer('requirementValue').notNull(),
-  
-  // Rewards (cosmetic only)
-  rewardType: text('rewardType').notNull(), // 'TITLE', 'BADGE', 'THEME', 'EMBLEM'
-  rewardValue: text('rewardValue').notNull(),
-  
-  // Rarity
-  rarity: text('rarity').notNull(), // 'COMMON', 'RARE', 'EPIC', 'LEGENDARY'
-  
-  createdAt: timestamp('createdAt').defaultNow().notNull(),
-}, (table) => ({
-  categoryIdx: index('achievement_category_idx').on(table.category),
-  rarityIdx: index('achievement_rarity_idx').on(table.rarity),
-}));
+export const Achievement = pgTable(
+	'Achievement',
+	{
+		id: text('id').primaryKey(),
 
-export const PlayerAchievement = pgTable('PlayerAchievement', {
-  id: text('id').primaryKey(),
-  playerId: text('playerId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  achievementId: text('achievementId').references(() => Achievement.id, { onDelete: 'cascade' }).notNull(),
-  
-  // Progress
-  progress: integer('progress').default(0).notNull(),
-  
-  // Completion
-  unlocked: boolean('unlocked').default(false).notNull(),
-  unlockedAt: timestamp('unlockedAt'),
-}, (table) => ({
-  playerIdx: index('player_achievement_player_idx').on(table.playerId),
-  achievementIdx: index('player_achievement_achievement_idx').on(table.achievementId),
-  unlockedIdx: index('player_achievement_unlocked_idx').on(table.unlocked),
-}));
+		// Achievement info
+		name: text('name').notNull(),
+		description: text('description').notNull(),
+		category: text('category').notNull(), // 'SETTLEMENT', 'DISASTER', 'COOPERATION', 'EXPLORATION', 'TRADE'
+
+		// Requirements
+		requirementType: text('requirementType').notNull(), // 'COUNT', 'MILESTONE', 'UNLOCK'
+		requirementValue: integer('requirementValue').notNull(),
+
+		// Rewards (cosmetic only)
+		rewardType: text('rewardType').notNull(), // 'TITLE', 'BADGE', 'THEME', 'EMBLEM'
+		rewardValue: text('rewardValue').notNull(),
+
+		// Rarity
+		rarity: text('rarity').notNull(), // 'COMMON', 'RARE', 'EPIC', 'LEGENDARY'
+
+		createdAt: timestamp('createdAt').defaultNow().notNull()
+	},
+	(table) => ({
+		categoryIdx: index('achievement_category_idx').on(table.category),
+		rarityIdx: index('achievement_rarity_idx').on(table.rarity)
+	})
+);
+
+export const PlayerAchievement = pgTable(
+	'PlayerAchievement',
+	{
+		id: text('id').primaryKey(),
+		playerId: text('playerId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+		achievementId: text('achievementId')
+			.references(() => Achievement.id, { onDelete: 'cascade' })
+			.notNull(),
+
+		// Progress
+		progress: integer('progress').default(0).notNull(),
+
+		// Completion
+		unlocked: boolean('unlocked').default(false).notNull(),
+		unlockedAt: timestamp('unlockedAt')
+	},
+	(table) => ({
+		playerIdx: index('player_achievement_player_idx').on(table.playerId),
+		achievementIdx: index('player_achievement_achievement_idx').on(table.achievementId),
+		unlockedIdx: index('player_achievement_unlocked_idx').on(table.unlocked)
+	})
+);
 
 // ========================================
 // LEADERBOARDS (Materialized View - Updated hourly)
 // ========================================
 
-export const LeaderboardEntry = pgTable('LeaderboardEntry', {
-  id: text('id').primaryKey(),
-  playerId: text('playerId').references(() => Profile.id, { onDelete: 'cascade' }).notNull(),
-  worldId: text('worldId').references(() => World.id, { onDelete: 'cascade' }),
-  
-  // Leaderboard category
-  category: text('category').notNull(), // 'RESOURCES_PRODUCED', 'POPULATION', 'DISASTERS_SURVIVED', 'TRADE_VOLUME'
-  
-  // Score
-  score: integer('score').notNull(),
-  rank: integer('rank').notNull(),
-  previousRank: integer('previousRank'),
-  
-  updatedAt: timestamp('updatedAt').defaultNow().notNull(),
-}, (table) => ({
-  categoryWorldIdx: index('leaderboard_category_world_idx').on(table.category, table.worldId),
-  rankIdx: index('leaderboard_rank_idx').on(table.rank),
-  scoreIdx: index('leaderboard_score_idx').on(table.score),
-}));
+export const LeaderboardEntry = pgTable(
+	'LeaderboardEntry',
+	{
+		id: text('id').primaryKey(),
+		playerId: text('playerId')
+			.references(() => Profile.id, { onDelete: 'cascade' })
+			.notNull(),
+		worldId: text('worldId').references(() => World.id, { onDelete: 'cascade' }),
+
+		// Leaderboard category
+		category: text('category').notNull(), // 'RESOURCES_PRODUCED', 'POPULATION', 'DISASTERS_SURVIVED', 'TRADE_VOLUME'
+
+		// Score
+		score: integer('score').notNull(),
+		rank: integer('rank').notNull(),
+		previousRank: integer('previousRank'),
+
+		updatedAt: timestamp('updatedAt').defaultNow().notNull()
+	},
+	(table) => ({
+		categoryWorldIdx: index('leaderboard_category_world_idx').on(table.category, table.worldId),
+		rankIdx: index('leaderboard_rank_idx').on(table.rank),
+		scoreIdx: index('leaderboard_score_idx').on(table.score)
+	})
+);
 ```
 
 ---
 
-*[Document continues with Socket.IO Events, API Endpoints, Frontend Components, Testing Plan, etc. - truncated for space. Full implementation would be ~4,000-5,000 lines]*
+_[Document continues with Socket.IO Events, API Endpoints, Frontend Components, Testing Plan, etc. - truncated for space. Full implementation would be ~4,000-5,000 lines]_
 
 ---
 

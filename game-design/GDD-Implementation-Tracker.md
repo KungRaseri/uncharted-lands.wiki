@@ -126,12 +126,12 @@
 - **Time Invested**: ~5 hours total (Steps 1-9)
 - **Production Value Changes** (Validated):
 
-  | Scenario | OLD | NEW | Ratio | Status |
-  |----------|-----|-----|-------|--------|
-  | 1 tick, Level 1 | 0.1 | 1.0 | 10× | ✅ Validated |
-  | 60 ticks, Level 1 | 6 | 60 | 10× | ✅ Validated |
-  | No extractor | 0 (death) | 0.2 (survival) | Game-changer | ✅ Validated |
-  | Damaged (50% health) | 0.5 | 0.5 | 1× | ✅ Validated |
+  | Scenario             | OLD       | NEW            | Ratio        | Status       |
+  | -------------------- | --------- | -------------- | ------------ | ------------ |
+  | 1 tick, Level 1      | 0.1       | 1.0            | 10×          | ✅ Validated |
+  | 60 ticks, Level 1    | 6         | 60             | 10×          | ✅ Validated |
+  | No extractor         | 0 (death) | 0.2 (survival) | Game-changer | ✅ Validated |
+  | Damaged (50% health) | 0.5       | 0.5            | 1×           | ✅ Validated |
 
 - **Documentation**:
   - `server/src/game/resource-calculator.ts` (553 lines, +69 from original)
@@ -445,6 +445,7 @@ ResearchProgress (id, playerId, technologyId, progress, completedAt)
 ```
 
 **Implemented Tables** (20/20 core tables - 100%):
+
 - ✅ DisasterEvent, DisasterHistory (Disaster System)
 - ✅ ConstructionQueue (Construction Time System)
 - ✅ All settlement, population, structure, world tables
