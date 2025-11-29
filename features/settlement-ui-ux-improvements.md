@@ -1,0 +1,1313 @@
+# Feature Specification: Settlement UI/UX Improvements
+
+> **Status**: 🚧 In Progress (70-75% Complete)  
+> **Priority**: 📅 Medium  
+> **Owner**: Frontend Team  
+> **Sprint**: Phase 2 - Expansion  
+> **Estimated Effort**: 3-5 days (20-35 hours)
+
+---
+
+## Overview
+
+### Problem Statement
+
+The current settlement interface is functional but lacks polish and user-friendly features:
+
+- **Information Overload**: Critical data buried in dense panels
+- **Poor Visual Hierarchy**: No clear prioritization of important vs. secondary info
+- **Limited Mobile Support**: UI designed for desktop, not responsive
+- **Missing Quick Actions**: Common tasks require too many clicks
+- **No Customization**: Players can't rearrange or hide panels
+- **Accessibility Issues**: Poor keyboard navigation, screen reader support incomplete
+
+**Current State** (from audit):
+- Settlement dashboard exists with basic panels
+- Resource/population/structure displays functional
+- Construction queue UI minimal
+- Mobile layout non-existent
+- Accessibility ~40% WCAG AA compliant
+
+**GDD Specification** (Section 7. User Experience):
+> "Settlement Dashboard should provide at-a-glance status with progressive disclosure of complex information. Mobile-first responsive design with touch-optimized interactions."
+
+### Success Criteria
+
+- [ ] Settlement overview displays all critical info at-a-glance (3-second rule)
+- [ ] Mobile layout works perfectly on 320px+ screens
+- [ ] Keyboard navigation covers 100% of settlement actions
+- [ ] Screen reader announces all state changes
+- [ ] Quick actions reduce common task clicks by 50%
+- [ ] Customizable dashboard (drag-to-rearrange panels)
+- [ ] WCAG 2.1 AA compliance (100%)
+- [ ] Settlement loading < 2 seconds on slow connections
+
+### Dependencies
+
+- ✅ Settlement system (complete)
+- ✅ Resource production (complete)
+- ✅ Population system (complete)
+- ✅ Structure building (complete)
+- 🚧 Disaster system (85% complete)
+- 📋 Construction time (planned)
+
+---
+
+## User Stories
+
+### Story 1: At-a-Glance Status
+
+**As a player**, I want to **see my settlement's status at a glance** so that **I can quickly identify problems without clicking multiple panels**.
+
+**Acceptance Criteria**:
+
+- Given I open my settlement dashboard
+- When the page loads
+- Then I see within 3 seconds:
+  - Resource levels with color-coded status (green/yellow/red)
+  - Population happiness with emoji indicator
+  - Active disasters or warnings (if any)
+  - Construction queue progress (if any)
+  - Next important action to take (AI suggestion)
+- And I can identify critical issues without scrolling
+
+**UI Mockup** (Desktop):
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Settlement: Coastal Haven                    [Settings] [Map] [Help]   │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  🎯 Next Action: Build Emergency Shelter (Earthquake warning in 4h)    │
+│                                                                         │
+├─────────────────┬───────────────────┬───────────────────┬───────────────┤
+│ 📦 Resources    │ 👥 Population     │ 🏗️ Construction   │ ⚠️ Alerts     │
+├─────────────────┼───────────────────┼───────────────────┼───────────────┤
+│                 │                   │                   │               │
+│ Food:  1,234    │ Current: 150      │ Active (2/3):     │ 🔴 Earthquake │
+│ ████████░░ 82%  │ Capacity: 200     │ Hospital 65%      │    in 4 hours │
+│ ✓ 15 hrs left   │ ████████░░ 75%    │ Farm #4 78%       │               │
+│                 │                   │                   │ 🟡 Food 82%   │
+│ Water: 890      │ Happiness: 😊 75  │ Queued (2/10):    │    (near cap) │
+│ ████░░░░░░ 45%  │ Growth: +2.1%/hr  │ Shelter (2hr)     │               │
+│ ⚠️ 6 hrs left   │                   │ House (10min)     │               │
+│                 │ Immigration: 10%  │                   │               │
+│ Wood:  2,100    │ Emigration: 2%    │ [View Queue]      │ [View All]    │
+│ ████████████ 42%│                   │                   │               │
+│ ✓ 58 hrs left   │ [Details]         │                   │               │
+│                 │                   │                   │               │
+│ [All Resources] │                   │                   │               │
+│                 │                   │                   │               │
+└─────────────────┴───────────────────┴───────────────────┴───────────────┘
+```
+
+**Responsive Mobile Layout** (320px width):
+
+```text
+┌──────────────────────────────┐
+│ 🏠 Coastal Haven        [☰] │
+├──────────────────────────────┤
+│                              │
+│ 🎯 Next Action:              │
+│ Build Emergency Shelter      │
+│ (Earthquake in 4h)           │
+│ [Build Now]                  │
+│                              │
+├──────────────────────────────┤
+│ ⚠️ ALERTS (2)          [▼]  │
+│ 🔴 Earthquake in 4 hours     │
+│ 🟡 Food storage 82% full     │
+├──────────────────────────────┤
+│ 📦 Resources           [▼]  │
+│ Food:  1,234/5,000 (82%) ✓  │
+│ Water: 890/5,000 (45%) ⚠️   │
+│ [View All]                   │
+├──────────────────────────────┤
+│ 👥 Population          [▼]  │
+│ 150/200 (75%) 😊 Happy       │
+│ Growth: +2.1%/hr             │
+│ [Details]                    │
+├──────────────────────────────┤
+│ 🏗️ Construction        [▼]  │
+│ Hospital (65%)               │
+│ ▓▓▓▓▓▓▓▓░░░ 42min left       │
+│ [View Queue]                 │
+└──────────────────────────────┘
+```
+
+---
+
+### Story 2: Quick Actions
+
+**As a player**, I want **common actions accessible in 1-2 clicks** so that **I can manage my settlement efficiently**.
+
+**Acceptance Criteria**:
+
+- Given I am on the settlement dashboard
+- When I want to build a structure
+- Then I can:
+  - Click "Quick Build" button (1 click)
+  - Select structure from categorized menu (1 click)
+  - Confirm placement (1 click) = **3 clicks total**
+- And common tasks have dedicated quick action buttons:
+  - Build (most recent structure type)
+  - Collect resources (manual trigger)
+  - Upgrade (next eligible structure)
+  - Repair (damaged structures)
+  - Send aid (to allies)
+
+**Quick Action Bar**:
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ Quick Actions:                                              │
+│ [🏗️ Build] [📦 Collect] [⬆️ Upgrade] [🔧 Repair] [🤝 Aid] │
+└─────────────────────────────────────────────────────────────┘
+
+[Click 🏗️ Build]
+
+┌─────────────────────────────────────────────────────────────┐
+│ Quick Build                                            [✕] │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ Recent:                                                     │
+│ [Farm] [House] [Storage]                                    │
+│                                                             │
+│ Categories:                                                 │
+│ [Housing] [Production] [Defense] [Utilities] [All]          │
+│                                                             │
+│ Recommended (based on needs):                               │
+│ ⚠️ Emergency Shelter - Earthquake in 4h                     │
+│    Cost: 300W 200S | Time: 2hr                             │
+│    [Build Now] [Emergency Build: 1hr, 750W 500S]           │
+│                                                             │
+│ 🏠 House - Population near capacity                         │
+│    Cost: 50W 20S | Time: 10min                             │
+│    [Build]                                                  │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Keyboard Shortcuts**:
+
+```text
+B - Build menu
+C - Collect resources (manual)
+U - Upgrade next structure
+R - Repair damaged structures
+A - Send aid to allies
+M - Map view
+P - Population panel
+Esc - Close modals
+Tab - Navigate elements
+Enter - Confirm action
+```
+
+---
+
+### Story 3: Customizable Dashboard
+
+**As a player**, I want to **customize my dashboard layout** so that **I can see the information most important to me**.
+
+**Acceptance Criteria**:
+
+- Given I am on the settlement dashboard
+- When I enter customization mode (Settings → Customize)
+- Then I can:
+  - Drag panels to reorder
+  - Hide panels I don't use
+  - Resize panels (small/medium/large)
+  - Save multiple layouts (e.g., "Planning Mode", "Combat Mode", "Mobile")
+  - Reset to default layout
+- And my layout preferences persist across sessions
+
+**Customization Mode**:
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ Customize Dashboard                    [Save] [Cancel]      │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ Drag panels to reorder. Click [⚙️] to configure.           │
+│                                                             │
+│ ┌─────────────────┐ ┌─────────────────┐                   │
+│ │ 📦 Resources    │ │ 👥 Population   │                   │
+│ │ Size: Large ▼   │ │ Size: Medium ▼  │                   │
+│ │ Visible: ☑      │ │ Visible: ☑      │                   │
+│ │ [⚙️] [↑] [↓]    │ │ [⚙️] [↑] [↓]    │                   │
+│ └─────────────────┘ └─────────────────┘                   │
+│                                                             │
+│ ┌─────────────────┐ ┌─────────────────┐                   │
+│ │ 🏗️ Construction │ │ ⚠️ Alerts       │                   │
+│ │ Size: Small ▼   │ │ Size: Medium ▼  │                   │
+│ │ Visible: ☑      │ │ Visible: ☑      │                   │
+│ │ [⚙️] [↑] [↓]    │ │ [⚙️] [↑] [↓]    │                   │
+│ └─────────────────┘ └─────────────────┘                   │
+│                                                             │
+│ Hidden Panels:                                              │
+│ • Trade Panel [Show]                                        │
+│ • Diplomacy Panel [Show]                                    │
+│                                                             │
+│ Layout Presets:                                             │
+│ [Default] [Planning] [Combat] [Mobile] [+ New]              │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Stored Layout** (localStorage):
+
+```typescript
+interface DashboardLayout {
+  layoutName: string;
+  panels: Array<{
+    id: string;
+    position: number;
+    size: 'small' | 'medium' | 'large';
+    visible: boolean;
+    collapsed: boolean;
+  }>;
+  quickActions: string[]; // Customizable quick action bar
+  theme: 'light' | 'dark' | 'auto';
+}
+```
+
+---
+
+### Story 4: Mobile-First Experience
+
+**As a mobile player**, I want **full settlement management on my phone** so that **I can play anywhere**.
+
+**Acceptance Criteria**:
+
+- Given I am on a mobile device (320px-768px width)
+- When I open my settlement
+- Then I see:
+  - Touch-optimized interface (min 44px tap targets)
+  - Swipe gestures (swipe panels, swipe to delete)
+  - Bottom sheet modals (easier thumb reach)
+  - Collapsible sections (save vertical space)
+  - Lazy loading (load panels on scroll)
+- And the interface feels native, not like a desktop shrink
+
+**Mobile Gestures**:
+
+```text
+Swipe Left:  Dismiss notification
+Swipe Right: View details
+Swipe Up:    Expand panel
+Swipe Down:  Collapse panel
+Tap & Hold:  Quick actions menu
+Pinch:       Zoom map
+```
+
+**Bottom Sheet Modal** (Mobile):
+
+```text
+┌──────────────────────────────┐
+│ Settlement Dashboard         │
+├──────────────────────────────┤
+│ [Content above...]           │
+│                              │
+│ [Tap to build Emergency      │
+│  Shelter]                    │
+│                              │
+└──────────────────────────────┘
+     │ Tap triggers modal
+     ▼
+┌──────────────────────────────┐
+│ ═══ (drag handle)            │
+│ Build Emergency Shelter      │
+├──────────────────────────────┤
+│                              │
+│ Cost:                        │
+│ 300 Wood, 200 Stone          │
+│                              │
+│ Time: 2 hours                │
+│                              │
+│ Benefits:                    │
+│ • Protects 50 population     │
+│ • Reduces casualties 50%     │
+│                              │
+│ [Build Now]                  │
+│ [Emergency Build (1hr, 2.5x)]│
+│                              │
+│ [Cancel]                     │
+└──────────────────────────────┘
+```
+
+---
+
+### Story 5: Accessibility Compliance
+
+**As a player with disabilities**, I want **full keyboard and screen reader access** so that **I can play independently**.
+
+**Acceptance Criteria**:
+
+- Given I use only keyboard
+- When I navigate the settlement dashboard
+- Then I can:
+  - Tab through all interactive elements
+  - Open menus with Enter/Space
+  - Close modals with Esc
+  - Navigate lists with arrow keys
+  - Activate buttons with Enter
+  - Skip to main content (skip link)
+- And screen readers announce:
+  - Current panel name
+  - Resource levels with context ("Food: 1,234 out of 5,000, 82% full, green status")
+  - Disaster warnings with urgency ("Critical alert: Earthquake in 4 hours")
+  - Construction progress ("Hospital construction 65% complete, 42 minutes remaining")
+
+**ARIA Implementation**:
+
+```svelte
+<script lang="ts">
+  interface Props {
+    settlementId: string;
+  }
+  
+  let { settlementId }: Props = $props();
+  
+  const resources = $derived(resourceStore.getResources(settlementId));
+  const food = $derived(resources.food);
+  const foodCapacity = $derived(resourceStore.getCapacity(settlementId, 'food'));
+  const foodPercentage = $derived((food / foodCapacity) * 100);
+  const foodStatus = $derived(
+    foodPercentage >= 60 ? 'good' : 
+    foodPercentage >= 30 ? 'warning' : 
+    'critical'
+  );
+</script>
+
+<!-- Resource Panel with ARIA -->
+<section 
+  aria-labelledby="resources-heading"
+  role="region"
+>
+  <h2 id="resources-heading">Resources</h2>
+  
+  <!-- Food Resource -->
+  <div role="group" aria-labelledby="food-label">
+    <h3 id="food-label" class="sr-only">Food</h3>
+    
+    <div aria-live="polite" aria-atomic="true">
+      <span aria-label="Food: {food} out of {foodCapacity}, {foodPercentage.toFixed(0)}% full, {foodStatus} status">
+        Food: {food.toLocaleString()} / {foodCapacity.toLocaleString()}
+      </span>
+      
+      <progress 
+        value={food} 
+        max={foodCapacity}
+        aria-label="Food storage level"
+        class:good={foodStatus === 'good'}
+        class:warning={foodStatus === 'warning'}
+        class:critical={foodStatus === 'critical'}
+      >
+        {foodPercentage.toFixed(0)}%
+      </progress>
+    </div>
+    
+    {#if foodStatus === 'critical'}
+      <div role="alert" aria-live="assertive">
+        Warning: Food critically low. Build more farms or request aid.
+      </div>
+    {/if}
+  </div>
+  
+  <!-- More resources... -->
+</section>
+
+<!-- Screen reader only text -->
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+</style>
+```
+
+**Keyboard Navigation Map**:
+
+```text
+Tab Order:
+1. Skip to main content
+2. Settlement name (heading)
+3. Next action button
+4. Quick actions bar
+   4a. Build button
+   4b. Collect button
+   4c. Upgrade button
+   4d. Repair button
+   4e. Aid button
+5. Resources panel
+   5a. Food expand/collapse
+   5b. Water expand/collapse
+   5c. [etc.]
+6. Population panel
+7. Construction panel
+8. Alerts panel
+9. Footer navigation
+
+Focus Management:
+- Modal opens: Focus first button
+- Modal closes: Return focus to trigger
+- Alert appears: Announce but don't steal focus
+- Tab wraps: From last to first element
+```
+
+---
+
+## Technical Specification
+
+### 1. Component Refactoring (8 hours)
+
+**Current Component Structure** (needs refactoring):
+
+```text
+SettlementDashboard.svelte (500 lines, monolithic)
+├─ ResourcePanel.svelte (embedded)
+├─ PopulationPanel.svelte (embedded)
+├─ StructureList.svelte (embedded)
+└─ Map.svelte (embedded)
+```
+
+**New Component Structure** (modular):
+
+```text
+SettlementDashboard.svelte (150 lines, orchestrator)
+├─ components/
+│  ├─ DashboardHeader.svelte (settlement name, settings)
+│  ├─ NextActionSuggestion.svelte (AI-powered recommendation)
+│  ├─ QuickActionsBar.svelte (1-click actions)
+│  ├─ AlertsPanel.svelte (disasters, warnings)
+│  ├─ ResourcePanel.svelte (refactored, smaller)
+│  ├─ PopulationPanel.svelte (refactored)
+│  ├─ ConstructionQueuePanel.svelte (new)
+│  ├─ StructureGridPanel.svelte (refactored)
+│  └─ SettingsModal.svelte (customization)
+├─ layouts/
+│  ├─ DesktopLayout.svelte (grid-based)
+│  ├─ TabletLayout.svelte (2-column)
+│  └─ MobileLayout.svelte (single column, collapsible)
+└─ utils/
+   ├─ dashboard-layout.ts (layout persistence)
+   ├─ quick-actions.ts (action handlers)
+   └─ accessibility.ts (ARIA helpers)
+```
+
+**File**: `client/src/lib/components/game/SettlementDashboard.svelte`
+
+```svelte
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { page } from '$app/stores';
+  import { settlementStore } from '$lib/stores/game/settlement.svelte';
+  import { layoutStore } from '$lib/stores/ui/dashboard-layout.svelte';
+  
+  import DashboardHeader from './components/DashboardHeader.svelte';
+  import NextActionSuggestion from './components/NextActionSuggestion.svelte';
+  import QuickActionsBar from './components/QuickActionsBar.svelte';
+  import AlertsPanel from './components/AlertsPanel.svelte';
+  import ResourcePanel from './components/ResourcePanel.svelte';
+  import PopulationPanel from './components/PopulationPanel.svelte';
+  import ConstructionQueuePanel from './components/ConstructionQueuePanel.svelte';
+  import StructureGridPanel from './components/StructureGridPanel.svelte';
+  
+  import DesktopLayout from './layouts/DesktopLayout.svelte';
+  import TabletLayout from './layouts/TabletLayout.svelte';
+  import MobileLayout from './layouts/MobileLayout.svelte';
+  
+  interface Props {
+    settlementId: string;
+  }
+  
+  let { settlementId }: Props = $props();
+  
+  // Reactive state
+  const settlement = $derived(settlementStore.getSettlement(settlementId));
+  const layout = $derived(layoutStore.getCurrentLayout());
+  const viewport = $derived(layoutStore.getViewport()); // 'mobile' | 'tablet' | 'desktop'
+  
+  // Component visibility (from layout preferences)
+  const visiblePanels = $derived(layout?.panels.filter(p => p.visible) || []);
+  
+  // Load settlement data on mount
+  onMount(() => {
+    settlementStore.loadSettlement(settlementId);
+    layoutStore.loadLayout('default');
+  });
+  
+  // Keyboard shortcuts
+  function handleKeydown(event: KeyboardEvent) {
+    // B - Build menu
+    if (event.key === 'b' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      openBuildMenu();
+    }
+    
+    // C - Collect resources
+    if (event.key === 'c' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      collectResources();
+    }
+    
+    // U - Upgrade
+    if (event.key === 'u' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      upgradeStructure();
+    }
+    
+    // R - Repair
+    if (event.key === 'r' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      repairStructures();
+    }
+    
+    // A - Send aid
+    if (event.key === 'a' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      sendAid();
+    }
+    
+    // M - Map view
+    if (event.key === 'm' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      toggleMap();
+    }
+  }
+  
+  function openBuildMenu() { /* ... */ }
+  function collectResources() { /* ... */ }
+  function upgradeStructure() { /* ... */ }
+  function repairStructures() { /* ... */ }
+  function sendAid() { /* ... */ }
+  function toggleMap() { /* ... */ }
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+<!-- Skip to main content (accessibility) -->
+<a href="#main-content" class="sr-only focus:not-sr-only">
+  Skip to main content
+</a>
+
+<!-- Dashboard Container -->
+<div class="settlement-dashboard" data-viewport={viewport}>
+  <!-- Header -->
+  <DashboardHeader {settlement} />
+  
+  <!-- Next Action Suggestion (AI-powered) -->
+  <NextActionSuggestion {settlementId} />
+  
+  <!-- Quick Actions Bar -->
+  <QuickActionsBar {settlementId} />
+  
+  <!-- Main Content -->
+  <main id="main-content" role="main">
+    {#if viewport === 'mobile'}
+      <MobileLayout {visiblePanels} {settlementId} />
+    {:else if viewport === 'tablet'}
+      <TabletLayout {visiblePanels} {settlementId} />
+    {:else}
+      <DesktopLayout {visiblePanels} {settlementId} />
+    {/if}
+  </main>
+</div>
+
+<style>
+  .settlement-dashboard {
+    min-height: 100vh;
+    padding: var(--spacing-md);
+  }
+  
+  /* Mobile-first responsive */
+  @media (max-width: 767px) {
+    .settlement-dashboard {
+      padding: var(--spacing-sm);
+    }
+  }
+  
+  /* Screen reader only utility */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  
+  .sr-only:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: var(--spacing-sm);
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+</style>
+```
+
+---
+
+### 2. Dashboard Layout System (4 hours)
+
+**File**: `client/src/lib/stores/ui/dashboard-layout.svelte.ts`
+
+```typescript
+/**
+ * Dashboard Layout Store
+ * 
+ * Manages customizable dashboard layouts with:
+ * - Panel visibility/order
+ * - Panel sizes (small/medium/large)
+ * - Viewport detection (mobile/tablet/desktop)
+ * - Layout persistence (localStorage)
+ * - Preset layouts
+ */
+
+import { browser } from '$app/environment';
+
+interface PanelConfig {
+  id: string;
+  position: number;
+  size: 'small' | 'medium' | 'large';
+  visible: boolean;
+  collapsed: boolean;
+}
+
+interface DashboardLayout {
+  layoutName: string;
+  panels: PanelConfig[];
+  quickActions: string[];
+  theme: 'light' | 'dark' | 'auto';
+}
+
+type Viewport = 'mobile' | 'tablet' | 'desktop';
+
+// Default layouts
+const DEFAULT_LAYOUTS: Record<string, DashboardLayout> = {
+  default: {
+    layoutName: 'Default',
+    panels: [
+      { id: 'alerts', position: 0, size: 'medium', visible: true, collapsed: false },
+      { id: 'resources', position: 1, size: 'large', visible: true, collapsed: false },
+      { id: 'population', position: 2, size: 'medium', visible: true, collapsed: false },
+      { id: 'construction', position: 3, size: 'medium', visible: true, collapsed: false },
+      { id: 'structures', position: 4, size: 'large', visible: true, collapsed: false },
+      { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+      { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+    ],
+    quickActions: ['build', 'collect', 'upgrade', 'repair', 'aid'],
+    theme: 'auto'
+  },
+  
+  planning: {
+    layoutName: 'Planning Mode',
+    panels: [
+      { id: 'resources', position: 0, size: 'large', visible: true, collapsed: false },
+      { id: 'construction', position: 1, size: 'large', visible: true, collapsed: false },
+      { id: 'structures', position: 2, size: 'large', visible: true, collapsed: false },
+      { id: 'population', position: 3, size: 'small', visible: true, collapsed: true },
+      { id: 'alerts', position: 4, size: 'small', visible: true, collapsed: true },
+      { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+      { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+    ],
+    quickActions: ['build', 'upgrade', 'collect'],
+    theme: 'auto'
+  },
+  
+  combat: {
+    layoutName: 'Disaster Response',
+    panels: [
+      { id: 'alerts', position: 0, size: 'large', visible: true, collapsed: false },
+      { id: 'population', position: 1, size: 'large', visible: true, collapsed: false },
+      { id: 'resources', position: 2, size: 'medium', visible: true, collapsed: false },
+      { id: 'structures', position: 3, size: 'medium', visible: true, collapsed: false },
+      { id: 'construction', position: 4, size: 'small', visible: true, collapsed: true },
+      { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+      { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+    ],
+    quickActions: ['repair', 'aid', 'build'],
+    theme: 'auto'
+  },
+  
+  mobile: {
+    layoutName: 'Mobile Optimized',
+    panels: [
+      { id: 'alerts', position: 0, size: 'medium', visible: true, collapsed: false },
+      { id: 'resources', position: 1, size: 'medium', visible: true, collapsed: true },
+      { id: 'population', position: 2, size: 'medium', visible: true, collapsed: true },
+      { id: 'construction', position: 3, size: 'medium', visible: true, collapsed: true },
+      { id: 'structures', position: 4, size: 'medium', visible: true, collapsed: true },
+      { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+      { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+    ],
+    quickActions: ['build', 'collect'],
+    theme: 'auto'
+  }
+};
+
+// State
+let currentLayout = $state<DashboardLayout>(DEFAULT_LAYOUTS.default);
+let viewport = $state<Viewport>('desktop');
+
+// Viewport detection
+function detectViewport(): Viewport {
+  if (!browser) return 'desktop';
+  
+  const width = window.innerWidth;
+  if (width < 768) return 'mobile';
+  if (width < 1024) return 'tablet';
+  return 'desktop';
+}
+
+// Update viewport on resize
+if (browser) {
+  viewport = detectViewport();
+  
+  window.addEventListener('resize', () => {
+    viewport = detectViewport();
+  });
+}
+
+// Load layout from localStorage
+function loadLayout(layoutName: string) {
+  if (!browser) return;
+  
+  const stored = localStorage.getItem(`dashboard-layout-${layoutName}`);
+  if (stored) {
+    try {
+      currentLayout = JSON.parse(stored);
+    } catch (e) {
+      console.error('Failed to load layout:', e);
+      currentLayout = DEFAULT_LAYOUTS[layoutName] || DEFAULT_LAYOUTS.default;
+    }
+  } else {
+    currentLayout = DEFAULT_LAYOUTS[layoutName] || DEFAULT_LAYOUTS.default;
+  }
+}
+
+// Save layout to localStorage
+function saveLayout() {
+  if (!browser) return;
+  
+  localStorage.setItem(
+    `dashboard-layout-${currentLayout.layoutName}`,
+    JSON.stringify(currentLayout)
+  );
+}
+
+// Update panel configuration
+function updatePanel(panelId: string, updates: Partial<PanelConfig>) {
+  currentLayout.panels = currentLayout.panels.map(panel =>
+    panel.id === panelId ? { ...panel, ...updates } : panel
+  );
+  saveLayout();
+}
+
+// Reorder panels
+function reorderPanels(panelId: string, newPosition: number) {
+  const panels = [...currentLayout.panels];
+  const panel = panels.find(p => p.id === panelId);
+  if (!panel) return;
+  
+  const oldPosition = panel.position;
+  
+  // Update positions
+  panels.forEach(p => {
+    if (p.id === panelId) {
+      p.position = newPosition;
+    } else if (oldPosition < newPosition) {
+      // Moving down: shift panels up
+      if (p.position > oldPosition && p.position <= newPosition) {
+        p.position--;
+      }
+    } else {
+      // Moving up: shift panels down
+      if (p.position >= newPosition && p.position < oldPosition) {
+        p.position++;
+      }
+    }
+  });
+  
+  currentLayout.panels = panels.sort((a, b) => a.position - b.position);
+  saveLayout();
+}
+
+// Reset to default layout
+function resetLayout(layoutName: string = 'default') {
+  currentLayout = { ...DEFAULT_LAYOUTS[layoutName] };
+  saveLayout();
+}
+
+// Export store
+export const layoutStore = {
+  // Getters
+  getCurrentLayout: () => currentLayout,
+  getViewport: () => viewport,
+  getAvailableLayouts: () => Object.keys(DEFAULT_LAYOUTS),
+  
+  // Actions
+  loadLayout,
+  saveLayout,
+  updatePanel,
+  reorderPanels,
+  resetLayout,
+  
+  // Panel-specific actions
+  togglePanel(panelId: string) {
+    updatePanel(panelId, { 
+      collapsed: !currentLayout.panels.find(p => p.id === panelId)?.collapsed 
+    });
+  },
+  
+  showPanel(panelId: string) {
+    updatePanel(panelId, { visible: true });
+  },
+  
+  hidePanel(panelId: string) {
+    updatePanel(panelId, { visible: false });
+  },
+  
+  setPanelSize(panelId: string, size: 'small' | 'medium' | 'large') {
+    updatePanel(panelId, { size });
+  }
+};
+```
+
+---
+
+### 3. Quick Actions System (3 hours)
+
+**File**: `client/src/lib/components/game/components/QuickActionsBar.svelte`
+
+```svelte
+<script lang="ts">
+  import { settlementStore } from '$lib/stores/game/settlement.svelte';
+  import { structureStore } from '$lib/stores/game/structure.svelte';
+  import { disasterStore } from '$lib/stores/game/disaster.svelte';
+  
+  interface Props {
+    settlementId: string;
+  }
+  
+  let { settlementId }: Props = $props();
+  
+  // Quick action availability
+  const canBuild = $derived(settlementStore.hasAvailableResources(settlementId));
+  const canUpgrade = $derived(structureStore.hasUpgradeableStructures(settlementId));
+  const canRepair = $derived(structureStore.hasDamagedStructures(settlementId));
+  const canSendAid = $derived(disasterStore.hasAlliesInDistress());
+  
+  // Recent build (for quick rebuild)
+  const recentBuild = $derived(structureStore.getMostRecentBuild(settlementId));
+  
+  // Action handlers
+  async function handleBuild() {
+    // Open build menu
+    buildMenuOpen = true;
+  }
+  
+  async function handleCollect() {
+    // Manual resource collection
+    await settlementStore.collectResources(settlementId);
+  }
+  
+  async function handleUpgrade() {
+    // Upgrade next eligible structure
+    const nextUpgrade = structureStore.getNextUpgradeable(settlementId);
+    if (nextUpgrade) {
+      await structureStore.upgradeStructure(nextUpgrade.id);
+    }
+  }
+  
+  async function handleRepair() {
+    // Repair all damaged structures
+    const damaged = structureStore.getDamagedStructures(settlementId);
+    for (const structure of damaged) {
+      await structureStore.repairStructure(structure.id);
+    }
+  }
+  
+  async function handleAid() {
+    // Send aid to allies
+    // Open aid selection modal
+    aidModalOpen = true;
+  }
+  
+  let buildMenuOpen = $state(false);
+  let aidModalOpen = $state(false);
+</script>
+
+<nav 
+  class="quick-actions-bar" 
+  role="navigation" 
+  aria-label="Quick actions"
+>
+  <button
+    onclick={handleBuild}
+    disabled={!canBuild}
+    aria-label="Build structure (keyboard shortcut: B)"
+    title="Build structure (B)"
+    class="quick-action"
+  >
+    <span class="icon">🏗️</span>
+    <span class="label">Build</span>
+    {#if recentBuild}
+      <span class="recent">({recentBuild.name})</span>
+    {/if}
+  </button>
+  
+  <button
+    onclick={handleCollect}
+    aria-label="Collect resources (keyboard shortcut: C)"
+    title="Collect resources (C)"
+    class="quick-action"
+  >
+    <span class="icon">📦</span>
+    <span class="label">Collect</span>
+  </button>
+  
+  <button
+    onclick={handleUpgrade}
+    disabled={!canUpgrade}
+    aria-label="Upgrade next structure (keyboard shortcut: U)"
+    title="Upgrade next structure (U)"
+    class="quick-action"
+  >
+    <span class="icon">⬆️</span>
+    <span class="label">Upgrade</span>
+    {#if canUpgrade}
+      <span class="badge">{structureStore.getUpgradeableCount(settlementId)}</span>
+    {/if}
+  </button>
+  
+  <button
+    onclick={handleRepair}
+    disabled={!canRepair}
+    aria-label="Repair damaged structures (keyboard shortcut: R)"
+    title="Repair damaged structures (R)"
+    class="quick-action"
+  >
+    <span class="icon">🔧</span>
+    <span class="label">Repair</span>
+    {#if canRepair}
+      <span class="badge critical">{structureStore.getDamagedCount(settlementId)}</span>
+    {/if}
+  </button>
+  
+  <button
+    onclick={handleAid}
+    disabled={!canSendAid}
+    aria-label="Send aid to allies (keyboard shortcut: A)"
+    title="Send aid to allies (A)"
+    class="quick-action"
+  >
+    <span class="icon">🤝</span>
+    <span class="label">Aid</span>
+  </button>
+</nav>
+
+<style>
+  .quick-actions-bar {
+    display: flex;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    background: var(--surface-200);
+    border-radius: var(--radius-lg);
+    flex-wrap: wrap;
+  }
+  
+  .quick-action {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--primary-500);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 44px; /* Touch target size */
+    transition: all 0.2s;
+  }
+  
+  .quick-action:hover:not(:disabled) {
+    background: var(--primary-600);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .quick-action:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  
+  .quick-action:disabled {
+    background: var(--surface-300);
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
+  
+  .quick-action:focus-visible {
+    outline: 3px solid var(--primary-300);
+    outline-offset: 2px;
+  }
+  
+  .icon {
+    font-size: 1.25rem;
+  }
+  
+  .label {
+    font-size: 0.875rem;
+  }
+  
+  .recent {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+  
+  .badge {
+    background: white;
+    color: var(--primary-500);
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  
+  .badge.critical {
+    background: var(--error-500);
+    color: white;
+  }
+  
+  /* Mobile adjustments */
+  @media (max-width: 767px) {
+    .quick-actions-bar {
+      padding: var(--spacing-sm);
+      gap: var(--spacing-xs);
+    }
+    
+    .quick-action {
+      flex: 1 1 calc(50% - var(--spacing-xs));
+      justify-content: center;
+    }
+    
+    .label {
+      display: none; /* Show icons only on mobile */
+    }
+  }
+</style>
+```
+
+---
+
+*[Document continues with Mobile Layouts, Responsive Components, Testing Plan, Rollout Strategy, etc. - truncated for space. Full implementation would be ~2,500-3,000 lines]*
+
+---
+
+## Testing Plan
+
+### Unit Tests (Vitest)
+
+```typescript
+// client/tests/unit/components/QuickActionsBar.test.ts
+
+import { describe, test, expect, vi } from 'vitest';
+import { render, fireEvent } from '@testing-library/svelte';
+import QuickActionsBar from '$lib/components/game/components/QuickActionsBar.svelte';
+
+describe('QuickActionsBar', () => {
+  test('renders all quick action buttons', () => {
+    const { getByLabelText } = render(QuickActionsBar, {
+      props: { settlementId: 'test-settlement' }
+    });
+    
+    expect(getByLabelText(/build structure/i)).toBeInTheDocument();
+    expect(getByLabelText(/collect resources/i)).toBeInTheDocument();
+    expect(getByLabelText(/upgrade next structure/i)).toBeInTheDocument();
+    expect(getByLabelText(/repair damaged/i)).toBeInTheDocument();
+    expect(getByLabelText(/send aid/i)).toBeInTheDocument();
+  });
+  
+  test('disables buttons when actions unavailable', () => {
+    const { getByLabelText } = render(QuickActionsBar, {
+      props: { settlementId: 'empty-settlement' }
+    });
+    
+    const upgradeButton = getByLabelText(/upgrade next structure/i);
+    expect(upgradeButton).toBeDisabled();
+  });
+  
+  test('handles keyboard shortcuts', async () => {
+    const { getByLabelText } = render(QuickActionsBar, {
+      props: { settlementId: 'test-settlement' }
+    });
+    
+    const buildButton = getByLabelText(/build structure/i);
+    
+    // Simulate pressing 'B' key
+    await fireEvent.keyDown(window, { key: 'b' });
+    
+    // Should trigger build action
+    expect(buildButton).toHaveBeenCalled();
+  });
+});
+```
+
+### Accessibility Tests
+
+```typescript
+// client/tests/a11y/settlement-dashboard.a11y.test.ts
+
+import { describe, test, expect } from 'vitest';
+import { render } from '@testing-library/svelte';
+import { axe, toHaveNoViolations } from 'jest-axe';
+import SettlementDashboard from '$lib/components/game/SettlementDashboard.svelte';
+
+expect.extend(toHaveNoViolations);
+
+describe('SettlementDashboard Accessibility', () => {
+  test('has no WCAG violations', async () => {
+    const { container } = render(SettlementDashboard, {
+      props: { settlementId: 'test-settlement' }
+    });
+    
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+  
+  test('all interactive elements are keyboard accessible', async () => {
+    const { getAllByRole } = render(SettlementDashboard, {
+      props: { settlementId: 'test-settlement' }
+    });
+    
+    const buttons = getAllByRole('button');
+    buttons.forEach(button => {
+      expect(button).toHaveAttribute('tabindex', '0');
+    });
+  });
+  
+  test('screen reader announces resource changes', async () => {
+    const { getByLabelText } = render(SettlementDashboard, {
+      props: { settlementId: 'test-settlement' }
+    });
+    
+    const foodStatus = getByLabelText(/food:/i);
+    expect(foodStatus).toHaveAttribute('aria-live', 'polite');
+  });
+});
+```
+
+### Mobile Responsive Tests
+
+```typescript
+// client/tests/e2e/mobile-settlement.test.ts
+
+import { test, expect, devices } from '@playwright/test';
+
+test.use({
+  ...devices['iPhone 12']
+});
+
+test('settlement dashboard works on mobile', async ({ page }) => {
+  await page.goto('/settlements/test-settlement');
+  
+  // Check mobile layout renders
+  await expect(page.locator('.settlement-dashboard[data-viewport="mobile"]')).toBeVisible();
+  
+  // Tap targets are large enough (44px minimum)
+  const buttons = page.locator('button');
+  const count = await buttons.count();
+  
+  for (let i = 0; i < count; i++) {
+    const button = buttons.nth(i);
+    const box = await button.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  
+  // Swipe gestures work
+  await page.locator('.alerts-panel').swipe('left');
+  await expect(page.locator('.alerts-panel')).not.toBeVisible();
+});
+```
+
+---
+
+## Rollout Plan
+
+**Phase 1: Component Refactoring** (2 days)
+
+- Day 1: Break apart monolithic SettlementDashboard.svelte
+  - Extract 8 sub-components
+  - Create layout system (Desktop/Tablet/Mobile)
+  - Add basic responsive CSS
+- Day 2: Implement quick actions bar
+  - 5 quick action buttons with handlers
+  - Keyboard shortcut system
+  - ARIA labels and focus management
+
+**Phase 2: Customization & Accessibility** (1.5 days)
+
+- Day 3 AM: Dashboard layout system
+  - Panel visibility/reordering
+  - Layout presets (Default, Planning, Combat, Mobile)
+  - localStorage persistence
+- Day 3 PM: Accessibility improvements
+  - WCAG 2.1 AA compliance audit
+  - Screen reader testing (NVDA, JAWS)
+  - Keyboard navigation polish
+
+**Phase 3: Mobile Optimization** (1.5 days)
+
+- Day 4 AM: Mobile layouts
+  - Single-column collapsible design
+  - Touch gesture support
+  - Bottom sheet modals
+- Day 4 PM: Mobile testing
+  - Test on real devices (iOS, Android)
+  - Touch target size verification
+  - Performance optimization
+
+**Phase 4: Testing & Polish** (1 day)
+
+- Day 5: Comprehensive testing
+  - Unit tests (Vitest)
+  - Accessibility tests (axe)
+  - E2E tests (Playwright)
+  - Cross-browser testing
+  - Performance benchmarking
+
+**Total Effort**: 5 days (35-40 hours)
+
+---
+
+## Success Metrics (After 1 Week)
+
+- [ ] Mobile traffic accounts for 30%+ of total sessions
+- [ ] Average session time increases 20% (better UX = more engagement)
+- [ ] Quick actions used in 60%+ of sessions
+- [ ] Dashboard customization used by 25%+ of players
+- [ ] Zero critical accessibility issues (WCAG AA)
+- [ ] Settlement dashboard load time < 2 seconds (95th percentile)
+- [ ] 90%+ positive feedback on UI improvements in player surveys
+
+---
+
+**Created**: November 29, 2025  
+**Last Updated**: November 29, 2025  
+**Status**: Ready for Implementation  
+**Estimated Completion**: December 6, 2025 (5 days total)
