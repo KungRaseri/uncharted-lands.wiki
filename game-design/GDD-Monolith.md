@@ -874,6 +874,7 @@ interface SettlementNetwork {
 #### 2.5 Settlement Placement & Founding
 
 **Tile Claiming System**:
+
 - Settlements are founded on **tiles directly** (no Plot intermediary)
 - Each tile can support **one settlement** as the founding location
 - Tiles have **5 extractor slots** by default (`plotSlots: 5`)
@@ -883,35 +884,35 @@ interface SettlementNetwork {
 
 ```typescript
 interface SettlementCreation {
-  // Step 1: Player selects a tile to claim
-  selectedTile: Tile;
-  
-  // Step 2: Validate tile availability
-  validation: {
-    isTileOccupied: false; // tile.settlementId must be null
-    isTileLand: true; // tile.tileType === 'LAND'
-    hasResourceAccess: true; // Tile has resource quality > 0
-  };
-  
-  // Step 3: Claim tile for settlement
-  tileUpdate: {
-    settlementId: newSettlementId; // Mark tile as claimed
-  };
-  
-  // Step 4: Create settlement record
-  settlement: {
-    tileId: selectedTile.id; // Reference to founding tile
-    playerProfileId: playerId;
-    name: settlementName;
-  };
-  
-  // Step 5: Create starting structure (TENT)
-  startingStructure: {
-    structureId: 'TENT';
-    tileId: selectedTile.id; // Built on founding tile
-    slotPosition: 0; // First slot
-    level: 1;
-  };
+	// Step 1: Player selects a tile to claim
+	selectedTile: Tile;
+
+	// Step 2: Validate tile availability
+	validation: {
+		isTileOccupied: false; // tile.settlementId must be null
+		isTileLand: true; // tile.tileType === 'LAND'
+		hasResourceAccess: true; // Tile has resource quality > 0
+	};
+
+	// Step 3: Claim tile for settlement
+	tileUpdate: {
+		settlementId: newSettlementId; // Mark tile as claimed
+	};
+
+	// Step 4: Create settlement record
+	settlement: {
+		tileId: selectedTile.id; // Reference to founding tile
+		playerProfileId: playerId;
+		name: settlementName;
+	};
+
+	// Step 5: Create starting structure (TENT)
+	startingStructure: {
+		structureId: 'TENT';
+		tileId: selectedTile.id; // Built on founding tile
+		slotPosition: 0; // First slot
+		level: 1;
+	};
 }
 ```
 
@@ -920,7 +921,7 @@ interface SettlementCreation {
 ```typescript
 interface TileSlots {
   totalSlots: 5; // Default plotSlots value
-  
+
   // Slot positions: 0, 1, 2, 3, 4
   slotUsage: {
     slot0: 'TENT'; // Starting structure
@@ -929,7 +930,7 @@ interface TileSlots {
     slot3: null; // Available
     slot4: null; // Available
   };
-  
+
   // Building validation
   canBuildExtractor: (tileId: string, slotPosition: number) => {
     // Check if slot is occupied
@@ -942,16 +943,19 @@ interface TileSlots {
 ```
 
 **Terrain Requirements**:
+
 - Must be land (not ocean): `tile.tileType === 'LAND'`
 - Must be unclaimed: `tile.settlementId === null`
 - Recommended: Good resource quality (foodQuality + waterQuality > 100)
 
 **Resource Access**:
+
 - Nearby tiles determine available resources for expansion
 - Tiles with high quality values provide better production
 - Special resources (if present) provide unique bonuses
 
 **Strategic Positioning**:
+
 - **Biome selection** impacts disaster vulnerability (see Disaster System)
 - **Distance from other players** affects cooperation opportunities
 - **Proximity to NPC settlements** provides trade/quest access (planned)
@@ -1410,25 +1414,25 @@ interface ExtractorPlacement {
 ```typescript
 // Check if slot is available
 function canBuildOnSlot(tileId: string, slotPosition: number): boolean {
-  // Check position is valid (0-4)
-  if (slotPosition < 0 || slotPosition >= 5) return false;
-  
-  // Check slot is not occupied
-  const existingStructure = settlementStructures.find(
-    s => s.tileId === tileId && s.slotPosition === slotPosition
-  );
-  
-  return existingStructure === null;
+	// Check position is valid (0-4)
+	if (slotPosition < 0 || slotPosition >= 5) return false;
+
+	// Check slot is not occupied
+	const existingStructure = settlementStructures.find(
+		(s) => s.tileId === tileId && s.slotPosition === slotPosition
+	);
+
+	return existingStructure === null;
 }
 
 // Get available slots on a tile
 function getAvailableSlots(tileId: string): number[] {
-  const usedSlots = settlementStructures
-    .filter(s => s.tileId === tileId)
-    .map(s => s.slotPosition);
-  
-  const allSlots = [0, 1, 2, 3, 4];
-  return allSlots.filter(slot => !usedSlots.includes(slot));
+	const usedSlots = settlementStructures
+		.filter((s) => s.tileId === tileId)
+		.map((s) => s.slotPosition);
+
+	const allSlots = [0, 1, 2, 3, 4];
+	return allSlots.filter((slot) => !usedSlots.includes(slot));
 }
 ```
 
@@ -3646,36 +3650,35 @@ interface TradeOffer {
 // File: server/src/game/resource-calculator.ts
 
 export function calculateProduction(
-  settlement: Settlement,
-  structures: SettlementStructure[],
-  tiles: Tile[],
-  tickCount: number = 1
+	settlement: Settlement,
+	structures: SettlementStructure[],
+	tiles: Tile[],
+	tickCount: number = 1
 ): Resources {
-  const production: Resources = { food: 0, water: 0, wood: 0, stone: 0, ore: 0 };
+	const production: Resources = { food: 0, water: 0, wood: 0, stone: 0, ore: 0 };
 
-  // For each resource type, find extractors and sum production
-  for (const resourceType of ['food', 'water', 'wood', 'stone', 'ore']) {
-    const extractors = structures.filter(s => 
-      s.category === 'EXTRACTOR' && 
-      producesResource(s.structureId, resourceType)
-    );
+	// For each resource type, find extractors and sum production
+	for (const resourceType of ['food', 'water', 'wood', 'stone', 'ore']) {
+		const extractors = structures.filter(
+			(s) => s.category === 'EXTRACTOR' && producesResource(s.structureId, resourceType)
+		);
 
-    for (const extractor of extractors) {
-      const tile = tiles.find(t => t.id === extractor.tileId);
-      if (!tile) continue;
+		for (const extractor of extractors) {
+			const tile = tiles.find((t) => t.id === extractor.tileId);
+			if (!tile) continue;
 
-      const baseRate = getBaseProductionRate(resourceType);
-      const quality = tile[`${resourceType}Quality`] / 100; // 0-100 scale
-      const level = extractor.level; // 1-5
-      const health = extractor.health / 100; // Disaster damage reduces production
-      const disasterModifier = tile.baseProductionModifier; // Disaster impact on tile
+			const baseRate = getBaseProductionRate(resourceType);
+			const quality = tile[`${resourceType}Quality`] / 100; // 0-100 scale
+			const level = extractor.level; // 1-5
+			const health = extractor.health / 100; // Disaster damage reduces production
+			const disasterModifier = tile.baseProductionModifier; // Disaster impact on tile
 
-      production[resourceType] += 
-        baseRate * quality * level * health * disasterModifier * tickCount;
-    }
-  }
+			production[resourceType] +=
+				baseRate * quality * level * health * disasterModifier * tickCount;
+		}
+	}
 
-  return production;
+	return production;
 }
 ```
 

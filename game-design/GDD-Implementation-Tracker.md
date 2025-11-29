@@ -273,29 +273,29 @@
 
 **Backend** (100% Complete - 1,900+ lines):
 
-| Feature                  | Status | Location                                   | Notes                                    |
-| ------------------------ | ------ | ------------------------------------------ | ---------------------------------------- |
-| Disaster scheduler       | ✅     | `server/src/game/disaster-scheduler.ts`    | ~300 lines, 7 world templates, 4 modes   |
-| Disaster processor       | ✅     | `server/src/game/disaster-processor.ts`    | ~600 lines, 5-phase state machine        |
-| Damage calculator        | ✅     | `server/src/game/disaster-damage-calculator.ts` | ~700 lines, 25+ disaster types      |
-| Impact calculator        | ✅     | `server/src/game/disaster-impact-calculator.ts` | ~300 lines, production modifiers    |
-| Database tables          | ✅     | `server/src/db/schema.ts`                  | DisasterEvent (line 692), DisasterHistory (line 738) |
-| Socket.IO events         | ✅     | 11 events implemented                      | 8/11 with frontend listeners             |
-| Game loop integration    | ✅     | 10Hz disaster processing                   | Hourly probability checks                |
-| Unit tests               | ✅     | 119/119 passing (100%)                     | 3 test suites                            |
+| Feature               | Status | Location                                        | Notes                                                |
+| --------------------- | ------ | ----------------------------------------------- | ---------------------------------------------------- |
+| Disaster scheduler    | ✅     | `server/src/game/disaster-scheduler.ts`         | ~300 lines, 7 world templates, 4 modes               |
+| Disaster processor    | ✅     | `server/src/game/disaster-processor.ts`         | ~600 lines, 5-phase state machine                    |
+| Damage calculator     | ✅     | `server/src/game/disaster-damage-calculator.ts` | ~700 lines, 25+ disaster types                       |
+| Impact calculator     | ✅     | `server/src/game/disaster-impact-calculator.ts` | ~300 lines, production modifiers                     |
+| Database tables       | ✅     | `server/src/db/schema.ts`                       | DisasterEvent (line 692), DisasterHistory (line 738) |
+| Socket.IO events      | ✅     | 11 events implemented                           | 8/11 with frontend listeners                         |
+| Game loop integration | ✅     | 10Hz disaster processing                        | Hourly probability checks                            |
+| Unit tests            | ✅     | 119/119 passing (100%)                          | 3 test suites                                        |
 
 **Frontend** (70-80% Complete - 600+ lines):
 
-| Feature                  | Status | Location                                   | Notes                                    |
-| ------------------------ | ------ | ------------------------------------------ | ---------------------------------------- |
-| Disaster store           | ✅     | `client/src/lib/stores/game/disaster.svelte.ts` | ~275 lines, 8/11 listeners          |
-| Warning banner           | ✅     | `client/src/lib/components/game/DisasterWarningBanner.svelte` | Severity colors, countdown      |
-| Impact banner            | ✅     | `client/src/lib/components/game/DisasterImpactBanner.svelte` | Live damage feed                |
-| Damage feed              | ✅     | `client/src/lib/components/game/DamageFeed.svelte` | Real-time structure updates             |
-| Repair interface         | ✅     | `client/src/lib/components/game/RepairPriorityInterface.svelte` | Structure health display        |
-| Aftermath modal          | 🚧     | Partial implementation                     | Needs polish (2-3 days)                  |
-| Resilience UI            | 🚧     | Schema exists                              | Display score & progression              |
-| Disaster history panel   | 🚧     | Schema exists                              | Show past disasters                      |
+| Feature                | Status | Location                                                        | Notes                       |
+| ---------------------- | ------ | --------------------------------------------------------------- | --------------------------- |
+| Disaster store         | ✅     | `client/src/lib/stores/game/disaster.svelte.ts`                 | ~275 lines, 8/11 listeners  |
+| Warning banner         | ✅     | `client/src/lib/components/game/DisasterWarningBanner.svelte`   | Severity colors, countdown  |
+| Impact banner          | ✅     | `client/src/lib/components/game/DisasterImpactBanner.svelte`    | Live damage feed            |
+| Damage feed            | ✅     | `client/src/lib/components/game/DamageFeed.svelte`              | Real-time structure updates |
+| Repair interface       | ✅     | `client/src/lib/components/game/RepairPriorityInterface.svelte` | Structure health display    |
+| Aftermath modal        | 🚧     | Partial implementation                                          | Needs polish (2-3 days)     |
+| Resilience UI          | 🚧     | Schema exists                                                   | Display score & progression |
+| Disaster history panel | 🚧     | Schema exists                                                   | Show past disasters         |
 
 **Remaining Work** (2-3 days):
 
