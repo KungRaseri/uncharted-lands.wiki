@@ -226,7 +226,6 @@ In docs/features/trading-system.md:
 
 - Trading system
 - Research/Tech tree
-- Military/Warfare
 - Random events
 - Diplomacy
 - Chat system

@@ -113,12 +113,14 @@
   - No regressions: All existing API tests passing ✅
 - **Time Invested**: ~5 hours total (Steps 1-9)
 - **Production Value Changes** (Validated):
+
   | Scenario | OLD | NEW | Ratio | Status |
   |----------|-----|-----|-------|--------|
   | 1 tick, Level 1 | 0.1 | 1.0 | 10× | ✅ Validated |
   | 60 ticks, Level 1 | 6 | 60 | 10× | ✅ Validated |
   | No extractor | 0 (death) | 0.2 (survival) | Game-changer | ✅ Validated |
   | Damaged (50% health) | 0.5 | 0.5 | 1× | ✅ Validated |
+
 - **Documentation**:
   - `server/src/game/resource-calculator.ts` (553 lines, +69 from original)
   - `client/docs/game-design/BLOCKER-2-ARCHITECTURE.md` (665 lines)
@@ -400,17 +402,12 @@
 
 ### 🌟 Nice to Have (Future)
 
-7. **Military System**
-   - Unit types
-   - Combat mechanics
-   - Attack/defense UI
-
-8. **Advanced UI**
+7. **Advanced UI**
    - Fog of war
    - Minimap improvements
    - Notifications system
 
-9. **Mobile Optimization**
+8. **Mobile Optimization**
    - Touch-friendly UI
    - Responsive layouts
    - Performance on mobile
@@ -427,9 +424,6 @@ TradeOffer (id, fromPlayerId, toPlayerId, offering, requesting, status, createdA
 
 -- Diplomacy
 PlayerRelationship (id, player1Id, player2Id, status, reputation, createdAt)
-
--- Military
-MilitaryUnit (id, settlementId, unitType, count, status, location)
 
 -- Research
 Technology (id, name, description, cost, prerequisites, unlocks)
@@ -454,11 +448,6 @@ GET  /api/relations/:playerId
 POST /api/relations/propose
 PUT  /api/relations/:id
 
-// Military
-POST /api/military/recruit
-POST /api/military/move
-POST /api/military/attack
-
 // Research
 GET  /api/research/available
 POST /api/research/start
@@ -471,12 +460,9 @@ GET  /api/research/progress
 // Real-time events that should be added
 'trade-offer-received';
 'trade-completed';
-'player-attacked';
-'military-unit-arrived';
 'research-completed';
 'event-triggered';
 'alliance-formed';
-'war-declared';
 ```
 
 ---

@@ -631,7 +631,6 @@ ADVANCED_GREENHOUSE: {
   settlementDrawbacks: {
     oreProduction: '-30%',
     stoneProduction: '-20%',
-    militaryDisabled: true, // Can't build defensive structures (peaceful focus)
     droughtVulnerability: '+30% drought damage'
   },
 
