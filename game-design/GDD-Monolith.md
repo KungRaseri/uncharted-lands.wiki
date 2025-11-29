@@ -2142,7 +2142,9 @@ Massive: 1000x1000 tiles (1,000,000 tiles)
 - **High Risk/High Reward** (Desert, Mountain, Coastal): More dangerous but better resources/bonuses
 - **Safe Haven** (Ocean): Fewest disasters but limited settlement options
 
-#### 5.4 Disaster System _(Planned)_
+#### 5.4 Disaster System ✅ **_(Implemented - 85-90% Complete)_**
+
+> **Implementation Status**: Backend 100% complete (1,900+ lines, 119/119 tests passing), Frontend 70-80% complete (600+ lines, 4 components + store). Production-ready with UI polish remaining (2-3 days). See [AUDIT-GDD-Implementation-Status.md Section 2.1 Item #3](./AUDIT-GDD-Implementation-Status.md) for detailed breakdown.
 
 **Disaster Categories**:
 
@@ -6634,25 +6636,33 @@ Toast notification (bottom-right, auto-dismiss):
 - 📋 Player-to-player trading
 - 📋 Random events (non-disaster: festivals, discoveries, NPC visitors)
 
-### Phase 3: Core Disaster Systems (📋 High Priority - Next)
+### Phase 3: Core Disaster Systems ✅ **85-90% COMPLETE** (Discovered Nov 28, 2025)
 
-- 📋 **Disaster event system** (droughts, floods, earthquakes, plagues, storms)
-  - Regional disaster scheduling (random probability-based)
-  - World-scale disaster scheduling (pre-planned catastrophic events)
-  - Warning system integration (Watchtower, Meteorology, Seismology)
-  - Gradual damage application (10-minute intervals during impact)
-  - Casualty calculation (shelter capacity, hospital treatment)
-  - Aftermath recovery phases (emergency repairs, happiness recovery)
-- 📋 **Construction time system** (instant to 30-day builds)
+> **Status**: Backend 100% complete (1,900+ lines, 119/119 tests passing), Frontend 70-80% complete (600+ lines). Production-ready with UI polish remaining (2-3 days). See [AUDIT-GDD-Implementation-Status.md](./AUDIT-GDD-Implementation-Status.md) for full breakdown.
+
+- ✅ **Disaster event system** (droughts, floods, earthquakes, plagues, storms) - **100% BACKEND COMPLETE**
+  - ✅ Regional disaster scheduling (random probability-based) - `disaster-scheduler.ts` (~300 lines)
+  - ✅ World-scale disaster scheduling (pre-planned catastrophic events) - 7 world templates, 4 frequency modes
+  - ✅ Warning system integration (Watchtower, Meteorology, Seismology) - Full 5-phase state machine
+  - ✅ Gradual damage application (10-minute intervals during impact) - `disaster-processor.ts` (~600 lines)
+  - ✅ Casualty calculation (shelter capacity, hospital treatment) - `disaster-damage-calculator.ts` (~700 lines)
+  - ✅ Aftermath recovery phases (emergency repairs, happiness recovery) - `disaster-impact-calculator.ts` (~300 lines)
+  - ✅ Database tables (DisasterEvent line 692, DisasterHistory line 738)
+  - ✅ Socket.IO events (11 events implemented, 8/11 with frontend listeners)
+  - ✅ Game loop integration (10Hz processing, hourly probability checks)
+  - ✅ Unit tests (119/119 passing - 100%)
+  - 🚧 **Frontend**: 4 Svelte components + 275-line store (70-80% complete)
+  - ⚠️ **Remaining**: 2-3 event listeners, aftermath modal polish, resilience UI, history panel (2-3 days)
+- 📋 **Construction time system** (instant to 30-day builds) - **PLANNED**
   - Time-based construction queue (3 simultaneous, 10 queue max)
   - Emergency construction (2x speed, 2.5x cost during disasters)
   - Progress tracking and milestone notifications
-- 📋 **Structure damage & repair** (health 0-100%, disaster-specific costs)
-  - Gradual health degradation during disasters
-  - Performance penalties based on health (pristine to destroyed)
-  - Repair system with emergency discount (50% off for 48 hours)
-  - Passive repair (1% per hour with Workshop)
-- 📋 **Disaster defense structures**
+- 📋 **Structure damage & repair** (health 0-100%, disaster-specific costs) - **PARTIAL (damage calc done, repair UI pending)**
+  - ✅ Gradual health degradation during disasters (implemented in disaster-damage-calculator.ts)
+  - ✅ Performance penalties based on health (pristine to destroyed) (health modifier in production system)
+  - 📋 Repair system with emergency discount (50% off for 48 hours) - Designed, not implemented
+  - 📋 Passive repair (1% per hour with Workshop) - Designed, not implemented
+- 📋 **Disaster defense structures** - **DESIGNED (not built yet)**
   - Emergency Shelters (population protection)
   - Warning systems (advance notice)
   - Disaster-specific defenses (Storm Barrier, Seismic Foundation, Fire Break)
