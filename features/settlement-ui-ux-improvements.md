@@ -1,4 +1,4 @@
-# Feature Specification: Settlement UI/UX Improvements
+.0# Feature Specification: Settlement UI/UX Improvements
 
 > **Status**: 🚧 In Progress (70-75% Complete)  
 > **Priority**: 📅 Medium  
