@@ -1,4 +1,4 @@
-.0# Feature Specification: Settlement UI/UX Improvements
+# Feature Specification: Settlement UI/UX Improvements
 
 > **Status**: 🚧 In Progress (70-75% Complete)  
 > **Priority**: 📅 Medium  
@@ -260,16 +260,16 @@ Enter - Confirm action
 
 ```typescript
 interface DashboardLayout {
-	layoutName: string;
-	panels: Array<{
-		id: string;
-		position: number;
-		size: 'small' | 'medium' | 'large';
-		visible: boolean;
-		collapsed: boolean;
-	}>;
-	quickActions: string[]; // Customizable quick action bar
-	theme: 'light' | 'dark' | 'auto';
+ layoutName: string;
+ panels: Array<{
+  id: string;
+  position: number;
+  size: 'small' | 'medium' | 'large';
+  visible: boolean;
+  collapsed: boolean;
+ }>;
+ quickActions: string[]; // Customizable quick action bar
+ theme: 'light' | 'dark' | 'auto';
 }
 ```
 
@@ -364,73 +364,73 @@ Pinch:       Zoom map
 
 ```svelte
 <script lang="ts">
-	interface Props {
-		settlementId: string;
-	}
+ interface Props {
+  settlementId: string;
+ }
 
-	let { settlementId }: Props = $props();
+ let { settlementId }: Props = $props();
 
-	const resources = $derived(resourceStore.getResources(settlementId));
-	const food = $derived(resources.food);
-	const foodCapacity = $derived(resourceStore.getCapacity(settlementId, 'food'));
-	const foodPercentage = $derived((food / foodCapacity) * 100);
-	const foodStatus = $derived(
-		foodPercentage >= 60 ? 'good' : foodPercentage >= 30 ? 'warning' : 'critical'
-	);
+ const resources = $derived(resourceStore.getResources(settlementId));
+ const food = $derived(resources.food);
+ const foodCapacity = $derived(resourceStore.getCapacity(settlementId, 'food'));
+ const foodPercentage = $derived((food / foodCapacity) * 100);
+ const foodStatus = $derived(
+  foodPercentage >= 60 ? 'good' : foodPercentage >= 30 ? 'warning' : 'critical'
+ );
 </script>
 
 <!-- Resource Panel with ARIA -->
 <section aria-labelledby="resources-heading" role="region">
-	<h2 id="resources-heading">Resources</h2>
+ <h2 id="resources-heading">Resources</h2>
 
-	<!-- Food Resource -->
-	<div role="group" aria-labelledby="food-label">
-		<h3 id="food-label" class="sr-only">Food</h3>
+ <!-- Food Resource -->
+ <div role="group" aria-labelledby="food-label">
+  <h3 id="food-label" class="sr-only">Food</h3>
 
-		<div aria-live="polite" aria-atomic="true">
-			<span
-				aria-label="Food: {food} out of {foodCapacity}, {foodPercentage.toFixed(
-					0
-				)}% full, {foodStatus} status"
-			>
-				Food: {food.toLocaleString()} / {foodCapacity.toLocaleString()}
-			</span>
+  <div aria-live="polite" aria-atomic="true">
+   <span
+    aria-label="Food: {food} out of {foodCapacity}, {foodPercentage.toFixed(
+     0
+    )}% full, {foodStatus} status"
+   >
+    Food: {food.toLocaleString()} / {foodCapacity.toLocaleString()}
+   </span>
 
-			<progress
-				value={food}
-				max={foodCapacity}
-				aria-label="Food storage level"
-				class:good={foodStatus === 'good'}
-				class:warning={foodStatus === 'warning'}
-				class:critical={foodStatus === 'critical'}
-			>
-				{foodPercentage.toFixed(0)}%
-			</progress>
-		</div>
+   <progress
+    value={food}
+    max={foodCapacity}
+    aria-label="Food storage level"
+    class:good={foodStatus === 'good'}
+    class:warning={foodStatus === 'warning'}
+    class:critical={foodStatus === 'critical'}
+   >
+    {foodPercentage.toFixed(0)}%
+   </progress>
+  </div>
 
-		{#if foodStatus === 'critical'}
-			<div role="alert" aria-live="assertive">
-				Warning: Food critically low. Build more farms or request aid.
-			</div>
-		{/if}
-	</div>
+  {#if foodStatus === 'critical'}
+   <div role="alert" aria-live="assertive">
+    Warning: Food critically low. Build more farms or request aid.
+   </div>
+  {/if}
+ </div>
 
-	<!-- More resources... -->
+ <!-- More resources... -->
 </section>
 
 <!-- Screen reader only text -->
 <style>
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border-width: 0;
-	}
+ .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+ }
 </style>
 ```
 
@@ -507,101 +507,101 @@ SettlementDashboard.svelte (150 lines, orchestrator)
 
 ```svelte
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
-	import { settlementStore } from '$lib/stores/game/settlement.svelte';
-	import { layoutStore } from '$lib/stores/ui/dashboard-layout.svelte';
+ import { onMount } from 'svelte';
+ import { page } from '$app/stores';
+ import { settlementStore } from '$lib/stores/game/settlement.svelte';
+ import { layoutStore } from '$lib/stores/ui/dashboard-layout.svelte';
 
-	import DashboardHeader from './components/DashboardHeader.svelte';
-	import NextActionSuggestion from './components/NextActionSuggestion.svelte';
-	import QuickActionsBar from './components/QuickActionsBar.svelte';
-	import AlertsPanel from './components/AlertsPanel.svelte';
-	import ResourcePanel from './components/ResourcePanel.svelte';
-	import PopulationPanel from './components/PopulationPanel.svelte';
-	import ConstructionQueuePanel from './components/ConstructionQueuePanel.svelte';
-	import StructureGridPanel from './components/StructureGridPanel.svelte';
+ import DashboardHeader from './components/DashboardHeader.svelte';
+ import NextActionSuggestion from './components/NextActionSuggestion.svelte';
+ import QuickActionsBar from './components/QuickActionsBar.svelte';
+ import AlertsPanel from './components/AlertsPanel.svelte';
+ import ResourcePanel from './components/ResourcePanel.svelte';
+ import PopulationPanel from './components/PopulationPanel.svelte';
+ import ConstructionQueuePanel from './components/ConstructionQueuePanel.svelte';
+ import StructureGridPanel from './components/StructureGridPanel.svelte';
 
-	import DesktopLayout from './layouts/DesktopLayout.svelte';
-	import TabletLayout from './layouts/TabletLayout.svelte';
-	import MobileLayout from './layouts/MobileLayout.svelte';
+ import DesktopLayout from './layouts/DesktopLayout.svelte';
+ import TabletLayout from './layouts/TabletLayout.svelte';
+ import MobileLayout from './layouts/MobileLayout.svelte';
 
-	interface Props {
-		settlementId: string;
-	}
+ interface Props {
+  settlementId: string;
+ }
 
-	let { settlementId }: Props = $props();
+ let { settlementId }: Props = $props();
 
-	// Reactive state
-	const settlement = $derived(settlementStore.getSettlement(settlementId));
-	const layout = $derived(layoutStore.getCurrentLayout());
-	const viewport = $derived(layoutStore.getViewport()); // 'mobile' | 'tablet' | 'desktop'
+ // Reactive state
+ const settlement = $derived(settlementStore.getSettlement(settlementId));
+ const layout = $derived(layoutStore.getCurrentLayout());
+ const viewport = $derived(layoutStore.getViewport()); // 'mobile' | 'tablet' | 'desktop'
 
-	// Component visibility (from layout preferences)
-	const visiblePanels = $derived(layout?.panels.filter((p) => p.visible) || []);
+ // Component visibility (from layout preferences)
+ const visiblePanels = $derived(layout?.panels.filter((p) => p.visible) || []);
 
-	// Load settlement data on mount
-	onMount(() => {
-		settlementStore.loadSettlement(settlementId);
-		layoutStore.loadLayout('default');
-	});
+ // Load settlement data on mount
+ onMount(() => {
+  settlementStore.loadSettlement(settlementId);
+  layoutStore.loadLayout('default');
+ });
 
-	// Keyboard shortcuts
-	function handleKeydown(event: KeyboardEvent) {
-		// B - Build menu
-		if (event.key === 'b' && !event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-			openBuildMenu();
-		}
+ // Keyboard shortcuts
+ function handleKeydown(event: KeyboardEvent) {
+  // B - Build menu
+  if (event.key === 'b' && !event.ctrlKey && !event.metaKey) {
+   event.preventDefault();
+   openBuildMenu();
+  }
 
-		// C - Collect resources
-		if (event.key === 'c' && !event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-			collectResources();
-		}
+  // C - Collect resources
+  if (event.key === 'c' && !event.ctrlKey && !event.metaKey) {
+   event.preventDefault();
+   collectResources();
+  }
 
-		// U - Upgrade
-		if (event.key === 'u' && !event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-			upgradeStructure();
-		}
+  // U - Upgrade
+  if (event.key === 'u' && !event.ctrlKey && !event.metaKey) {
+   event.preventDefault();
+   upgradeStructure();
+  }
 
-		// R - Repair
-		if (event.key === 'r' && !event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-			repairStructures();
-		}
+  // R - Repair
+  if (event.key === 'r' && !event.ctrlKey && !event.metaKey) {
+   event.preventDefault();
+   repairStructures();
+  }
 
-		// A - Send aid
-		if (event.key === 'a' && !event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-			sendAid();
-		}
+  // A - Send aid
+  if (event.key === 'a' && !event.ctrlKey && !event.metaKey) {
+   event.preventDefault();
+   sendAid();
+  }
 
-		// M - Map view
-		if (event.key === 'm' && !event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-			toggleMap();
-		}
-	}
+  // M - Map view
+  if (event.key === 'm' && !event.ctrlKey && !event.metaKey) {
+   event.preventDefault();
+   toggleMap();
+  }
+ }
 
-	function openBuildMenu() {
-		/* ... */
-	}
-	function collectResources() {
-		/* ... */
-	}
-	function upgradeStructure() {
-		/* ... */
-	}
-	function repairStructures() {
-		/* ... */
-	}
-	function sendAid() {
-		/* ... */
-	}
-	function toggleMap() {
-		/* ... */
-	}
+ function openBuildMenu() {
+  /* ... */
+ }
+ function collectResources() {
+  /* ... */
+ }
+ function upgradeStructure() {
+  /* ... */
+ }
+ function repairStructures() {
+  /* ... */
+ }
+ function sendAid() {
+  /* ... */
+ }
+ function toggleMap() {
+  /* ... */
+ }
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
@@ -611,63 +611,63 @@ SettlementDashboard.svelte (150 lines, orchestrator)
 
 <!-- Dashboard Container -->
 <div class="settlement-dashboard" data-viewport={viewport}>
-	<!-- Header -->
-	<DashboardHeader {settlement} />
+ <!-- Header -->
+ <DashboardHeader {settlement} />
 
-	<!-- Next Action Suggestion (AI-powered) -->
-	<NextActionSuggestion {settlementId} />
+ <!-- Next Action Suggestion (AI-powered) -->
+ <NextActionSuggestion {settlementId} />
 
-	<!-- Quick Actions Bar -->
-	<QuickActionsBar {settlementId} />
+ <!-- Quick Actions Bar -->
+ <QuickActionsBar {settlementId} />
 
-	<!-- Main Content -->
-	<main id="main-content" role="main">
-		{#if viewport === 'mobile'}
-			<MobileLayout {visiblePanels} {settlementId} />
-		{:else if viewport === 'tablet'}
-			<TabletLayout {visiblePanels} {settlementId} />
-		{:else}
-			<DesktopLayout {visiblePanels} {settlementId} />
-		{/if}
-	</main>
+ <!-- Main Content -->
+ <main id="main-content" role="main">
+  {#if viewport === 'mobile'}
+   <MobileLayout {visiblePanels} {settlementId} />
+  {:else if viewport === 'tablet'}
+   <TabletLayout {visiblePanels} {settlementId} />
+  {:else}
+   <DesktopLayout {visiblePanels} {settlementId} />
+  {/if}
+ </main>
 </div>
 
 <style>
-	.settlement-dashboard {
-		min-height: 100vh;
-		padding: var(--spacing-md);
-	}
+ .settlement-dashboard {
+  min-height: 100vh;
+  padding: var(--spacing-md);
+ }
 
-	/* Mobile-first responsive */
-	@media (max-width: 767px) {
-		.settlement-dashboard {
-			padding: var(--spacing-sm);
-		}
-	}
+ /* Mobile-first responsive */
+ @media (max-width: 767px) {
+  .settlement-dashboard {
+   padding: var(--spacing-sm);
+  }
+ }
 
-	/* Screen reader only utility */
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border-width: 0;
-	}
+ /* Screen reader only utility */
+ .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+ }
 
-	.sr-only:focus {
-		position: static;
-		width: auto;
-		height: auto;
-		padding: var(--spacing-sm);
-		margin: 0;
-		overflow: visible;
-		clip: auto;
-		white-space: normal;
-	}
+ .sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: var(--spacing-sm);
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+ }
 </style>
 ```
 
@@ -692,83 +692,83 @@ SettlementDashboard.svelte (150 lines, orchestrator)
 import { browser } from '$app/environment';
 
 interface PanelConfig {
-	id: string;
-	position: number;
-	size: 'small' | 'medium' | 'large';
-	visible: boolean;
-	collapsed: boolean;
+ id: string;
+ position: number;
+ size: 'small' | 'medium' | 'large';
+ visible: boolean;
+ collapsed: boolean;
 }
 
 interface DashboardLayout {
-	layoutName: string;
-	panels: PanelConfig[];
-	quickActions: string[];
-	theme: 'light' | 'dark' | 'auto';
+ layoutName: string;
+ panels: PanelConfig[];
+ quickActions: string[];
+ theme: 'light' | 'dark' | 'auto';
 }
 
 type Viewport = 'mobile' | 'tablet' | 'desktop';
 
 // Default layouts
 const DEFAULT_LAYOUTS: Record<string, DashboardLayout> = {
-	default: {
-		layoutName: 'Default',
-		panels: [
-			{ id: 'alerts', position: 0, size: 'medium', visible: true, collapsed: false },
-			{ id: 'resources', position: 1, size: 'large', visible: true, collapsed: false },
-			{ id: 'population', position: 2, size: 'medium', visible: true, collapsed: false },
-			{ id: 'construction', position: 3, size: 'medium', visible: true, collapsed: false },
-			{ id: 'structures', position: 4, size: 'large', visible: true, collapsed: false },
-			{ id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
-			{ id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
-		],
-		quickActions: ['build', 'collect', 'upgrade', 'repair', 'aid'],
-		theme: 'auto'
-	},
+ default: {
+  layoutName: 'Default',
+  panels: [
+   { id: 'alerts', position: 0, size: 'medium', visible: true, collapsed: false },
+   { id: 'resources', position: 1, size: 'large', visible: true, collapsed: false },
+   { id: 'population', position: 2, size: 'medium', visible: true, collapsed: false },
+   { id: 'construction', position: 3, size: 'medium', visible: true, collapsed: false },
+   { id: 'structures', position: 4, size: 'large', visible: true, collapsed: false },
+   { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+   { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+  ],
+  quickActions: ['build', 'collect', 'upgrade', 'repair', 'aid'],
+  theme: 'auto'
+ },
 
-	planning: {
-		layoutName: 'Planning Mode',
-		panels: [
-			{ id: 'resources', position: 0, size: 'large', visible: true, collapsed: false },
-			{ id: 'construction', position: 1, size: 'large', visible: true, collapsed: false },
-			{ id: 'structures', position: 2, size: 'large', visible: true, collapsed: false },
-			{ id: 'population', position: 3, size: 'small', visible: true, collapsed: true },
-			{ id: 'alerts', position: 4, size: 'small', visible: true, collapsed: true },
-			{ id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
-			{ id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
-		],
-		quickActions: ['build', 'upgrade', 'collect'],
-		theme: 'auto'
-	},
+ planning: {
+  layoutName: 'Planning Mode',
+  panels: [
+   { id: 'resources', position: 0, size: 'large', visible: true, collapsed: false },
+   { id: 'construction', position: 1, size: 'large', visible: true, collapsed: false },
+   { id: 'structures', position: 2, size: 'large', visible: true, collapsed: false },
+   { id: 'population', position: 3, size: 'small', visible: true, collapsed: true },
+   { id: 'alerts', position: 4, size: 'small', visible: true, collapsed: true },
+   { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+   { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+  ],
+  quickActions: ['build', 'upgrade', 'collect'],
+  theme: 'auto'
+ },
 
-	combat: {
-		layoutName: 'Disaster Response',
-		panels: [
-			{ id: 'alerts', position: 0, size: 'large', visible: true, collapsed: false },
-			{ id: 'population', position: 1, size: 'large', visible: true, collapsed: false },
-			{ id: 'resources', position: 2, size: 'medium', visible: true, collapsed: false },
-			{ id: 'structures', position: 3, size: 'medium', visible: true, collapsed: false },
-			{ id: 'construction', position: 4, size: 'small', visible: true, collapsed: true },
-			{ id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
-			{ id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
-		],
-		quickActions: ['repair', 'aid', 'build'],
-		theme: 'auto'
-	},
+ combat: {
+  layoutName: 'Disaster Response',
+  panels: [
+   { id: 'alerts', position: 0, size: 'large', visible: true, collapsed: false },
+   { id: 'population', position: 1, size: 'large', visible: true, collapsed: false },
+   { id: 'resources', position: 2, size: 'medium', visible: true, collapsed: false },
+   { id: 'structures', position: 3, size: 'medium', visible: true, collapsed: false },
+   { id: 'construction', position: 4, size: 'small', visible: true, collapsed: true },
+   { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+   { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+  ],
+  quickActions: ['repair', 'aid', 'build'],
+  theme: 'auto'
+ },
 
-	mobile: {
-		layoutName: 'Mobile Optimized',
-		panels: [
-			{ id: 'alerts', position: 0, size: 'medium', visible: true, collapsed: false },
-			{ id: 'resources', position: 1, size: 'medium', visible: true, collapsed: true },
-			{ id: 'population', position: 2, size: 'medium', visible: true, collapsed: true },
-			{ id: 'construction', position: 3, size: 'medium', visible: true, collapsed: true },
-			{ id: 'structures', position: 4, size: 'medium', visible: true, collapsed: true },
-			{ id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
-			{ id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
-		],
-		quickActions: ['build', 'collect'],
-		theme: 'auto'
-	}
+ mobile: {
+  layoutName: 'Mobile Optimized',
+  panels: [
+   { id: 'alerts', position: 0, size: 'medium', visible: true, collapsed: false },
+   { id: 'resources', position: 1, size: 'medium', visible: true, collapsed: true },
+   { id: 'population', position: 2, size: 'medium', visible: true, collapsed: true },
+   { id: 'construction', position: 3, size: 'medium', visible: true, collapsed: true },
+   { id: 'structures', position: 4, size: 'medium', visible: true, collapsed: true },
+   { id: 'trade', position: 5, size: 'small', visible: false, collapsed: true },
+   { id: 'diplomacy', position: 6, size: 'small', visible: false, collapsed: true }
+  ],
+  quickActions: ['build', 'collect'],
+  theme: 'auto'
+ }
 };
 
 // State
@@ -777,125 +777,125 @@ let viewport = $state<Viewport>('desktop');
 
 // Viewport detection
 function detectViewport(): Viewport {
-	if (!browser) return 'desktop';
+ if (!browser) return 'desktop';
 
-	const width = window.innerWidth;
-	if (width < 768) return 'mobile';
-	if (width < 1024) return 'tablet';
-	return 'desktop';
+ const width = window.innerWidth;
+ if (width < 768) return 'mobile';
+ if (width < 1024) return 'tablet';
+ return 'desktop';
 }
 
 // Update viewport on resize
 if (browser) {
-	viewport = detectViewport();
+ viewport = detectViewport();
 
-	window.addEventListener('resize', () => {
-		viewport = detectViewport();
-	});
+ window.addEventListener('resize', () => {
+  viewport = detectViewport();
+ });
 }
 
 // Load layout from localStorage
 function loadLayout(layoutName: string) {
-	if (!browser) return;
+ if (!browser) return;
 
-	const stored = localStorage.getItem(`dashboard-layout-${layoutName}`);
-	if (stored) {
-		try {
-			currentLayout = JSON.parse(stored);
-		} catch (e) {
-			console.error('Failed to load layout:', e);
-			currentLayout = DEFAULT_LAYOUTS[layoutName] || DEFAULT_LAYOUTS.default;
-		}
-	} else {
-		currentLayout = DEFAULT_LAYOUTS[layoutName] || DEFAULT_LAYOUTS.default;
-	}
+ const stored = localStorage.getItem(`dashboard-layout-${layoutName}`);
+ if (stored) {
+  try {
+   currentLayout = JSON.parse(stored);
+  } catch (e) {
+   console.error('Failed to load layout:', e);
+   currentLayout = DEFAULT_LAYOUTS[layoutName] || DEFAULT_LAYOUTS.default;
+  }
+ } else {
+  currentLayout = DEFAULT_LAYOUTS[layoutName] || DEFAULT_LAYOUTS.default;
+ }
 }
 
 // Save layout to localStorage
 function saveLayout() {
-	if (!browser) return;
+ if (!browser) return;
 
-	localStorage.setItem(
-		`dashboard-layout-${currentLayout.layoutName}`,
-		JSON.stringify(currentLayout)
-	);
+ localStorage.setItem(
+  `dashboard-layout-${currentLayout.layoutName}`,
+  JSON.stringify(currentLayout)
+ );
 }
 
 // Update panel configuration
 function updatePanel(panelId: string, updates: Partial<PanelConfig>) {
-	currentLayout.panels = currentLayout.panels.map((panel) =>
-		panel.id === panelId ? { ...panel, ...updates } : panel
-	);
-	saveLayout();
+ currentLayout.panels = currentLayout.panels.map((panel) =>
+  panel.id === panelId ? { ...panel, ...updates } : panel
+ );
+ saveLayout();
 }
 
 // Reorder panels
 function reorderPanels(panelId: string, newPosition: number) {
-	const panels = [...currentLayout.panels];
-	const panel = panels.find((p) => p.id === panelId);
-	if (!panel) return;
+ const panels = [...currentLayout.panels];
+ const panel = panels.find((p) => p.id === panelId);
+ if (!panel) return;
 
-	const oldPosition = panel.position;
+ const oldPosition = panel.position;
 
-	// Update positions
-	panels.forEach((p) => {
-		if (p.id === panelId) {
-			p.position = newPosition;
-		} else if (oldPosition < newPosition) {
-			// Moving down: shift panels up
-			if (p.position > oldPosition && p.position <= newPosition) {
-				p.position--;
-			}
-		} else {
-			// Moving up: shift panels down
-			if (p.position >= newPosition && p.position < oldPosition) {
-				p.position++;
-			}
-		}
-	});
+ // Update positions
+ panels.forEach((p) => {
+  if (p.id === panelId) {
+   p.position = newPosition;
+  } else if (oldPosition < newPosition) {
+   // Moving down: shift panels up
+   if (p.position > oldPosition && p.position <= newPosition) {
+    p.position--;
+   }
+  } else {
+   // Moving up: shift panels down
+   if (p.position >= newPosition && p.position < oldPosition) {
+    p.position++;
+   }
+  }
+ });
 
-	currentLayout.panels = panels.sort((a, b) => a.position - b.position);
-	saveLayout();
+ currentLayout.panels = panels.sort((a, b) => a.position - b.position);
+ saveLayout();
 }
 
 // Reset to default layout
 function resetLayout(layoutName: string = 'default') {
-	currentLayout = { ...DEFAULT_LAYOUTS[layoutName] };
-	saveLayout();
+ currentLayout = { ...DEFAULT_LAYOUTS[layoutName] };
+ saveLayout();
 }
 
 // Export store
 export const layoutStore = {
-	// Getters
-	getCurrentLayout: () => currentLayout,
-	getViewport: () => viewport,
-	getAvailableLayouts: () => Object.keys(DEFAULT_LAYOUTS),
+ // Getters
+ getCurrentLayout: () => currentLayout,
+ getViewport: () => viewport,
+ getAvailableLayouts: () => Object.keys(DEFAULT_LAYOUTS),
 
-	// Actions
-	loadLayout,
-	saveLayout,
-	updatePanel,
-	reorderPanels,
-	resetLayout,
+ // Actions
+ loadLayout,
+ saveLayout,
+ updatePanel,
+ reorderPanels,
+ resetLayout,
 
-	// Panel-specific actions
-	togglePanel(panelId: string) {
-		updatePanel(panelId, {
-			collapsed: !currentLayout.panels.find((p) => p.id === panelId)?.collapsed
-		});
-	},
+ // Panel-specific actions
+ togglePanel(panelId: string) {
+  updatePanel(panelId, {
+   collapsed: !currentLayout.panels.find((p) => p.id === panelId)?.collapsed
+  });
+ },
 
-	showPanel(panelId: string) {
-		updatePanel(panelId, { visible: true });
-	},
+ showPanel(panelId: string) {
+  updatePanel(panelId, { visible: true });
+ },
 
-	hidePanel(panelId: string) {
-		updatePanel(panelId, { visible: false });
-	},
+ hidePanel(panelId: string) {
+  updatePanel(panelId, { visible: false });
+ },
 
-	setPanelSize(panelId: string, size: 'small' | 'medium' | 'large') {
-		updatePanel(panelId, { size });
-	}
+ setPanelSize(panelId: string, size: 'small' | 'medium' | 'large') {
+  updatePanel(panelId, { size });
+ }
 };
 ```
 
@@ -907,216 +907,216 @@ export const layoutStore = {
 
 ```svelte
 <script lang="ts">
-	import { settlementStore } from '$lib/stores/game/settlement.svelte';
-	import { structureStore } from '$lib/stores/game/structure.svelte';
-	import { disasterStore } from '$lib/stores/game/disaster.svelte';
+ import { settlementStore } from '$lib/stores/game/settlement.svelte';
+ import { structureStore } from '$lib/stores/game/structure.svelte';
+ import { disasterStore } from '$lib/stores/game/disaster.svelte';
 
-	interface Props {
-		settlementId: string;
-	}
+ interface Props {
+  settlementId: string;
+ }
 
-	let { settlementId }: Props = $props();
+ let { settlementId }: Props = $props();
 
-	// Quick action availability
-	const canBuild = $derived(settlementStore.hasAvailableResources(settlementId));
-	const canUpgrade = $derived(structureStore.hasUpgradeableStructures(settlementId));
-	const canRepair = $derived(structureStore.hasDamagedStructures(settlementId));
-	const canSendAid = $derived(disasterStore.hasAlliesInDistress());
+ // Quick action availability
+ const canBuild = $derived(settlementStore.hasAvailableResources(settlementId));
+ const canUpgrade = $derived(structureStore.hasUpgradeableStructures(settlementId));
+ const canRepair = $derived(structureStore.hasDamagedStructures(settlementId));
+ const canSendAid = $derived(disasterStore.hasAlliesInDistress());
 
-	// Recent build (for quick rebuild)
-	const recentBuild = $derived(structureStore.getMostRecentBuild(settlementId));
+ // Recent build (for quick rebuild)
+ const recentBuild = $derived(structureStore.getMostRecentBuild(settlementId));
 
-	// Action handlers
-	async function handleBuild() {
-		// Open build menu
-		buildMenuOpen = true;
-	}
+ // Action handlers
+ async function handleBuild() {
+  // Open build menu
+  buildMenuOpen = true;
+ }
 
-	async function handleCollect() {
-		// Manual resource collection
-		await settlementStore.collectResources(settlementId);
-	}
+ async function handleCollect() {
+  // Manual resource collection
+  await settlementStore.collectResources(settlementId);
+ }
 
-	async function handleUpgrade() {
-		// Upgrade next eligible structure
-		const nextUpgrade = structureStore.getNextUpgradeable(settlementId);
-		if (nextUpgrade) {
-			await structureStore.upgradeStructure(nextUpgrade.id);
-		}
-	}
+ async function handleUpgrade() {
+  // Upgrade next eligible structure
+  const nextUpgrade = structureStore.getNextUpgradeable(settlementId);
+  if (nextUpgrade) {
+   await structureStore.upgradeStructure(nextUpgrade.id);
+  }
+ }
 
-	async function handleRepair() {
-		// Repair all damaged structures
-		const damaged = structureStore.getDamagedStructures(settlementId);
-		for (const structure of damaged) {
-			await structureStore.repairStructure(structure.id);
-		}
-	}
+ async function handleRepair() {
+  // Repair all damaged structures
+  const damaged = structureStore.getDamagedStructures(settlementId);
+  for (const structure of damaged) {
+   await structureStore.repairStructure(structure.id);
+  }
+ }
 
-	async function handleAid() {
-		// Send aid to allies
-		// Open aid selection modal
-		aidModalOpen = true;
-	}
+ async function handleAid() {
+  // Send aid to allies
+  // Open aid selection modal
+  aidModalOpen = true;
+ }
 
-	let buildMenuOpen = $state(false);
-	let aidModalOpen = $state(false);
+ let buildMenuOpen = $state(false);
+ let aidModalOpen = $state(false);
 </script>
 
 <nav class="quick-actions-bar" role="navigation" aria-label="Quick actions">
-	<button
-		onclick={handleBuild}
-		disabled={!canBuild}
-		aria-label="Build structure (keyboard shortcut: B)"
-		title="Build structure (B)"
-		class="quick-action"
-	>
-		<span class="icon">🏗️</span>
-		<span class="label">Build</span>
-		{#if recentBuild}
-			<span class="recent">({recentBuild.name})</span>
-		{/if}
-	</button>
+ <button
+  onclick={handleBuild}
+  disabled={!canBuild}
+  aria-label="Build structure (keyboard shortcut: B)"
+  title="Build structure (B)"
+  class="quick-action"
+ >
+  <span class="icon">🏗️</span>
+  <span class="label">Build</span>
+  {#if recentBuild}
+   <span class="recent">({recentBuild.name})</span>
+  {/if}
+ </button>
 
-	<button
-		onclick={handleCollect}
-		aria-label="Collect resources (keyboard shortcut: C)"
-		title="Collect resources (C)"
-		class="quick-action"
-	>
-		<span class="icon">📦</span>
-		<span class="label">Collect</span>
-	</button>
+ <button
+  onclick={handleCollect}
+  aria-label="Collect resources (keyboard shortcut: C)"
+  title="Collect resources (C)"
+  class="quick-action"
+ >
+  <span class="icon">📦</span>
+  <span class="label">Collect</span>
+ </button>
 
-	<button
-		onclick={handleUpgrade}
-		disabled={!canUpgrade}
-		aria-label="Upgrade next structure (keyboard shortcut: U)"
-		title="Upgrade next structure (U)"
-		class="quick-action"
-	>
-		<span class="icon">⬆️</span>
-		<span class="label">Upgrade</span>
-		{#if canUpgrade}
-			<span class="badge">{structureStore.getUpgradeableCount(settlementId)}</span>
-		{/if}
-	</button>
+ <button
+  onclick={handleUpgrade}
+  disabled={!canUpgrade}
+  aria-label="Upgrade next structure (keyboard shortcut: U)"
+  title="Upgrade next structure (U)"
+  class="quick-action"
+ >
+  <span class="icon">⬆️</span>
+  <span class="label">Upgrade</span>
+  {#if canUpgrade}
+   <span class="badge">{structureStore.getUpgradeableCount(settlementId)}</span>
+  {/if}
+ </button>
 
-	<button
-		onclick={handleRepair}
-		disabled={!canRepair}
-		aria-label="Repair damaged structures (keyboard shortcut: R)"
-		title="Repair damaged structures (R)"
-		class="quick-action"
-	>
-		<span class="icon">🔧</span>
-		<span class="label">Repair</span>
-		{#if canRepair}
-			<span class="badge critical">{structureStore.getDamagedCount(settlementId)}</span>
-		{/if}
-	</button>
+ <button
+  onclick={handleRepair}
+  disabled={!canRepair}
+  aria-label="Repair damaged structures (keyboard shortcut: R)"
+  title="Repair damaged structures (R)"
+  class="quick-action"
+ >
+  <span class="icon">🔧</span>
+  <span class="label">Repair</span>
+  {#if canRepair}
+   <span class="badge critical">{structureStore.getDamagedCount(settlementId)}</span>
+  {/if}
+ </button>
 
-	<button
-		onclick={handleAid}
-		disabled={!canSendAid}
-		aria-label="Send aid to allies (keyboard shortcut: A)"
-		title="Send aid to allies (A)"
-		class="quick-action"
-	>
-		<span class="icon">🤝</span>
-		<span class="label">Aid</span>
-	</button>
+ <button
+  onclick={handleAid}
+  disabled={!canSendAid}
+  aria-label="Send aid to allies (keyboard shortcut: A)"
+  title="Send aid to allies (A)"
+  class="quick-action"
+ >
+  <span class="icon">🤝</span>
+  <span class="label">Aid</span>
+ </button>
 </nav>
 
 <style>
-	.quick-actions-bar {
-		display: flex;
-		gap: var(--spacing-sm);
-		padding: var(--spacing-md);
-		background: var(--surface-200);
-		border-radius: var(--radius-lg);
-		flex-wrap: wrap;
-	}
+ .quick-actions-bar {
+  display: flex;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--surface-200);
+  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+ }
 
-	.quick-action {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-xs);
-		padding: var(--spacing-sm) var(--spacing-md);
-		background: var(--primary-500);
-		color: white;
-		border: none;
-		border-radius: var(--radius-md);
-		cursor: pointer;
-		font-weight: 600;
-		min-height: 44px; /* Touch target size */
-		transition: all 0.2s;
-	}
+ .quick-action {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--primary-500);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px; /* Touch target size */
+  transition: all 0.2s;
+ }
 
-	.quick-action:hover:not(:disabled) {
-		background: var(--primary-600);
-		transform: translateY(-2px);
-		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-	}
+ .quick-action:hover:not(:disabled) {
+  background: var(--primary-600);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+ }
 
-	.quick-action:active:not(:disabled) {
-		transform: translateY(0);
-	}
+ .quick-action:active:not(:disabled) {
+  transform: translateY(0);
+ }
 
-	.quick-action:disabled {
-		background: var(--surface-300);
-		color: var(--text-disabled);
-		cursor: not-allowed;
-	}
+ .quick-action:disabled {
+  background: var(--surface-300);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+ }
 
-	.quick-action:focus-visible {
-		outline: 3px solid var(--primary-300);
-		outline-offset: 2px;
-	}
+ .quick-action:focus-visible {
+  outline: 3px solid var(--primary-300);
+  outline-offset: 2px;
+ }
 
-	.icon {
-		font-size: 1.25rem;
-	}
+ .icon {
+  font-size: 1.25rem;
+ }
 
-	.label {
-		font-size: 0.875rem;
-	}
+ .label {
+  font-size: 0.875rem;
+ }
 
-	.recent {
-		font-size: 0.75rem;
-		opacity: 0.8;
-	}
+ .recent {
+  font-size: 0.75rem;
+  opacity: 0.8;
+ }
 
-	.badge {
-		background: white;
-		color: var(--primary-500);
-		padding: 2px 6px;
-		border-radius: 12px;
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
+ .badge {
+  background: white;
+  color: var(--primary-500);
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+ }
 
-	.badge.critical {
-		background: var(--error-500);
-		color: white;
-	}
+ .badge.critical {
+  background: var(--error-500);
+  color: white;
+ }
 
-	/* Mobile adjustments */
-	@media (max-width: 767px) {
-		.quick-actions-bar {
-			padding: var(--spacing-sm);
-			gap: var(--spacing-xs);
-		}
+ /* Mobile adjustments */
+ @media (max-width: 767px) {
+  .quick-actions-bar {
+   padding: var(--spacing-sm);
+   gap: var(--spacing-xs);
+  }
 
-		.quick-action {
-			flex: 1 1 calc(50% - var(--spacing-xs));
-			justify-content: center;
-		}
+  .quick-action {
+   flex: 1 1 calc(50% - var(--spacing-xs));
+   justify-content: center;
+  }
 
-		.label {
-			display: none; /* Show icons only on mobile */
-		}
-	}
+  .label {
+   display: none; /* Show icons only on mobile */
+  }
+ }
 </style>
 ```
 
@@ -1138,40 +1138,40 @@ import { render, fireEvent } from '@testing-library/svelte';
 import QuickActionsBar from '$lib/components/game/components/QuickActionsBar.svelte';
 
 describe('QuickActionsBar', () => {
-	test('renders all quick action buttons', () => {
-		const { getByLabelText } = render(QuickActionsBar, {
-			props: { settlementId: 'test-settlement' }
-		});
+ test('renders all quick action buttons', () => {
+  const { getByLabelText } = render(QuickActionsBar, {
+   props: { settlementId: 'test-settlement' }
+  });
 
-		expect(getByLabelText(/build structure/i)).toBeInTheDocument();
-		expect(getByLabelText(/collect resources/i)).toBeInTheDocument();
-		expect(getByLabelText(/upgrade next structure/i)).toBeInTheDocument();
-		expect(getByLabelText(/repair damaged/i)).toBeInTheDocument();
-		expect(getByLabelText(/send aid/i)).toBeInTheDocument();
-	});
+  expect(getByLabelText(/build structure/i)).toBeInTheDocument();
+  expect(getByLabelText(/collect resources/i)).toBeInTheDocument();
+  expect(getByLabelText(/upgrade next structure/i)).toBeInTheDocument();
+  expect(getByLabelText(/repair damaged/i)).toBeInTheDocument();
+  expect(getByLabelText(/send aid/i)).toBeInTheDocument();
+ });
 
-	test('disables buttons when actions unavailable', () => {
-		const { getByLabelText } = render(QuickActionsBar, {
-			props: { settlementId: 'empty-settlement' }
-		});
+ test('disables buttons when actions unavailable', () => {
+  const { getByLabelText } = render(QuickActionsBar, {
+   props: { settlementId: 'empty-settlement' }
+  });
 
-		const upgradeButton = getByLabelText(/upgrade next structure/i);
-		expect(upgradeButton).toBeDisabled();
-	});
+  const upgradeButton = getByLabelText(/upgrade next structure/i);
+  expect(upgradeButton).toBeDisabled();
+ });
 
-	test('handles keyboard shortcuts', async () => {
-		const { getByLabelText } = render(QuickActionsBar, {
-			props: { settlementId: 'test-settlement' }
-		});
+ test('handles keyboard shortcuts', async () => {
+  const { getByLabelText } = render(QuickActionsBar, {
+   props: { settlementId: 'test-settlement' }
+  });
 
-		const buildButton = getByLabelText(/build structure/i);
+  const buildButton = getByLabelText(/build structure/i);
 
-		// Simulate pressing 'B' key
-		await fireEvent.keyDown(window, { key: 'b' });
+  // Simulate pressing 'B' key
+  await fireEvent.keyDown(window, { key: 'b' });
 
-		// Should trigger build action
-		expect(buildButton).toHaveBeenCalled();
-	});
+  // Should trigger build action
+  expect(buildButton).toHaveBeenCalled();
+ });
 });
 ```
 
@@ -1188,34 +1188,34 @@ import SettlementDashboard from '$lib/components/game/SettlementDashboard.svelte
 expect.extend(toHaveNoViolations);
 
 describe('SettlementDashboard Accessibility', () => {
-	test('has no WCAG violations', async () => {
-		const { container } = render(SettlementDashboard, {
-			props: { settlementId: 'test-settlement' }
-		});
+ test('has no WCAG violations', async () => {
+  const { container } = render(SettlementDashboard, {
+   props: { settlementId: 'test-settlement' }
+  });
 
-		const results = await axe(container);
-		expect(results).toHaveNoViolations();
-	});
+  const results = await axe(container);
+  expect(results).toHaveNoViolations();
+ });
 
-	test('all interactive elements are keyboard accessible', async () => {
-		const { getAllByRole } = render(SettlementDashboard, {
-			props: { settlementId: 'test-settlement' }
-		});
+ test('all interactive elements are keyboard accessible', async () => {
+  const { getAllByRole } = render(SettlementDashboard, {
+   props: { settlementId: 'test-settlement' }
+  });
 
-		const buttons = getAllByRole('button');
-		buttons.forEach((button) => {
-			expect(button).toHaveAttribute('tabindex', '0');
-		});
-	});
+  const buttons = getAllByRole('button');
+  buttons.forEach((button) => {
+   expect(button).toHaveAttribute('tabindex', '0');
+  });
+ });
 
-	test('screen reader announces resource changes', async () => {
-		const { getByLabelText } = render(SettlementDashboard, {
-			props: { settlementId: 'test-settlement' }
-		});
+ test('screen reader announces resource changes', async () => {
+  const { getByLabelText } = render(SettlementDashboard, {
+   props: { settlementId: 'test-settlement' }
+  });
 
-		const foodStatus = getByLabelText(/food:/i);
-		expect(foodStatus).toHaveAttribute('aria-live', 'polite');
-	});
+  const foodStatus = getByLabelText(/food:/i);
+  expect(foodStatus).toHaveAttribute('aria-live', 'polite');
+ });
 });
 ```
 
@@ -1227,28 +1227,28 @@ describe('SettlementDashboard Accessibility', () => {
 import { test, expect, devices } from '@playwright/test';
 
 test.use({
-	...devices['iPhone 12']
+ ...devices['iPhone 12']
 });
 
 test('settlement dashboard works on mobile', async ({ page }) => {
-	await page.goto('/settlements/test-settlement');
+ await page.goto('/settlements/test-settlement');
 
-	// Check mobile layout renders
-	await expect(page.locator('.settlement-dashboard[data-viewport="mobile"]')).toBeVisible();
+ // Check mobile layout renders
+ await expect(page.locator('.settlement-dashboard[data-viewport="mobile"]')).toBeVisible();
 
-	// Tap targets are large enough (44px minimum)
-	const buttons = page.locator('button');
-	const count = await buttons.count();
+ // Tap targets are large enough (44px minimum)
+ const buttons = page.locator('button');
+ const count = await buttons.count();
 
-	for (let i = 0; i < count; i++) {
-		const button = buttons.nth(i);
-		const box = await button.boundingBox();
-		expect(box.height).toBeGreaterThanOrEqual(44);
-	}
+ for (let i = 0; i < count; i++) {
+  const button = buttons.nth(i);
+  const box = await button.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+ }
 
-	// Swipe gestures work
-	await page.locator('.alerts-panel').swipe('left');
-	await expect(page.locator('.alerts-panel')).not.toBeVisible();
+ // Swipe gestures work
+ await page.locator('.alerts-panel').swipe('left');
+ await expect(page.locator('.alerts-panel')).not.toBeVisible();
 });
 ```
 
