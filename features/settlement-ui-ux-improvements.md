@@ -1122,7 +1122,991 @@ export const layoutStore = {
 
 ---
 
-_[Document continues with Mobile Layouts, Responsive Components, Testing Plan, Rollout Strategy, etc. - truncated for space. Full implementation would be ~2,500-3,000 lines]_
+### 4. Mobile Layout Components (6 hours)
+
+#### 4.1 Mobile Layout Wrapper
+
+**File**: `client/src/lib/components/game/layouts/MobileLayout.svelte`
+
+```svelte
+<script lang="ts">
+    import { slide } from 'svelte/transition';
+    import AlertsPanel from '../components/AlertsPanel.svelte';
+    import ResourcePanel from '../components/ResourcePanel.svelte';
+    import PopulationPanel from '../components/PopulationPanel.svelte';
+    import ConstructionQueuePanel from '../components/ConstructionQueuePanel.svelte';
+    import StructureGridPanel from '../components/StructureGridPanel.svelte';
+
+    interface Props {
+        visiblePanels: Array<{ id: string; visible: boolean; collapsed: boolean }>;
+        settlementId: string;
+    }
+
+    let { visiblePanels, settlementId }: Props = $props();
+
+    // Panel collapse state (managed locally)
+    let panelStates = $state<Record<string, boolean>>({});
+
+    // Initialize collapse states from layout
+    $effect(() => {
+        visiblePanels.forEach((panel) => {
+            panelStates[panel.id] = panel.collapsed;
+        });
+    });
+
+    function togglePanel(panelId: string) {
+        panelStates[panelId] = !panelStates[panelId];
+    }
+
+    // Swipe gesture handler
+    function handleSwipe(event: TouchEvent, panelId: string) {
+        const touch = event.changedTouches[0];
+        const startX = touch.clientX;
+
+        function handleTouchMove(e: TouchEvent) {
+            const moveTouch = e.changedTouches[0];
+            const deltaX = moveTouch.clientX - startX;
+
+            // Swipe left = collapse
+            if (deltaX < -50) {
+                panelStates[panelId] = true;
+                cleanup();
+            }
+            // Swipe right = expand
+            else if (deltaX > 50) {
+                panelStates[panelId] = false;
+                cleanup();
+            }
+        }
+
+        function cleanup() {
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', cleanup);
+        }
+
+        document.addEventListener('touchmove', handleTouchMove);
+        document.addEventListener('touchend', cleanup);
+    }
+</script>
+
+<div class="mobile-layout">
+    <!-- Alerts Panel (always visible, top priority) -->
+    {#if visiblePanels.find((p) => p.id === 'alerts' && p.visible)}
+        <section
+            class="mobile-panel"
+            class:collapsed={panelStates['alerts']}
+            ontouchstart={(e) => handleSwipe(e, 'alerts')}
+        >
+            <button
+                class="panel-header"
+                onclick={() => togglePanel('alerts')}
+                aria-expanded={!panelStates['alerts']}
+                aria-controls="alerts-content"
+            >
+                <span class="panel-title">⚠️ Alerts</span>
+                <span class="panel-toggle">{panelStates['alerts'] ? '▼' : '▲'}</span>
+            </button>
+
+            {#if !panelStates['alerts']}
+                <div id="alerts-content" class="panel-content" transition:slide>
+                    <AlertsPanel {settlementId} />
+                </div>
+            {/if}
+        </section>
+    {/if}
+
+    <!-- Resources Panel -->
+    {#if visiblePanels.find((p) => p.id === 'resources' && p.visible)}
+        <section
+            class="mobile-panel"
+            class:collapsed={panelStates['resources']}
+            ontouchstart={(e) => handleSwipe(e, 'resources')}
+        >
+            <button
+                class="panel-header"
+                onclick={() => togglePanel('resources')}
+                aria-expanded={!panelStates['resources']}
+                aria-controls="resources-content"
+            >
+                <span class="panel-title">📦 Resources</span>
+                <span class="panel-toggle">{panelStates['resources'] ? '▼' : '▲'}</span>
+            </button>
+
+            {#if !panelStates['resources']}
+                <div id="resources-content" class="panel-content" transition:slide>
+                    <ResourcePanel {settlementId} compact={true} />
+                </div>
+            {/if}
+        </section>
+    {/if}
+
+    <!-- Population Panel -->
+    {#if visiblePanels.find((p) => p.id === 'population' && p.visible)}
+        <section
+            class="mobile-panel"
+            class:collapsed={panelStates['population']}
+            ontouchstart={(e) => handleSwipe(e, 'population')}
+        >
+            <button
+                class="panel-header"
+                onclick={() => togglePanel('population')}
+                aria-expanded={!panelStates['population']}
+                aria-controls="population-content"
+            >
+                <span class="panel-title">👥 Population</span>
+                <span class="panel-toggle">{panelStates['population'] ? '▼' : '▲'}</span>
+            </button>
+
+            {#if !panelStates['population']}
+                <div id="population-content" class="panel-content" transition:slide>
+                    <PopulationPanel {settlementId} compact={true} />
+                </div>
+            {/if}
+        </section>
+    {/if}
+
+    <!-- Construction Queue Panel -->
+    {#if visiblePanels.find((p) => p.id === 'construction' && p.visible)}
+        <section
+            class="mobile-panel"
+            class:collapsed={panelStates['construction']}
+            ontouchstart={(e) => handleSwipe(e, 'construction')}
+        >
+            <button
+                class="panel-header"
+                onclick={() => togglePanel('construction')}
+                aria-expanded={!panelStates['construction']}
+                aria-controls="construction-content"
+            >
+                <span class="panel-title">🏗️ Construction</span>
+                <span class="panel-toggle">{panelStates['construction'] ? '▼' : '▲'}</span>
+            </button>
+
+            {#if !panelStates['construction']}
+                <div id="construction-content" class="panel-content" transition:slide>
+                    <ConstructionQueuePanel {settlementId} compact={true} />
+                </div>
+            {/if}
+        </section>
+    {/if}
+
+    <!-- Structures Panel -->
+    {#if visiblePanels.find((p) => p.id === 'structures' && p.visible)}
+        <section
+            class="mobile-panel"
+            class:collapsed={panelStates['structures']}
+            ontouchstart={(e) => handleSwipe(e, 'structures')}
+        >
+            <button
+                class="panel-header"
+                onclick={() => togglePanel('structures')}
+                aria-expanded={!panelStates['structures']}
+                aria-controls="structures-content"
+            >
+                <span class="panel-title">🏛️ Structures</span>
+                <span class="panel-toggle">{panelStates['structures'] ? '▼' : '▲'}</span>
+            </button>
+
+            {#if !panelStates['structures']}
+                <div id="structures-content" class="panel-content" transition:slide>
+                    <StructureGridPanel {settlementId} compact={true} />
+                </div>
+            {/if}
+        </section>
+    {/if}
+</div>
+
+<style>
+    .mobile-layout {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+        padding: 0;
+    }
+
+    .mobile-panel {
+        background: var(--surface-100);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .mobile-panel.collapsed {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: var(--spacing-md);
+        background: var(--surface-200);
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        min-height: 56px; /* Touch target */
+
+        /* Touch feedback */
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+        transition: background 0.2s;
+    }
+
+    .panel-header:active {
+        background: var(--surface-300);
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        font-size: 1rem;
+    }
+
+    .panel-toggle {
+        font-size: 0.875rem;
+        opacity: 0.6;
+        transition: transform 0.3s;
+    }
+
+    .panel-content {
+        padding: var(--spacing-md);
+    }
+
+    /* Swipe indicator (visual feedback) */
+    .mobile-panel::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 0;
+        width: 4px;
+        height: 40px;
+        background: var(--primary-300);
+        border-radius: 2px 0 0 2px;
+        transform: translateY(-50%) scaleX(0);
+        transition: transform 0.2s;
+        pointer-events: none;
+    }
+
+    .mobile-panel:active::before {
+        transform: translateY(-50%) scaleX(1);
+    }
+</style>
+```
+
+---
+
+#### 4.2 Bottom Sheet Modal Component
+
+**File**: `client/src/lib/components/ui/BottomSheet.svelte`
+
+```svelte
+<script lang="ts">
+    import { onMount } from 'svelte';
+    import { fade, fly } from 'svelte/transition';
+
+    interface Props {
+        open: boolean;
+        onClose: () => void;
+        title: string;
+        height?: 'auto' | 'half' | 'full';
+    }
+
+    let { open = $bindable(false), onClose, title, height = 'auto' }: Props = $props();
+
+    let sheetElement: HTMLDivElement;
+    let startY = 0;
+    let currentY = 0;
+    let isDragging = false;
+
+    // Handle drag to close
+    function handleTouchStart(e: TouchEvent) {
+        startY = e.touches[0].clientY;
+        isDragging = true;
+    }
+
+    function handleTouchMove(e: TouchEvent) {
+        if (!isDragging) return;
+
+        currentY = e.touches[0].clientY;
+        const deltaY = currentY - startY;
+
+        // Only allow dragging down
+        if (deltaY > 0) {
+            sheetElement.style.transform = `translateY(${deltaY}px)`;
+        }
+    }
+
+    function handleTouchEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+
+        const deltaY = currentY - startY;
+
+        // Close if dragged down more than 100px
+        if (deltaY > 100) {
+            onClose();
+        }
+
+        // Reset position
+        sheetElement.style.transform = '';
+        startY = 0;
+        currentY = 0;
+    }
+
+    // Close on backdrop click
+    function handleBackdropClick(e: MouseEvent) {
+        if (e.target === e.currentTarget) {
+            onClose();
+        }
+    }
+
+    // Close on Escape key
+    function handleKeydown(e: KeyboardEvent) {
+        if (e.key === 'Escape' && open) {
+            onClose();
+        }
+    }
+
+    // Prevent body scroll when modal open
+    $effect(() => {
+        if (open) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    });
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+{#if open}
+    <!-- Backdrop -->
+    <div
+        class="bottom-sheet-backdrop"
+        onclick={handleBackdropClick}
+        transition:fade={{ duration: 200 }}
+        role="presentation"
+    >
+        <!-- Sheet -->
+        <div
+            bind:this={sheetElement}
+            class="bottom-sheet"
+            class:auto={height === 'auto'}
+            class:half={height === 'half'}
+            class:full={height === 'full'}
+            transition:fly={{ y: 400, duration: 300 }}
+            ontouchstart={handleTouchStart}
+            ontouchmove={handleTouchMove}
+            ontouchend={handleTouchEnd}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sheet-title"
+        >
+            <!-- Drag Handle -->
+            <div class="drag-handle" aria-hidden="true">
+                <div class="handle-bar"></div>
+            </div>
+
+            <!-- Header -->
+            <header class="sheet-header">
+                <h2 id="sheet-title" class="sheet-title">{title}</h2>
+                <button
+                    class="close-button"
+                    onclick={onClose}
+                    aria-label="Close"
+                    type="button"
+                >
+                    ✕
+                </button>
+            </header>
+
+            <!-- Content -->
+            <div class="sheet-content">
+                <slot />
+            </div>
+        </div>
+    </div>
+{/if}
+
+<style>
+    .bottom-sheet-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .bottom-sheet {
+        width: 100%;
+        background: white;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .bottom-sheet.auto {
+        height: auto;
+    }
+
+    .bottom-sheet.half {
+        height: 50vh;
+    }
+
+    .bottom-sheet.full {
+        height: 90vh;
+    }
+
+    .drag-handle {
+        display: flex;
+        justify-content: center;
+        padding: var(--spacing-sm) 0;
+        cursor: grab;
+    }
+
+    .drag-handle:active {
+        cursor: grabbing;
+    }
+
+    .handle-bar {
+        width: 40px;
+        height: 4px;
+        background: var(--surface-400);
+        border-radius: 2px;
+    }
+
+    .sheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--spacing-md) var(--spacing-lg);
+        border-bottom: 1px solid var(--surface-200);
+    }
+
+    .sheet-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .close-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+        border-radius: 50%;
+        transition: background 0.2s;
+    }
+
+    .close-button:hover {
+        background: var(--surface-200);
+    }
+
+    .close-button:active {
+        background: var(--surface-300);
+    }
+
+    .sheet-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--spacing-lg);
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+        .bottom-sheet {
+            background: var(--surface-100-dark);
+        }
+
+        .sheet-header {
+            border-bottom-color: var(--surface-300-dark);
+        }
+    }
+</style>
+```
+
+---
+
+#### 4.3 Touch-Optimized Build Menu
+
+**File**: `client/src/lib/components/game/modals/MobileBuildMenu.svelte`
+
+```svelte
+<script lang="ts">
+    import BottomSheet from '$lib/components/ui/BottomSheet.svelte';
+    import { structureStore } from '$lib/stores/game/structure.svelte';
+    import { resourceStore } from '$lib/stores/game/resource.svelte';
+
+    interface Props {
+        open: boolean;
+        onClose: () => void;
+        settlementId: string;
+    }
+
+    let { open = $bindable(false), onClose, settlementId }: Props = $props();
+
+    // Available structures
+    const availableStructures = $derived(structureStore.getAvailableStructures(settlementId));
+    const recentBuilds = $derived(structureStore.getRecentBuilds(settlementId, 3));
+    const recommended = $derived(structureStore.getRecommendedBuilds(settlementId));
+
+    // Categories
+    const categories = ['Recent', 'Recommended', 'Housing', 'Production', 'Defense', 'Utilities'];
+    let activeCategory = $state('Recent');
+
+    // Filter structures by category
+    const filteredStructures = $derived(() => {
+        if (activeCategory === 'Recent') return recentBuilds;
+        if (activeCategory === 'Recommended') return recommended;
+
+        return availableStructures.filter((s) => s.category === activeCategory.toUpperCase());
+    });
+
+    async function handleBuild(structureId: string, emergency: boolean = false) {
+        await structureStore.buildStructure(settlementId, structureId, emergency);
+        onClose();
+    }
+</script>
+
+<BottomSheet {open} {onClose} title="Build Structure" height="full">
+    <!-- Category Tabs -->
+    <nav class="category-tabs" role="tablist">
+        {#each categories as category}
+            <button
+                role="tab"
+                aria-selected={activeCategory === category}
+                aria-controls="structures-panel"
+                class="category-tab"
+                class:active={activeCategory === category}
+                onclick={() => (activeCategory = category)}
+            >
+                {category}
+            </button>
+        {/each}
+    </nav>
+
+    <!-- Structure List -->
+    <div id="structures-panel" role="tabpanel" class="structures-list">
+        {#each filteredStructures() as structure (structure.id)}
+            <article class="structure-card">
+                <div class="structure-header">
+                    <div class="structure-icon">{structure.icon}</div>
+                    <div class="structure-info">
+                        <h3 class="structure-name">{structure.name}</h3>
+                        <p class="structure-description">{structure.description}</p>
+                    </div>
+                </div>
+
+                <div class="structure-details">
+                    <!-- Cost -->
+                    <div class="detail-row">
+                        <span class="detail-label">Cost:</span>
+                        <div class="resource-cost">
+                            {#each Object.entries(structure.cost) as [resource, amount]}
+                                <span
+                                    class="resource-item"
+                                    class:insufficient={resourceStore.get(
+                                        settlementId,
+                                        resource
+                                    ) < amount}
+                                >
+                                    {amount} {resource}
+                                </span>
+                            {/each}
+                        </div>
+                    </div>
+
+                    <!-- Build Time -->
+                    <div class="detail-row">
+                        <span class="detail-label">Time:</span>
+                        <span class="detail-value">{structure.buildTime}</span>
+                    </div>
+
+                    <!-- Benefits -->
+                    {#if structure.benefits}
+                        <div class="detail-row">
+                            <span class="detail-label">Benefits:</span>
+                            <ul class="benefits-list">
+                                {#each structure.benefits as benefit}
+                                    <li>{benefit}</li>
+                                {/each}
+                            </ul>
+                        </div>
+                    {/if}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="structure-actions">
+                    <button
+                        class="build-button primary"
+                        onclick={() => handleBuild(structure.id, false)}
+                        disabled={!structureStore.canBuild(settlementId, structure.id)}
+                    >
+                        Build ({structure.buildTime})
+                    </button>
+
+                    {#if structure.allowEmergency}
+                        <button
+                            class="build-button emergency"
+                            onclick={() => handleBuild(structure.id, true)}
+                            disabled={!structureStore.canBuild(settlementId, structure.id)}
+                        >
+                            Emergency (1hr, 2.5x cost)
+                        </button>
+                    {/if}
+                </div>
+            </article>
+        {:else}
+            <p class="empty-state">No structures available in this category.</p>
+        {/each}
+    </div>
+</BottomSheet>
+
+<style>
+    .category-tabs {
+        display: flex;
+        gap: var(--spacing-xs);
+        padding: var(--spacing-md) 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-tab {
+        flex: 0 0 auto;
+        padding: var(--spacing-sm) var(--spacing-md);
+        background: var(--surface-200);
+        border: none;
+        border-radius: var(--radius-full);
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        min-height: 44px;
+        transition: all 0.2s;
+    }
+
+    .category-tab.active {
+        background: var(--primary-500);
+        color: white;
+    }
+
+    .category-tab:not(.active):active {
+        background: var(--surface-300);
+    }
+
+    .structures-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-md);
+    }
+
+    .structure-card {
+        background: var(--surface-100);
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-md);
+        border: 2px solid var(--surface-200);
+    }
+
+    .structure-header {
+        display: flex;
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .structure-icon {
+        font-size: 2.5rem;
+        flex-shrink: 0;
+    }
+
+    .structure-info {
+        flex: 1;
+    }
+
+    .structure-name {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin: 0 0 var(--spacing-xs) 0;
+    }
+
+    .structure-description {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .structure-details {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+        margin-bottom: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--surface-50);
+        border-radius: var(--radius-md);
+    }
+
+    .detail-row {
+        display: flex;
+        gap: var(--spacing-sm);
+        flex-wrap: wrap;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: var(--text-secondary);
+        min-width: 60px;
+    }
+
+    .detail-value {
+        color: var(--text-primary);
+    }
+
+    .resource-cost {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-xs);
+    }
+
+    .resource-item {
+        padding: 2px 8px;
+        background: var(--success-100);
+        color: var(--success-700);
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .resource-item.insufficient {
+        background: var(--error-100);
+        color: var(--error-700);
+    }
+
+    .benefits-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .benefits-list li {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+    }
+
+    .benefits-list li::before {
+        content: '✓ ';
+        color: var(--success-500);
+        font-weight: 700;
+    }
+
+    .structure-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+
+    .build-button {
+        width: 100%;
+        padding: var(--spacing-md);
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        min-height: 48px;
+        transition: all 0.2s;
+    }
+
+    .build-button.primary {
+        background: var(--primary-500);
+        color: white;
+    }
+
+    .build-button.primary:active {
+        background: var(--primary-600);
+    }
+
+    .build-button.emergency {
+        background: var(--warning-500);
+        color: white;
+    }
+
+    .build-button.emergency:active {
+        background: var(--warning-600);
+    }
+
+    .build-button:disabled {
+        background: var(--surface-300);
+        color: var(--text-disabled);
+        cursor: not-allowed;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: var(--spacing-xl);
+        color: var(--text-secondary);
+    }
+</style>
+```
+
+---
+
+### 5. Performance Optimizations (2 hours)
+
+#### 5.1 Lazy Loading & Code Splitting
+
+**File**: `client/src/lib/components/game/SettlementDashboard.svelte` (updated)
+
+```svelte
+<script lang="ts">
+    import { onMount } from 'svelte';
+
+    // Eager load critical components
+    import DashboardHeader from './components/DashboardHeader.svelte';
+    import NextActionSuggestion from './components/NextActionSuggestion.svelte';
+    import QuickActionsBar from './components/QuickActionsBar.svelte';
+    import AlertsPanel from './components/AlertsPanel.svelte';
+
+    // Lazy load non-critical components
+    const ResourcePanel = import('./components/ResourcePanel.svelte');
+    const PopulationPanel = import('./components/PopulationPanel.svelte');
+    const ConstructionQueuePanel = import('./components/ConstructionQueuePanel.svelte');
+    const StructureGridPanel = import('./components/StructureGridPanel.svelte');
+
+    // Lazy load layouts (only load the one needed)
+    let LayoutComponent: any = $state(null);
+
+    interface Props {
+        settlementId: string;
+    }
+
+    let { settlementId }: Props = $props();
+
+    const viewport = $derived(layoutStore.getViewport());
+
+    // Load appropriate layout dynamically
+    $effect(() => {
+        if (viewport === 'mobile') {
+            import('./layouts/MobileLayout.svelte').then((module) => {
+                LayoutComponent = module.default;
+            });
+        } else if (viewport === 'tablet') {
+            import('./layouts/TabletLayout.svelte').then((module) => {
+                LayoutComponent = module.default;
+            });
+        } else {
+            import('./layouts/DesktopLayout.svelte').then((module) => {
+                LayoutComponent = module.default;
+            });
+        }
+    });
+</script>
+
+<!-- Critical above-the-fold content -->
+<DashboardHeader {settlement} />
+<NextActionSuggestion {settlementId} />
+<QuickActionsBar {settlementId} />
+<AlertsPanel {settlementId} />
+
+<!-- Lazy-loaded layout -->
+{#if LayoutComponent}
+    <svelte:component this={LayoutComponent} {visiblePanels} {settlementId} />
+{:else}
+    <div class="loading-skeleton">Loading...</div>
+{/if}
+```
+
+---
+
+#### 5.2 Virtual Scrolling for Large Lists
+
+**File**: `client/src/lib/components/game/components/VirtualStructureList.svelte`
+
+```svelte
+<script lang="ts">
+    import { onMount } from 'svelte';
+
+    interface Props {
+        structures: Array<any>;
+        itemHeight: number;
+        visibleCount: number;
+    }
+
+    let { structures, itemHeight = 80, visibleCount = 10 }: Props = $props();
+
+    let scrollTop = $state(0);
+    let containerHeight = $derived(visibleCount * itemHeight);
+
+    // Calculate visible range
+    const startIndex = $derived(Math.floor(scrollTop / itemHeight));
+    const endIndex = $derived(Math.min(startIndex + visibleCount + 1, structures.length));
+    const visibleStructures = $derived(structures.slice(startIndex, endIndex));
+
+    // Offset for positioning
+    const offsetY = $derived(startIndex * itemHeight);
+
+    function handleScroll(e: Event) {
+        scrollTop = (e.target as HTMLDivElement).scrollTop;
+    }
+</script>
+
+<div class="virtual-list" style="height: {containerHeight}px" onscroll={handleScroll}>
+    <div class="virtual-spacer" style="height: {structures.length * itemHeight}px">
+        <div class="virtual-content" style="transform: translateY({offsetY}px)">
+            {#each visibleStructures as structure (structure.id)}
+                <div class="structure-item" style="height: {itemHeight}px">
+                    <!-- Structure content -->
+                    <slot {structure} />
+                </div>
+            {/each}
+        </div>
+    </div>
+</div>
+
+<style>
+    .virtual-list {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .virtual-spacer {
+        position: relative;
+    }
+
+    .virtual-content {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+    }
+
+    .structure-item {
+        border-bottom: 1px solid var(--surface-200);
+    }
+</style>
+```
 
 ---
 
