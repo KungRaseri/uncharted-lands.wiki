@@ -15,6 +15,7 @@ This document provides comprehensive testing procedures for ensuring WCAG 2.1 AA
 ## Keyboard Navigation Testing
 
 ### Overview
+
 All interactive elements must be accessible via keyboard alone, with logical tab order and clear focus indicators.
 
 ### Test Procedures
@@ -22,11 +23,13 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 #### 1. Tab Order Verification
 
 **Test Steps:**
+
 1. Navigate to Settlement Dashboard page
 2. Press `Tab` key repeatedly to move forward through all interactive elements
 3. Press `Shift+Tab` to move backward through elements
 
 **Expected Tab Order:**
+
 1. Skip-to-content link (visible on focus)
 2. Layout preset selector (if present)
 3. Quick Actions Bar buttons (left to right):
@@ -41,6 +44,7 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 5. Any footer/navigation elements
 
 **Pass Criteria:**
+
 - [ ] Tab order follows logical reading order
 - [ ] No keyboard traps (can tab out of all elements)
 - [ ] Focus never gets lost
@@ -49,6 +53,7 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 #### 2. Keyboard Shortcuts
 
 **Global Shortcuts:**
+
 - `B` - Open Build menu
 - `C` - Collect Resources
 - `U` - Open Upgrade menu
@@ -57,12 +62,14 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 - `M` - Toggle Map view
 
 **Test Steps:**
+
 1. Navigate to Settlement Dashboard
 2. Press each keyboard shortcut key
 3. Verify appropriate action triggers
 4. Ensure shortcuts work regardless of focus position (except when typing in inputs)
 
 **Pass Criteria:**
+
 - [ ] All shortcuts trigger correct actions
 - [ ] Shortcuts announce action to screen readers
 - [ ] Shortcuts do not conflict with browser shortcuts
@@ -71,11 +78,13 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 #### 3. Enter/Space Activation
 
 **Test Steps:**
+
 1. Tab to each button element
 2. Press `Enter` key
 3. Tab back and press `Space` key
 
 **Pass Criteria:**
+
 - [ ] Both `Enter` and `Space` activate buttons
 - [ ] Activation triggers same result as mouse click
 - [ ] Visual feedback provided on activation
@@ -83,10 +92,12 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 #### 4. Escape Key Behavior
 
 **Test Steps:**
+
 1. Open any modal/dropdown from dashboard
 2. Press `Escape` key
 
 **Pass Criteria:**
+
 - [ ] Modals/dropdowns close on Escape
 - [ ] Focus returns to triggering element
 - [ ] No content is lost
@@ -96,6 +107,7 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 ## Screen Reader Testing
 
 ### Supported Screen Readers
+
 - **NVDA** (Windows) - Primary
 - **JAWS** (Windows) - Secondary
 - **Narrator** (Windows) - Basic compatibility
@@ -103,6 +115,7 @@ All interactive elements must be accessible via keyboard alone, with logical tab
 ### NVDA Testing Procedures
 
 #### Setup
+
 1. Download NVDA from https://www.nvaccess.org/
 2. Install and restart computer
 3. Press `Ctrl+Alt+N` to start NVDA
@@ -222,12 +235,14 @@ Pass Criteria:
 JAWS testing follows similar procedures to NVDA with these key differences:
 
 **JAWS-Specific Commands:**
+
 - `Insert+F5` - List of forms
 - `Insert+F6` - List of headings
 - `Insert+F7` - List of links
 - `Insert+Ctrl+;` - List of buttons
 
 **Test Focus:**
+
 1. Verify all interactive elements appear in respective lists
 2. Test virtual buffer navigation
 3. Verify forms mode activates properly for inputs
@@ -238,6 +253,7 @@ JAWS testing follows similar procedures to NVDA with these key differences:
 ## Focus Indicator Verification
 
 ### WCAG 2.1 AA Requirements
+
 - **Minimum contrast ratio:** 3:1 against adjacent colors
 - **Visible focus indicator** on all interactive elements
 - **Persistent focus** - doesn't disappear during interaction
@@ -247,11 +263,13 @@ JAWS testing follows similar procedures to NVDA with these key differences:
 #### 1. Visual Focus Indicators
 
 **Test Steps:**
+
 1. Navigate with keyboard through all interactive elements
 2. Take screenshots of each focused element
 3. Use color picker to verify contrast
 
 **Elements to Test:**
+
 - Quick Actions buttons
 - Panel collapse/expand buttons
 - Links within panels
@@ -260,6 +278,7 @@ JAWS testing follows similar procedures to NVDA with these key differences:
 - Custom controls
 
 **Pass Criteria:**
+
 - [ ] All interactive elements have visible focus indicator
 - [ ] Focus indicator has 3:1 contrast with background
 - [ ] Focus indicator has 3:1 contrast with unfocused state
@@ -268,11 +287,13 @@ JAWS testing follows similar procedures to NVDA with these key differences:
 #### 2. Focus Indicator Measurement
 
 **Tools:**
+
 - Chrome DevTools Color Picker
 - WebAIM Contrast Checker (https://webaim.org/resources/contrastchecker/)
 - WCAG Color Contrast Analyzer
 
 **Measurement Process:**
+
 ```
 For each interactive element:
 
@@ -298,11 +319,13 @@ Pass/Fail: [✓/✗]
 #### 3. Focus Order Testing
 
 **Test Steps:**
+
 1. Tab through all elements
 2. Map actual focus order
 3. Compare to visual layout
 
 **Pass Criteria:**
+
 - [ ] Focus order matches visual layout
 - [ ] Focus order is logical (left-to-right, top-to-bottom)
 - [ ] No unexpected focus jumps
@@ -313,11 +336,13 @@ Pass/Fail: [✓/✗]
 ## Color Contrast Testing
 
 ### WCAG 2.1 AA Requirements
+
 - **Normal text:** 4.5:1 contrast ratio
 - **Large text (18pt+ or 14pt+ bold):** 3:1 contrast ratio
 - **UI components:** 3:1 contrast ratio
 
 ### Test Tools
+
 - Chrome DevTools Accessibility Panel
 - axe DevTools Extension
 - WAVE Browser Extension
@@ -328,6 +353,7 @@ Pass/Fail: [✓/✗]
 #### 1. Automated Scanning
 
 **Using axe DevTools:**
+
 ```
 1. Install axe DevTools extension
 2. Open Settlement Dashboard
@@ -338,6 +364,7 @@ Pass/Fail: [✓/✗]
 ```
 
 **Using WAVE:**
+
 ```
 1. Install WAVE extension
 2. Navigate to Settlement Dashboard
@@ -349,6 +376,7 @@ Pass/Fail: [✓/✗]
 #### 2. Manual Testing
 
 **Elements to Test:**
+
 - Panel headings
 - Body text within panels
 - Button labels
@@ -358,6 +386,7 @@ Pass/Fail: [✓/✗]
 - Success messages
 
 **Test Procedure:**
+
 ```
 For each text element:
 
@@ -381,6 +410,7 @@ For each text element:
 ## Touch Target Verification
 
 ### WCAG 2.1 AA Requirements
+
 - **Minimum touch target size:** 44x44 CSS pixels
 - **Adequate spacing** between targets
 
@@ -389,12 +419,14 @@ For each text element:
 #### 1. Touch Target Size
 
 **Elements to Measure:**
+
 - Quick Actions buttons
 - Panel collapse/expand buttons
 - Links
 - Form controls
 
 **Measurement Process:**
+
 ```
 Using Chrome DevTools:
 
@@ -416,10 +448,12 @@ Pass (≥44x44): [✓/✗]
 #### 2. Touch Target Spacing
 
 **Test Steps:**
+
 1. Measure distance between adjacent interactive elements
 2. Verify at least 8px spacing or elements ≥44x44px
 
 **Pass Criteria:**
+
 - [ ] All touch targets are ≥44x44px
 - [ ] Adequate spacing prevents mis-taps
 - [ ] Mobile view maintains target sizes
@@ -447,7 +481,7 @@ Pass (≥44x44): [✓/✗]
 ### Test on Multiple Viewports
 
 - [ ] Desktop (1920x1080) - All tests pass
-- [ ] Tablet (768x1024) - All tests pass  
+- [ ] Tablet (768x1024) - All tests pass
 - [ ] Mobile (375x667) - All tests pass
 - [ ] Mobile landscape (667x375) - All tests pass
 
@@ -470,6 +504,7 @@ When accessibility issues are found, document them using this template:
 [Detailed description of the issue]
 
 **Steps to Reproduce:**
+
 1. [Step 1]
 2. [Step 2]
 3. [etc]
@@ -492,6 +527,7 @@ When accessibility issues are found, document them using this template:
 ## Resources
 
 ### Testing Tools
+
 - **NVDA:** https://www.nvaccess.org/
 - **axe DevTools:** https://www.deque.com/axe/devtools/
 - **WAVE:** https://wave.webaim.org/extension/
@@ -499,6 +535,7 @@ When accessibility issues are found, document them using this template:
 - **WCAG Guidelines:** https://www.w3.org/WAI/WCAG21/quickref/
 
 ### Learning Resources
+
 - **WebAIM:** https://webaim.org/
 - **A11y Project:** https://www.a11yproject.com/
 - **MDN Accessibility:** https://developer.mozilla.org/en-US/docs/Web/Accessibility
@@ -514,16 +551,17 @@ The project includes automated accessibility tests using `@axe-core/playwright`:
 ```typescript
 // Example test in tests/e2e/accessibility.spec.ts
 test('Settlement Dashboard meets WCAG 2.1 AA', async ({ page }) => {
-  await page.goto('/settlement/123');
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-  
-  expect(results.violations).toEqual([]);
+	await page.goto('/settlement/123');
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+		.analyze();
+
+	expect(results.violations).toEqual([]);
 });
 ```
 
 Run accessibility tests:
+
 ```bash
 npm run test:a11y
 ```
