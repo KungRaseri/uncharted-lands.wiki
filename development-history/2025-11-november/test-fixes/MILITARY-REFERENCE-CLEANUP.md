@@ -19,6 +19,7 @@
 ## Philosophy Clarification
 
 ### ✅ What Uncharted Lands IS:
+
 - **Cooperative PvE** disaster survival game
 - **Defensive structures** for disaster mitigation (shelters, warning systems, reinforced buildings)
 - **Resource tools** (mining tools, construction tools, crafting tools)
@@ -27,6 +28,7 @@
 - **Strategic preparation** for disaster events
 
 ### ❌ What Uncharted Lands IS NOT:
+
 - **NOT** PvP combat or warfare
 - **NOT** military strategy game
 - **NOT** player-vs-player resource theft
@@ -34,14 +36,15 @@
 - **NOT** armed conflict between players
 
 ### Key Terminology Changes:
-| OLD (Military/PvP) | NEW (PvE Disaster Focus) |
-|-------------------|-------------------------|
-| Weapons | Tools, Equipment, Implements |
-| Combat | Disaster Response, Survival |
-| Defense (against players) | Disaster Mitigation, Protection |
-| Attack/Under Attack | Disaster Impact, Affected By |
-| Military structures | Disaster Defense Structures |
-| Fortification | Reinforcement, Structural Hardening |
+
+| OLD (Military/PvP)        | NEW (PvE Disaster Focus)            |
+| ------------------------- | ----------------------------------- |
+| Weapons                   | Tools, Equipment, Implements        |
+| Combat                    | Disaster Response, Survival         |
+| Defense (against players) | Disaster Mitigation, Protection     |
+| Attack/Under Attack       | Disaster Impact, Affected By        |
+| Military structures       | Disaster Defense Structures         |
+| Fortification             | Reinforcement, Structural Hardening |
 
 ---
 
@@ -54,8 +57,9 @@
 #### Change 1.1: Remove Warfare System Entry (Line 354)
 
 **OLD**:
+
 ```markdown
-| Warfare system          | ❌     | -                                            | Not implemented      |
+| Warfare system | ❌ | - | Not implemented |
 ```
 
 **NEW**: DELETE THIS LINE ENTIRELY
@@ -67,6 +71,7 @@
 #### Change 1.2: Update Multiplayer Section Header (Line 347)
 
 **OLD**:
+
 ```markdown
 ### 7. Multiplayer Features
 
@@ -84,20 +89,21 @@
 ```
 
 **NEW**:
+
 ```markdown
 ### 7. Multiplayer Features
 
-| Feature               | Status | Location                                     | Notes                |
-| --------------------- | ------ | -------------------------------------------- | -------------------- |
-| Socket.IO setup       | ✅     | `server/src/index.ts`                        | Full event system    |
-| Room-based worlds     | ✅     | `server/src/events/handlers.ts`              | World isolation      |
-| Real-time updates     | ✅     | `server/src/game/game-loop.ts`               | Broadcast to clients |
-| Player authentication | ✅     | `server/src/middleware/socket-middleware.ts` | Session-based        |
-| Trade system          | ❌     | -                                            | Not implemented      |
-| Alliance system       | ❌     | -                                            | Cooperative disaster response |
+| Feature               | Status | Location                                     | Notes                          |
+| --------------------- | ------ | -------------------------------------------- | ------------------------------ |
+| Socket.IO setup       | ✅     | `server/src/index.ts`                        | Full event system              |
+| Room-based worlds     | ✅     | `server/src/events/handlers.ts`              | World isolation                |
+| Real-time updates     | ✅     | `server/src/game/game-loop.ts`               | Broadcast to clients           |
+| Player authentication | ✅     | `server/src/middleware/socket-middleware.ts` | Session-based                  |
+| Trade system          | ❌     | -                                            | Not implemented                |
+| Alliance system       | ❌     | -                                            | Cooperative disaster response  |
 | Guild system          | ❌     | -                                            | Permanent player organizations |
-| Chat system           | ❌     | -                                            | Not implemented      |
-| Friend lists          | ❌     | -                                            | Not implemented      |
+| Chat system           | ❌     | -                                            | Not implemented                |
+| Friend lists          | ❌     | -                                            | Not implemented                |
 ```
 
 **Rationale**: Replace "Diplomacy system" and "Warfare system" with cooperative features that actually exist in the game design (Alliance system, Guild system).
@@ -111,13 +117,15 @@
 #### Change 2.1: Update Ore Resource Description (Line 104)
 
 **OLD**:
+
 ```markdown
-| **Ore**   | ⛏️   | Metallic minerals             | Tools, weapons, advanced structures | Uncommon |
+| **Ore** | ⛏️ | Metallic minerals | Tools, weapons, advanced structures | Uncommon |
 ```
 
 **NEW**:
+
 ```markdown
-| **Ore**   | ⛏️   | Metallic minerals             | Tools, equipment, advanced structures, disaster defense | Uncommon |
+| **Ore** | ⛏️ | Metallic minerals | Tools, equipment, advanced structures, disaster defense | Uncommon |
 ```
 
 **Rationale**: Remove "weapons" (military), replace with "equipment" and "disaster defense" (PvE focus).
@@ -127,13 +135,15 @@
 #### Change 2.2: Update Ore Resource Description (Second Instance, Line 4597)
 
 **OLD**:
+
 ```markdown
-| **Ore**  | ⛏️   | Metallic minerals | Tools, Weapons      | Uncommon |
+| **Ore** | ⛏️ | Metallic minerals | Tools, Weapons | Uncommon |
 ```
 
 **NEW**:
+
 ```markdown
-| **Ore**  | ⛏️   | Metallic minerals | Tools, Equipment, Disaster Defense Materials | Uncommon |
+| **Ore** | ⛏️ | Metallic minerals | Tools, Equipment, Disaster Defense Materials | Uncommon |
 ```
 
 **Rationale**: Same as Change 2.1 - remove "weapons", add disaster-focused uses.
@@ -143,6 +153,7 @@
 #### Change 2.3: Remove Population Combat Reference (Line 836)
 
 **OLD**:
+
 ```typescript
 ADVANCED_ACADEMY: {
   // ... (other fields)
@@ -156,6 +167,7 @@ ADVANCED_ACADEMY: {
 ```
 
 **NEW**:
+
 ```typescript
 ADVANCED_ACADEMY: {
   // ... (other fields)
@@ -168,7 +180,8 @@ ADVANCED_ACADEMY: {
 }
 ```
 
-**Rationale**: 
+**Rationale**:
+
 - Remove "populationCombat" (no PvP combat exists)
 - Replace with PvE-relevant drawback: slower disaster response and increased structural vulnerability
 - Maintains balance (academic settlements are weak in emergencies, not in combat)
@@ -178,6 +191,7 @@ ADVANCED_ACADEMY: {
 #### Change 2.4: Remove "Settlement Under Attack" References (Line 6178)
 
 **OLD**:
+
 ```typescript
 **🔴 Critical (Modal popup, blocks gameplay)**:
 
@@ -189,6 +203,7 @@ ADVANCED_ACADEMY: {
 ```
 
 **NEW**:
+
 ```typescript
 **🔴 Critical (Modal popup, blocks gameplay)**:
 
@@ -199,7 +214,8 @@ ADVANCED_ACADEMY: {
 - Population below 10
 ```
 
-**Rationale**: 
+**Rationale**:
+
 - Remove "Settlement under attack (future warfare)" - warfare doesn't exist
 - Replace with actual critical notification: world-scale disaster warnings (which DO exist in Phase 3)
 
@@ -208,13 +224,15 @@ ADVANCED_ACADEMY: {
 #### Change 2.5: Update Stone Resource Description (Line 103)
 
 **OLD**:
+
 ```markdown
-| **Stone** | 🪨   | Durable construction material | Advanced buildings, defenses        | Common   |
+| **Stone** | 🪨 | Durable construction material | Advanced buildings, defenses | Common |
 ```
 
 **NEW**:
+
 ```markdown
-| **Stone** | 🪨   | Durable construction material | Advanced buildings, disaster-resistant structures | Common   |
+| **Stone** | 🪨 | Durable construction material | Advanced buildings, disaster-resistant structures | Common |
 ```
 
 **Rationale**: "Defenses" is ambiguous (could imply military). Change to "disaster-resistant structures" for clarity.
@@ -227,7 +245,8 @@ ADVANCED_ACADEMY: {
 
 #### No Changes Required ✅
 
-**Audit Results**: 
+**Audit Results**:
+
 - Line 28: "Unlike traditional strategy games with PvP combat, our focus is on cooperative disaster survival" ✅ CORRECT
 - Line 40: "No PvP Combat - Purely cooperative gameplay" ✅ CORRECT
 - Line 106: "No warfare, no PvP combat, no resource theft" ✅ CORRECT
@@ -252,29 +271,29 @@ All 6 matches in GDD-HOME.md are **positive confirmations** of the PvE-only desi
 
 Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were audited:
 
-| Line | Context | PvE/PvP? | Action Required? |
-|------|---------|----------|------------------|
-| 103 | "Advanced buildings, defenses" (Stone resource) | Ambiguous | ✅ Change to "disaster-resistant structures" |
-| 257 | "Begin building reserves and defenses" | PvE (disaster prep) | ✅ No change needed |
-| 268 | "Have defenses for all disaster types" | PvE (disaster mitigation) | ✅ No change needed |
-| 269 | "Metrics: Disaster types covered, defensive structures built" | PvE (disaster structures) | ✅ No change needed |
-| 307 | "Defensive Structures Reduce Specific Disasters" | PvE (disaster mitigation) | ✅ No change needed |
-| 765 | "DEFENSIVE SPECIALIZATION" (Fortress) | PvE (disaster resistance) | ✅ No change needed |
-| 768 | "FORTIFICATION_TECH" (prerequisite) | PvE (structural hardening) | ✅ No change needed |
-| 770 | "type: 'DEFENSIVE'" (specialization category) | PvE (disaster focus) | ✅ No change needed |
-| 785 | "fortified construction" (building costs) | PvE (reinforced structures) | ✅ No change needed |
-| 862 | "cooperativeDefense: 'Settlements support each other during disasters'" | PvE (cooperative disaster aid) | ✅ No change needed |
-| 989 | "Disaster Preparedness (15%): Shelters, warnings, defenses" | PvE (disaster prep) | ✅ No change needed |
-| 1482 | "Tier 4: Disaster Defense (2-8 hours)" | PvE (disaster defense structures) | ✅ No change needed |
-| 1606 | "tech: 'FORTIFICATION_TECH'" (prerequisite) | PvE (structural hardening) | ✅ No change needed |
-| 1730 | "fortifiedSettlement" (damage calculation example) | PvE (disaster mitigation) | ✅ No change needed |
-| 2005 | "Tier 4 (Disaster Defense - 2-8 hours)" | PvE (disaster defense structures) | ✅ No change needed |
-| 2136 | "Mountain biome: Defense +20%" | PvE (disaster resistance bonus) | ✅ No change needed |
-| 2244 | "Reward: Ore+++, Defense bonus" | PvE (disaster resistance) | ✅ No change needed |
-| 2288 | "Toggle defensive structures (prepare for impact)" | PvE (disaster prep) | ✅ No change needed |
-| 2359 | "coordinatedDefense: 'Shared disaster warnings'" | PvE (cooperative disaster response) | ✅ No change needed |
-| 2398 | "simultaneousDefense: 'ALL settlements must prepare'" | PvE (world-scale disaster event) | ✅ No change needed |
-| 2401 | "cooperativeProjects: 'Joint defensive structures'" | PvE (disaster mitigation structures) | ✅ No change needed |
+| Line | Context                                                                 | PvE/PvP?                             | Action Required?                             |
+| ---- | ----------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------- |
+| 103  | "Advanced buildings, defenses" (Stone resource)                         | Ambiguous                            | ✅ Change to "disaster-resistant structures" |
+| 257  | "Begin building reserves and defenses"                                  | PvE (disaster prep)                  | ✅ No change needed                          |
+| 268  | "Have defenses for all disaster types"                                  | PvE (disaster mitigation)            | ✅ No change needed                          |
+| 269  | "Metrics: Disaster types covered, defensive structures built"           | PvE (disaster structures)            | ✅ No change needed                          |
+| 307  | "Defensive Structures Reduce Specific Disasters"                        | PvE (disaster mitigation)            | ✅ No change needed                          |
+| 765  | "DEFENSIVE SPECIALIZATION" (Fortress)                                   | PvE (disaster resistance)            | ✅ No change needed                          |
+| 768  | "FORTIFICATION_TECH" (prerequisite)                                     | PvE (structural hardening)           | ✅ No change needed                          |
+| 770  | "type: 'DEFENSIVE'" (specialization category)                           | PvE (disaster focus)                 | ✅ No change needed                          |
+| 785  | "fortified construction" (building costs)                               | PvE (reinforced structures)          | ✅ No change needed                          |
+| 862  | "cooperativeDefense: 'Settlements support each other during disasters'" | PvE (cooperative disaster aid)       | ✅ No change needed                          |
+| 989  | "Disaster Preparedness (15%): Shelters, warnings, defenses"             | PvE (disaster prep)                  | ✅ No change needed                          |
+| 1482 | "Tier 4: Disaster Defense (2-8 hours)"                                  | PvE (disaster defense structures)    | ✅ No change needed                          |
+| 1606 | "tech: 'FORTIFICATION_TECH'" (prerequisite)                             | PvE (structural hardening)           | ✅ No change needed                          |
+| 1730 | "fortifiedSettlement" (damage calculation example)                      | PvE (disaster mitigation)            | ✅ No change needed                          |
+| 2005 | "Tier 4 (Disaster Defense - 2-8 hours)"                                 | PvE (disaster defense structures)    | ✅ No change needed                          |
+| 2136 | "Mountain biome: Defense +20%"                                          | PvE (disaster resistance bonus)      | ✅ No change needed                          |
+| 2244 | "Reward: Ore+++, Defense bonus"                                         | PvE (disaster resistance)            | ✅ No change needed                          |
+| 2288 | "Toggle defensive structures (prepare for impact)"                      | PvE (disaster prep)                  | ✅ No change needed                          |
+| 2359 | "coordinatedDefense: 'Shared disaster warnings'"                        | PvE (cooperative disaster response)  | ✅ No change needed                          |
+| 2398 | "simultaneousDefense: 'ALL settlements must prepare'"                   | PvE (world-scale disaster event)     | ✅ No change needed                          |
+| 2401 | "cooperativeProjects: 'Joint defensive structures'"                     | PvE (disaster mitigation structures) | ✅ No change needed                          |
 
 **Conclusion**: **19 of 20 "defense" references are PvE-focused and correct**. Only 1 requires clarification (Change 2.5 above).
 
@@ -313,12 +332,14 @@ Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were
 ### Documentation Consistency Tests
 
 1. **Search for Military Terms**:
+
    ```powershell
    # Should return 0 results
    Select-String -Path "client/docs/game-design/*.md" -Pattern "\bweapon\b|\bwarfare\b|\bmilitary\b" -CaseSensitive:$false
    ```
 
 2. **Verify PvP Rejections**:
+
    ```powershell
    # Should return multiple results confirming "No PvP" design
    Select-String -Path "client/docs/game-design/*.md" -Pattern "no pvp|purely cooperative|pve|disaster survival" -CaseSensitive:$false
@@ -341,14 +362,18 @@ Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were
 ## FAQ: Design Philosophy
 
 ### Q: Why remove "weapons" terminology?
+
 **A**: "Weapons" implies player-vs-player combat. The game focuses on **tools** for resource extraction, crafting, and disaster mitigation. Ore is used for:
+
 - Mining picks and shovels (resource extraction)
 - Construction equipment (building structures)
 - Reinforcement materials (disaster-resistant structures)
 - Warning system components (seismology, meteorology stations)
 
 ### Q: Can players harm each other in any way?
+
 **A**: **No**. Uncharted Lands is purely cooperative. Players:
+
 - **Cannot** attack other players
 - **Cannot** steal resources
 - **Cannot** sabotage structures
@@ -359,7 +384,9 @@ Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were
 - **CAN** send emergency aid during disasters
 
 ### Q: What about "defense" terminology?
+
 **A**: "Defense" in Uncharted Lands always refers to **disaster mitigation**:
+
 - Emergency Shelters (protect population from casualties)
 - Storm Barriers (reduce flood/tsunami damage)
 - Seismic Foundations (reduce earthquake damage)
@@ -367,7 +394,9 @@ Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were
 - Relief Centers (post-disaster recovery)
 
 ### Q: Are there any competitive elements?
+
 **A**: Yes, but **non-hostile**:
+
 - Leaderboards (cosmetic rankings, no gameplay impact)
 - Achievements (personal milestones)
 - Reputation system (cooperative contributions tracked)
@@ -376,7 +405,9 @@ Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were
 **All competition is friendly and optional. Core gameplay is 100% cooperative.**
 
 ### Q: What happens to "populationCombat" stats?
+
 **A**: Replaced with **disaster-relevant population metrics**:
+
 - **Disaster Response Capability**: How quickly population can evacuate to shelters
 - **Emergency Preparedness**: Population training for disaster scenarios
 - **Resilience**: Population's ability to recover from trauma (happiness recovery rate)
@@ -389,21 +420,25 @@ Grep search found 20 "defense/defensive" references in GDD-Monolith.md. All were
 ### Why This Matters
 
 **1. Player Expectations**:
+
 - New players reading docs will understand the game is cooperative, not competitive
 - No confusion about "where the PvP is" or "when can I attack"
 - Clear messaging: work together or struggle alone
 
 **2. Design Consistency**:
+
 - All documentation reflects actual implemented gameplay
 - No vestigial references to systems that don't exist
 - Unified vision: disaster survival, not player conflict
 
 **3. Community Culture**:
+
 - Documentation sets tone for community interactions
 - Emphasizing cooperation attracts cooperative players
 - Avoiding military terminology reduces toxic competitive mindsets
 
 **4. Development Focus**:
+
 - Removes temptation to "add PvP later"
 - Keeps team aligned on core PvE vision
 - Prevents feature creep into warfare mechanics
@@ -423,13 +458,13 @@ After implementing all changes, the following should be true:
 
 ### ✅ Terminology Consistency
 
-| Concept | Correct Term | Incorrect Term |
-|---------|--------------|----------------|
-| Player interaction | Cooperation, Alliance, Trade | Warfare, Combat, Attack |
-| Resource uses | Tools, Equipment, Construction | Weapons, Armaments |
-| Disaster mitigation | Disaster Defense, Protection, Resilience | Military Defense, Fortifications (when ambiguous) |
-| Population stats | Disaster Response, Preparedness | Combat Capability, Fighting |
-| Structure purpose | Disaster Resistance, Structural Hardening | Military Defense, Fortification (when ambiguous) |
+| Concept             | Correct Term                              | Incorrect Term                                    |
+| ------------------- | ----------------------------------------- | ------------------------------------------------- |
+| Player interaction  | Cooperation, Alliance, Trade              | Warfare, Combat, Attack                           |
+| Resource uses       | Tools, Equipment, Construction            | Weapons, Armaments                                |
+| Disaster mitigation | Disaster Defense, Protection, Resilience  | Military Defense, Fortifications (when ambiguous) |
+| Population stats    | Disaster Response, Preparedness           | Combat Capability, Fighting                       |
+| Structure purpose   | Disaster Resistance, Structural Hardening | Military Defense, Fortification (when ambiguous)  |
 
 ### ✅ Player Experience Alignment
 
@@ -464,10 +499,12 @@ After implementing all changes, the following should be true:
 **Results**: 17 matches across 4 files
 
 ### GDD-Implementation-Tracker.md (2 matches)
+
 1. Line 354: `Warfare system          | ❌     | -                                            | Not implemented      |` ← REMOVE
 2. Line 361 (implied): Part of Multiplayer Features table ← UPDATE
 
 ### GDD-HOME.md (6 matches)
+
 1. Line 28: "Unlike traditional strategy games with PvP combat" ✅ CORRECT (rejecting PvP)
 2. Line 40: "No PvP Combat - Purely cooperative gameplay" ✅ CORRECT
 3. Line 43: "Disaster-Focused - Earthquakes, floods, droughts, plagues, storms" ✅ CORRECT
@@ -476,15 +513,17 @@ After implementing all changes, the following should be true:
 6. Line 165: "No pay-to-win: Monetization through cosmetics only" ✅ CORRECT
 
 ### GDD-Monolith.md (9 matches)
+
 1. Line 104: "Tools, weapons, advanced structures" ← CHANGE to "Tools, equipment, disaster defense"
 2. Line 836: "populationCombat: '-40% (scholars, not fighters)'" ← REMOVE, replace with disaster stats
 3. Line 4519: "No warfare, no PvP combat, pure cooperative disaster survival" ✅ CORRECT
 4. Line 4597: "Ore" for "Tools, Weapons" ← CHANGE to "Tools, Equipment"
 5. Line 6178: "Settlement under attack (future warfare)" ← REMOVE
 6. Line 6178 (second instance): Same as #5 ← REMOVE
-7-9. Lines 103, 257, 2136: "Defense/Defensive" references ← AUDITED, mostly correct (only line 103 needs clarification)
+   7-9. Lines 103, 257, 2136: "Defense/Defensive" references ← AUDITED, mostly correct (only line 103 needs clarification)
 
 ### AUDIT-GDD-Implementation-Status.md (0 matches)
+
 - No military/warfare references ✅ CLEAN
 
 ---

@@ -44,6 +44,7 @@ const activeConstructionCount = $derived(constructionStore.getActiveCount(settle
 ```
 
 **Benefits**:
+
 - ✅ Automatic reactivity via Svelte 5 `$derived`
 - ✅ No manual subscriptions needed
 - ✅ Real-time updates when stores change
@@ -54,46 +55,42 @@ const activeConstructionCount = $derived(constructionStore.getActiveCount(settle
 ### 3. Button Enhancements
 
 #### Alerts Button
+
 ```svelte
-<button
-  onclick={handleAlerts}
-  class="quick-action"
-  class:has-critical={criticalAlertCount > 0}
->
-  <span class="icon">⚠️</span>
-  <span class="label">Alerts</span>
-  {#if alertCount > 0}
-    <span class="badge" class:critical={criticalAlertCount > 0}>
-      {alertCount}
-    </span>
-  {/if}
+<button onclick={handleAlerts} class="quick-action" class:has-critical={criticalAlertCount > 0}>
+	<span class="icon">⚠️</span>
+	<span class="label">Alerts</span>
+	{#if alertCount > 0}
+		<span class="badge" class:critical={criticalAlertCount > 0}>
+			{alertCount}
+		</span>
+	{/if}
 </button>
 ```
 
 **Features**:
+
 - Badge shows total alert count when `alertCount > 0`
 - Red styling when critical alerts present (`criticalAlertCount > 0`)
 - Button pulses red when critical alerts exist (`.has-critical` class)
 - Keyboard shortcut: **A**
 
 #### Build Button (Enhanced)
+
 ```svelte
-<button
-  onclick={handleBuild}
-  disabled={!canBuild}
-  class="quick-action"
->
-  <span class="icon">🏗️</span>
-  <span class="label">Build</span>
-  {#if constructionQueueLength > 0}
-    <span class="badge">
-      {activeConstructionCount}/{constructionQueueLength}
-    </span>
-  {/if}
+<button onclick={handleBuild} disabled={!canBuild} class="quick-action">
+	<span class="icon">🏗️</span>
+	<span class="label">Build</span>
+	{#if constructionQueueLength > 0}
+		<span class="badge">
+			{activeConstructionCount}/{constructionQueueLength}
+		</span>
+	{/if}
 </button>
 ```
 
 **Features**:
+
 - Badge shows "active/total" format (e.g., "3/5" = 3 active, 5 total)
 - Displays when `constructionQueueLength > 0`
 - Updates in real-time as construction progresses
@@ -105,13 +102,18 @@ const activeConstructionCount = $derived(constructionStore.getActiveCount(settle
 
 ```css
 .quick-action.has-critical {
-  background: var(--error-500, #ef4444);
-  animation: pulse-critical 2s ease-in-out infinite;
+	background: var(--error-500, #ef4444);
+	animation: pulse-critical 2s ease-in-out infinite;
 }
 
 @keyframes pulse-critical {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.85; }
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.85;
+	}
 }
 ```
 
@@ -140,12 +142,14 @@ const activeConstructionCount = $derived(constructionStore.getActiveCount(settle
 **Socket.IO Events Handled** (via stores):
 
 **Alerts**:
+
 - `settlement-alert` → New alert added
 - `alert-dismissed` → Alert removed
 - `settlement-alerts` → Bulk update
 - `alert-cleared` → Alert resolved
 
 **Construction**:
+
 - `construction-started` → Project begins
 - `construction-progress` → Progress update
 - `construction-completed` → Project finishes
@@ -254,6 +258,7 @@ interface ConstructionProject {
 **QuickActionsBar.svelte** (276 lines total):
 
 **Script Section** (51 lines):
+
 - Imports: goto, alertsStore, constructionStore
 - Props: settlementId
 - State: buildMenuOpen, aidModalOpen, alertsModalOpen
@@ -261,12 +266,14 @@ interface ConstructionProject {
 - Handlers: handleBuild, handleCollect, handleUpgrade, handleRepair, handleAlerts
 
 **Template Section** (105 lines):
+
 - 5 action buttons with icons, labels, badges
 - Responsive grid layout
 - ARIA labels and keyboard shortcuts
 - Conditional badge rendering
 
 **Style Section** (120 lines):
+
 - Quick actions bar styling
 - Button states (hover, disabled, focus)
 - Badge styling (normal, critical)
@@ -282,16 +289,16 @@ interface ConstructionProject {
 These derived states still use placeholders until other stores are implemented:
 
 ```typescript
-const canBuild = $derived(true); 
+const canBuild = $derived(true);
 // TODO: settlementStore.hasAvailableResources(settlementId)
 
-const canUpgrade = $derived(true); 
+const canUpgrade = $derived(true);
 // TODO: structureStore.hasUpgradeableStructures(settlementId)
 
-const canRepair = $derived(false); 
+const canRepair = $derived(false);
 // TODO: structureStore.hasDamagedStructures(settlementId)
 
-const recentBuild = $derived(null as string | null); 
+const recentBuild = $derived(null as string | null);
 // TODO: structureStore.getMostRecentBuild(settlementId)
 ```
 
@@ -423,6 +430,7 @@ const recentBuild = $derived(null as string | null);
 ### Patterns Established
 
 1. **Store Integration Pattern**:
+
    ```typescript
    import { storeA } from '$lib/stores/game/storeA.svelte';
    const count = $derived(storeA.getCount(id));
@@ -450,12 +458,14 @@ const recentBuild = $derived(null as string | null);
 ## Project Status Update
 
 ### Before Phase 3
+
 - **Overall Progress**: ~75%
 - **Phase 1**: 100% ✅
 - **Phase 2**: 100% ✅
 - **Phase 3**: 0% ⏳
 
 ### After Phase 3
+
 - **Overall Progress**: ~93%
 - **Phase 1**: 100% ✅
 - **Phase 2**: 100% ✅
@@ -464,6 +474,7 @@ const recentBuild = $derived(null as string | null);
 - **Phase 5**: 0% ⏳ (performance)
 
 ### Remaining Work
+
 - **Phase 4**: Test scaffolds (8-12 hours)
 - **Phase 5**: Performance optimizations (6-8 hours)
 - **Total remaining**: 14-20 hours

@@ -44,34 +44,36 @@ grep -r "MobileBuildMenu" client/src/
 1. Remove broken import: `import { structures, type StructureType } from '$lib/game/structures';`
 2. Add API import: `import { fetchStructureMetadata, type StructureMetadata } from '$lib/api/structures';`
 3. Change from sync to async data loading:
+
    ```typescript
    // OLD (broken)
    const structuresByCategory = $derived.by(() => {
-     const categories: Record<string, typeof structures> = {};
-     for (const [key, structure] of Object.entries(structures)) {
-       // ...
-     }
+   	const categories: Record<string, typeof structures> = {};
+   	for (const [key, structure] of Object.entries(structures)) {
+   		// ...
+   	}
    });
-   
+
    // NEW (API-based)
    let structures = $state<StructureMetadata[]>([]);
    let loading = $state(true);
-   
+
    $effect(() => {
-     fetchStructureMetadata().then((data) => {
-       structures = data;
-       loading = false;
-     });
+   	fetchStructureMetadata().then((data) => {
+   		structures = data;
+   		loading = false;
+   	});
    });
-   
+
    const structuresByCategory = $derived.by(() => {
-     const categories: Record<string, StructureMetadata[]> = {};
-     for (const structure of structures) {
-       const category = structure.category || 'Other';
-       // ...
-     }
+   	const categories: Record<string, StructureMetadata[]> = {};
+   	for (const structure of structures) {
+   		const category = structure.category || 'Other';
+   		// ...
+   	}
    });
    ```
+
 4. Update template to handle loading state
 5. Adjust structure access patterns (array instead of object keyed by type)
 6. **Create integration with actual build API** (currently just logs and closes)
@@ -126,16 +128,19 @@ Update `PHASE-4-TEST-SCAFFOLDS.md`:
 ### Part 2: Component Unit Tests
 
 **2.1 BottomSheet.svelte.test.ts** ✅ COMPLETE
+
 - Tests: 10/10 passing
 - Coverage: Rendering, interactions, accessibility
 
 **2.2 MobileBuildMenu.svelte.test.ts** ❌ SKIPPED
+
 - Reason: Component has fatal import error (broken)
 - Status: Not used in production codebase
 - Action: Skip testing until component is fixed/integrated
 - Test file exists: Created but cannot run (import fails)
 
 **2.3 SettingsModal.svelte.test.ts** 📋 NEXT
+
 - Priority: High (move to this next)
 ```
 

@@ -11,6 +11,7 @@
 Database schema migration is **COMPLETE**. Plot table has been removed. Now updating 8 application files to work with the new Tile-based architecture.
 
 **Schema Change Summary**:
+
 ```
 BEFORE: Settlement → Plot → Tile
 AFTER:  Settlement → Tile (direct)
@@ -28,54 +29,57 @@ SettlementStructure AFTER:  tileId (FK to Tile) + slotPosition (0-4)
 **File**: `server/src/game/resource-calculator.ts` (638 lines)
 
 **Current Issues**:
+
 - Line 80: `import type { Plot, SettlementStructure }`
 - Line 135: `calculateProduction(plot: Plot, extractors, ...)`
 - Line 45: `calculateBaseProduction(plot: Plot, biomeEfficiency)`
 - Uses: `plot.baseProductionRate`, `plot.qualityMultiplier`, `plot[resourceType]`
 
 **Required Changes**:
+
 ```typescript
 // BEFORE
 import type { Plot, SettlementStructure } from '../db/schema.js';
 
 function calculateProduction(
-  plot: Plot,
-  extractors: StructureWithInfo[],
-  tickCount: number = 1,
-  biomeName?: string | null,
-  worldTemplateMultiplier: number = 1
+	plot: Plot,
+	extractors: StructureWithInfo[],
+	tickCount: number = 1,
+	biomeName?: string | null,
+	worldTemplateMultiplier: number = 1
 ): Resources {
-  const baseRate = plot.baseProductionRate || 1;
-  const quality = plot.qualityMultiplier || 1;
-  const plotResourceValue = plot[resourceType] || 0;
-  // ...
+	const baseRate = plot.baseProductionRate || 1;
+	const quality = plot.qualityMultiplier || 1;
+	const plotResourceValue = plot[resourceType] || 0;
+	// ...
 }
 
 // AFTER
 import type { Tile, SettlementStructure } from '../db/schema.js';
 
 function calculateProduction(
-  tile: Tile,
-  extractors: StructureWithInfo[],
-  tickCount: number = 1,
-  biomeName?: string | null,
-  worldTemplateMultiplier: number = 1
+	tile: Tile,
+	extractors: StructureWithInfo[],
+	tickCount: number = 1,
+	biomeName?: string | null,
+	worldTemplateMultiplier: number = 1
 ): Resources {
-  // Use tile quality fields (0-100 scale)
-  // For FOOD: tile.foodQuality
-  // For WATER: tile.waterQuality  
-  // For WOOD: tile.woodQuality
-  // For STONE: tile.stoneQuality
-  // For ORE: tile.oreQuality
-  
-  // Base production calculation using tile quality
-  const resourceQuality = tile[`${resourceType}Quality`] || 0;
-  const qualityMultiplier = resourceQuality / 100; // Convert 0-100 to 0-1
-  // ...
+	// Use tile quality fields (0-100 scale)
+	// For FOOD: tile.foodQuality
+	// For WATER: tile.waterQuality
+	// For WOOD: tile.woodQuality
+	// For STONE: tile.stoneQuality
+	// For ORE: tile.oreQuality
+
+	// Base production calculation using tile quality
+	const resourceQuality = tile[`${resourceType}Quality`] || 0;
+	const qualityMultiplier = resourceQuality / 100; // Convert 0-100 to 0-1
+	// ...
 }
 ```
 
 **Affected Functions**:
+
 - `calculateProduction(plot: Plot, ...)` → `calculateProduction(tile: Tile, ...)`
 - `calculateBaseProduction(plot: Plot, ...)` → `calculateBaseProduction(tile: Tile, ...)`
 - `calculateTimedProduction(plot: Plot, ...)` → `calculateTimedProduction(tile: Tile, ...)`
@@ -89,38 +93,39 @@ function calculateProduction(
 **File**: `server/src/game/game-loop.ts` (789 lines)
 
 **Current Issues**:
+
 - Line 282: `const { storage, plot, biome, world } = settlementData;`
 - Line 305: `const extractors = structureData.filter((row) => row.structure.plotId === plot.id ...)`
 - Line 360: `const baseProduction = calculateProduction(plot, extractors, ticksSinceUpdate, biome?.name, productionMultiplier);`
 
 **Required Changes**:
+
 ```typescript
 // Line 282: Change destructuring
 const { storage, tile, biome, world } = settlementData;
 
 // Line 305: Filter extractors by tileId (not plotId)
 const extractors = structureData
-  .filter(
-    (row) => row.structure.tileId === tile.id && row.structureDef?.category === 'EXTRACTOR'
-  )
-  .map((row) => ({
-    ...row.structure,
-    category: row.structureDef?.category,
-    extractorType: row.structureDef?.extractorType,
-    buildingType: row.structureDef?.buildingType,
-  }));
+	.filter((row) => row.structure.tileId === tile.id && row.structureDef?.category === 'EXTRACTOR')
+	.map((row) => ({
+		...row.structure,
+		category: row.structureDef?.category,
+		extractorType: row.structureDef?.extractorType,
+		buildingType: row.structureDef?.buildingType
+	}));
 
 // Line 360: Pass tile instead of plot
 const baseProduction = calculateProduction(
-  tile,
-  extractors,
-  ticksSinceUpdate,
-  biome?.name,
-  productionMultiplier
+	tile,
+	extractors,
+	ticksSinceUpdate,
+	biome?.name,
+	productionMultiplier
 );
 ```
 
 **Also Check**:
+
 - Line 276: Verify `getSettlementWithDetails` returns tile (not plot)
 
 **Priority**: **HIGHEST** (Core game loop)
@@ -132,59 +137,62 @@ const baseProduction = calculateProduction(
 **File**: `server/src/db/queries.ts` (433 lines)
 
 **Current Issues**:
+
 - Lines 95-113: `getSettlementWithDetails` still joins Plot table and returns `plot` field
 - Lines 106-107: `leftJoin(plots, eq(plots.tileId, tiles.id))` - **PLOT TABLE DOESN'T EXIST**
 
 **Required Changes**:
+
 ```typescript
 // BEFORE (Lines 95-113)
 export async function getSettlementWithDetails(settlementId: string) {
-  const [settlement] = await db
-    .select({
-      settlement: settlements,
-      storage: settlementStorage,
-      plot: plots,  // ❌ REMOVE THIS
-      biome: biomes,
-      world: worlds,
-    })
-    .from(settlements)
-    .leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
-    .leftJoin(tiles, eq(settlements.tileId, tiles.id))
-    .leftJoin(plots, eq(plots.tileId, tiles.id))  // ❌ REMOVE THIS LINE
-    .leftJoin(biomes, eq(tiles.biomeId, biomes.id))
-    .leftJoin(regions, eq(tiles.regionId, regions.id))
-    .leftJoin(worlds, eq(regions.worldId, worlds.id))
-    .where(eq(settlements.id, settlementId))
-    .limit(1);
+	const [settlement] = await db
+		.select({
+			settlement: settlements,
+			storage: settlementStorage,
+			plot: plots, // ❌ REMOVE THIS
+			biome: biomes,
+			world: worlds
+		})
+		.from(settlements)
+		.leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
+		.leftJoin(tiles, eq(settlements.tileId, tiles.id))
+		.leftJoin(plots, eq(plots.tileId, tiles.id)) // ❌ REMOVE THIS LINE
+		.leftJoin(biomes, eq(tiles.biomeId, biomes.id))
+		.leftJoin(regions, eq(tiles.regionId, regions.id))
+		.leftJoin(worlds, eq(regions.worldId, worlds.id))
+		.where(eq(settlements.id, settlementId))
+		.limit(1);
 
-  return settlement;
+	return settlement;
 }
 
 // AFTER
 export async function getSettlementWithDetails(settlementId: string) {
-  const [settlement] = await db
-    .select({
-      settlement: settlements,
-      storage: settlementStorage,
-      tile: tiles,  // ✅ ADD THIS (replace plot)
-      biome: biomes,
-      world: worlds,
-    })
-    .from(settlements)
-    .leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
-    .leftJoin(tiles, eq(settlements.tileId, tiles.id))
-    // ✅ REMOVED: leftJoin(plots, ...)
-    .leftJoin(biomes, eq(tiles.biomeId, biomes.id))
-    .leftJoin(regions, eq(tiles.regionId, regions.id))
-    .leftJoin(worlds, eq(regions.worldId, worlds.id))
-    .where(eq(settlements.id, settlementId))
-    .limit(1);
+	const [settlement] = await db
+		.select({
+			settlement: settlements,
+			storage: settlementStorage,
+			tile: tiles, // ✅ ADD THIS (replace plot)
+			biome: biomes,
+			world: worlds
+		})
+		.from(settlements)
+		.leftJoin(settlementStorage, eq(settlements.settlementStorageId, settlementStorage.id))
+		.leftJoin(tiles, eq(settlements.tileId, tiles.id))
+		// ✅ REMOVED: leftJoin(plots, ...)
+		.leftJoin(biomes, eq(tiles.biomeId, biomes.id))
+		.leftJoin(regions, eq(tiles.regionId, regions.id))
+		.leftJoin(worlds, eq(regions.worldId, worlds.id))
+		.where(eq(settlements.id, settlementId))
+		.limit(1);
 
-  return settlement;
+	return settlement;
 }
 ```
 
 **Additional Cleanup**:
+
 - Remove `import { plots }` if present
 - Search for any other Plot-related query functions
 
@@ -197,11 +205,13 @@ export async function getSettlementWithDetails(settlementId: string) {
 **File**: `server/src/api/routes/settlements.ts` (415 lines)
 
 **Current Issues**:
+
 - Lines 8-11: Imports `plots` table
 - Lines 230-280: Plot creation/claiming logic (entire section must be removed)
 - Line 280+: TENT structure created with `plotId: firstPlot.id`
 
 **Required Changes**:
+
 ```typescript
 // REMOVE Import (Line 11)
 import { plots } from '../../db/schema.js';
@@ -260,10 +270,12 @@ await db.insert(settlementStructures).values({
 **File**: `server/src/api/routes/structures.ts` (404 lines)
 
 **Current Issues**:
+
 - Line 6: Imports `plots` table
 - Lines 180-210: Extractor upgrade uses `structure.plotId`, queries Plot table
 
 **Required Changes**:
+
 ```typescript
 // REMOVE Import (Line 6)
 import { plots } from '../../db/index.js';
@@ -271,72 +283,75 @@ import { plots } from '../../db/index.js';
 // UPDATE Upgrade Logic (Lines 180-210)
 // BEFORE
 if (structure.structure?.category === 'EXTRACTOR' && structure.plotId) {
-  const plot = await db.query.plots.findFirst({
-    where: eq(plots.id, structure.plotId),
-    with: { tile: { with: { biome: true } } }
-  });
-  
-  if (plot?.resourceType && structure.structure.extractorType) {
-    // ... calculate new production rate
-    await db.update(plots).set({ baseProductionRate: newProductionRate })
-      .where(eq(plots.id, structure.plotId));
-  }
+	const plot = await db.query.plots.findFirst({
+		where: eq(plots.id, structure.plotId),
+		with: { tile: { with: { biome: true } } }
+	});
+
+	if (plot?.resourceType && structure.structure.extractorType) {
+		// ... calculate new production rate
+		await db
+			.update(plots)
+			.set({ baseProductionRate: newProductionRate })
+			.where(eq(plots.id, structure.plotId));
+	}
 }
 
 // AFTER
 if (structure.structure?.category === 'EXTRACTOR' && structure.tileId) {
-  const tile = await db.query.tiles.findFirst({
-    where: eq(tiles.id, structure.tileId),
-    with: { biome: true }
-  });
-  
-  // Production now calculated from tile quality directly
-  // No need to update tile (quality is intrinsic property)
-  // Just log the upgrade for monitoring
-  logger.info('[STRUCTURES] Extractor upgraded', {
-    structureId: structure.id,
-    tileId: structure.tileId,
-    newLevel: nextLevel,
-    extractorType: structure.structure.extractorType
-  });
+	const tile = await db.query.tiles.findFirst({
+		where: eq(tiles.id, structure.tileId),
+		with: { biome: true }
+	});
+
+	// Production now calculated from tile quality directly
+	// No need to update tile (quality is intrinsic property)
+	// Just log the upgrade for monitoring
+	logger.info('[STRUCTURES] Extractor upgraded', {
+		structureId: structure.id,
+		tileId: structure.tileId,
+		newLevel: nextLevel,
+		extractorType: structure.structure.extractorType
+	});
 }
 ```
 
 **ADD Slot Validation** (POST /create endpoint):
+
 ```typescript
 // Validate tileId and slotPosition in request body
 const { tileId, slotPosition } = req.body;
 
 // Validate tile exists and belongs to settlement
 const tile = await db.query.tiles.findFirst({
-  where: eq(tiles.id, tileId)
+	where: eq(tiles.id, tileId)
 });
 
 if (!tile) {
-  return res.status(404).json({ error: 'Tile not found' });
+	return res.status(404).json({ error: 'Tile not found' });
 }
 
 if (tile.settlementId !== structure.settlementId) {
-  return res.status(403).json({ error: 'Tile does not belong to settlement' });
+	return res.status(403).json({ error: 'Tile does not belong to settlement' });
 }
 
 // Validate slotPosition in range
 if (slotPosition < 0 || slotPosition >= tile.plotSlots) {
-  return res.status(400).json({ 
-    error: `slotPosition must be 0-${tile.plotSlots - 1}` 
-  });
+	return res.status(400).json({
+		error: `slotPosition must be 0-${tile.plotSlots - 1}`
+	});
 }
 
 // Check slot availability
 const existingStructure = await db.query.settlementStructures.findFirst({
-  where: and(
-    eq(settlementStructures.tileId, tileId),
-    eq(settlementStructures.slotPosition, slotPosition)
-  )
+	where: and(
+		eq(settlementStructures.tileId, tileId),
+		eq(settlementStructures.slotPosition, slotPosition)
+	)
 });
 
 if (existingStructure) {
-  return res.status(409).json({ error: 'Slot already occupied' });
+	return res.status(409).json({ error: 'Slot already occupied' });
 }
 ```
 
@@ -349,6 +364,7 @@ if (existingStructure) {
 **File**: `server/src/game/world-generator.ts`
 
 **Likely Issues**:
+
 - May have Plot creation logic when generating worlds
 - Should only create Tiles (no Plots)
 
@@ -361,10 +377,12 @@ if (existingStructure) {
 ### 7. ⏸️ **Frontend Components** - MEDIUM (UI polish)
 
 **Likely Locations**:
+
 - `client/src/lib/components/game/` - Settlement/structure display components
 - `client/src/routes/(protected)/game/` - Game pages
 
 **Required Changes**:
+
 - Display tile quality (0-100) instead of plot data
 - Show slot usage (e.g., "3/5 slots used on this tile")
 - Update any plot references to tile references
@@ -378,10 +396,12 @@ if (existingStructure) {
 ### 8. ⏸️ **Tests** - LOW (Validation, not blocking)
 
 **Files**:
+
 - `server/tests/` - Unit and integration tests
 - `client/tests/` - E2E tests
 
 **Required Changes**:
+
 - Update test fixtures: Remove Plot creation, use Tile instead
 - Update assertions: Check tileId + slotPosition (not plotId)
 - Fix failing tests after code changes
@@ -444,17 +464,20 @@ After Phase 2 complete:
 ## Risk Assessment
 
 **High Risk**:
+
 - Incorrect tile quality field mapping could break production
 - Missing slot validation could allow duplicate structures on same slot
 - Forgetting to update game-loop could cause production to fail
 
 **Mitigation**:
+
 - Test each file change individually
 - Keep Drizzle Studio open for visual verification
 - Use transactions for multi-step operations in settlements.ts
 - Add comprehensive validation in structures.ts
 
 **Rollback Plan**:
+
 - All changes are code-only (database already migrated)
 - Git revert if issues found
 - No database rollback needed

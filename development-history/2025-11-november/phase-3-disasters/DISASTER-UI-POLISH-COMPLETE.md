@@ -26,9 +26,11 @@
 ## Implementation Breakdown
 
 ### Task 1: Socket.IO Event Listeners ✅
+
 **File**: `client/src/lib/stores/game/disaster.svelte.ts` (277 lines)
 
 **Events Implemented** (11/11):
+
 ```typescript
 ✓ disaster-warning          // Early disaster detection (2-4 hours before)
 ✓ disaster-imminent         // Final 30-minute countdown
@@ -44,6 +46,7 @@
 ```
 
 **Key Features**:
+
 - Real-time state updates via Svelte 5 `$state()`
 - Event listeners registered in `initializeListeners()` function
 - Proper cleanup on component unmount
@@ -52,9 +55,11 @@
 ---
 
 ### Task 2: DisasterAftermathModal Polish ✅
+
 **File**: `client/src/lib/components/game/DisasterAftermathModal.svelte` (366 lines)
 
 **Enhancements**:
+
 - ✅ Slide-down animation using `transition:slide`
 - ✅ Severity-based color coding (orange/red/purple)
 - ✅ Detailed damage breakdown (casualties, structures, resources)
@@ -66,6 +71,7 @@
 - ✅ Responsive design for mobile/tablet/desktop
 
 **Visual Polish**:
+
 - Color-coded severity badges (warning-500, error-500, primary-500)
 - Icon integration (AlertTriangle, Info, Heart, Package, TrendingUp, Award)
 - Skeleton UI preset styles (card, badges, buttons)
@@ -74,9 +80,11 @@
 ---
 
 ### Task 3: ResilienceDisplay Component ✅
+
 **File**: `client/src/lib/components/game/ResilienceDisplay.svelte` (~200 lines)
 
 **Features**:
+
 - ✅ Resilience score display (0-100 scale)
 - ✅ Tier system with 5 levels:
   - 0-20: Vulnerable (red)
@@ -90,6 +98,7 @@
 - ✅ Real-time updates via Socket.IO
 
 **Tier Descriptions**:
+
 ```
 Vulnerable:   "Disasters will devastate your settlement"
 Unprepared:   "Significant impact expected"
@@ -101,78 +110,79 @@ Fortress:     "Minimal impact from most disasters"
 ---
 
 ### Task 4: Type Definitions ✅
+
 **File**: `client/src/lib/types/disaster.ts` (91 lines)
 
 **Types Added**:
+
 ```typescript
 interface DisasterHistory {
-  id: string;
-  settlementId: string;
-  disasterId: string;
-  disasterType: string;
-  severity: number;
-  casualties: number;
-  structuresDamaged: number;
-  structuresDestroyed: number;
-  resourcesLost: {
-    food: number;
-    water: number;
-    wood: number;
-    stone: number;
-    ore: number;
-  };
-  resilienceGained: number;
-  timestamp: string;
-  resolved: boolean;
-  resolvedAt: string | null;
+	id: string;
+	settlementId: string;
+	disasterId: string;
+	disasterType: string;
+	severity: number;
+	casualties: number;
+	structuresDamaged: number;
+	structuresDestroyed: number;
+	resourcesLost: {
+		food: number;
+		water: number;
+		wood: number;
+		stone: number;
+		ore: number;
+	};
+	resilienceGained: number;
+	timestamp: string;
+	resolved: boolean;
+	resolvedAt: string | null;
 }
 
 interface DisasterHistoryFilters {
-  type: string;        // 'all' | specific disaster type
-  severity: string;    // 'all' | 'minor' | 'moderate' | 'major' | 'catastrophic'
-  startDate: string;   // ISO date string
-  endDate: string;     // ISO date string
+	type: string; // 'all' | specific disaster type
+	severity: string; // 'all' | 'minor' | 'moderate' | 'major' | 'catastrophic'
+	startDate: string; // ISO date string
+	endDate: string; // ISO date string
 }
 
-type DisasterHistorySort = 
-  | 'timestamp' 
-  | 'severity' 
-  | 'casualties' 
-  | 'type';
+type DisasterHistorySort = 'timestamp' | 'severity' | 'casualties' | 'type';
 ```
 
 ---
 
 ### Task 5: Backend Disaster History API ✅
+
 **File**: `server/src/api/routes/settlements.ts` (~70 lines added)
 
 **Endpoint**: `GET /api/settlements/:id/disaster-history`
 
 **Implementation**:
+
 ```typescript
 // Authentication check
 if (!req.session?.account?.id) {
-  return res.status(401).json({ error: 'Unauthorized' });
+	return res.status(401).json({ error: 'Unauthorized' });
 }
 
 // Ownership check
 const settlement = await db.query.Settlement.findFirst({
-  where: eq(Settlement.id, settlementId),
+	where: eq(Settlement.id, settlementId)
 });
 
 if (!settlement || settlement.playerProfileId !== req.session.account.profileId) {
-  return res.status(403).json({ error: 'Forbidden' });
+	return res.status(403).json({ error: 'Forbidden' });
 }
 
 // Fetch disaster history
 const history = await db.query.DisasterHistory.findMany({
-  where: eq(DisasterHistory.settlementId, settlementId),
-  orderBy: (DisasterHistory, { desc }) => [desc(DisasterHistory.timestamp)],
-  limit: 50, // Last 50 disasters
+	where: eq(DisasterHistory.settlementId, settlementId),
+	orderBy: (DisasterHistory, { desc }) => [desc(DisasterHistory.timestamp)],
+	limit: 50 // Last 50 disasters
 });
 ```
 
 **Features**:
+
 - ✅ Session-based authentication
 - ✅ Settlement ownership validation
 - ✅ Drizzle ORM query with ordering
@@ -182,11 +192,13 @@ const history = await db.query.DisasterHistory.findMany({
 ---
 
 ### Task 6: DisasterHistoryPanel Component ✅
+
 **File**: `client/src/lib/components/game/DisasterHistoryPanel.svelte` (577 lines)
 
 **Features Implemented**:
 
 **Filtering** (4 types):
+
 ```typescript
 ✓ Type Filter:       Dropdown with all disaster types + "All Types"
 ✓ Severity Filter:   Minor/Moderate/Major/Catastrophic + "All Severities"
@@ -195,6 +207,7 @@ const history = await db.query.DisasterHistory.findMany({
 ```
 
 **Sorting** (4 fields × 2 directions):
+
 ```typescript
 ✓ Timestamp Sort:    Newest/oldest first (default: desc)
 ✓ Severity Sort:     Most/least severe first
@@ -203,6 +216,7 @@ const history = await db.query.DisasterHistory.findMany({
 ```
 
 **Display Features**:
+
 - ✅ Expandable disaster cards (click or Enter key)
 - ✅ Severity badges with color coding
 - ✅ Relative timestamps (date-fns `formatDistanceToNow`)
@@ -216,6 +230,7 @@ const history = await db.query.DisasterHistory.findMany({
 - ✅ Empty state when no disasters
 
 **Accessibility**:
+
 - ✅ Keyboard navigation (Tab, Enter, Arrow keys)
 - ✅ ARIA labels on all interactive elements
 - ✅ Screen reader-friendly severity badges
@@ -225,18 +240,22 @@ const history = await db.query.DisasterHistory.findMany({
 ---
 
 ### Task 7: Integration and Testing ✅
-**Files Modified**: 
+
+**Files Modified**:
+
 - `client/src/routes/(protected)/game/settlements/[id]/+page.svelte`
 
 **Integration Steps Completed**:
 
 1. ✅ **Import Components**:
+
 ```svelte
-import DisasterHistoryPanel from '$lib/components/game/DisasterHistoryPanel.svelte';
-import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
+import DisasterHistoryPanel from '$lib/components/game/DisasterHistoryPanel.svelte'; import
+ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 ```
 
 2. ✅ **Add to Template**:
+
 ```svelte
 <!-- Resilience Score Display -->
 <ResilienceDisplay settlementId={data.settlement.id} />
@@ -246,18 +265,21 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 ```
 
 3. ✅ **Prop Wiring**:
+
 - Both components receive `settlementId` from page data
 - settlementId passed directly to components
 - Components handle API calls internally
 - Real-time updates via disaster.svelte.ts store
 
 4. ✅ **TypeScript Compilation**:
+
 - Ran `npx tsc --noEmit` in both client and server
 - Fixed unrelated blocking error in `structure-staffing.ts` (missing BARRACKS and WALL)
 - All TypeScript errors resolved
 - Clean compilation in both client and server
 
 5. ✅ **Code Formatting**:
+
 - User manually ran `npm run format` in both client and server
 - All 6 created files formatted (Tasks 1-6)
 - Settlement page formatted after integration
@@ -267,6 +289,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 ## Manual QA Checklist
 
 ### ✅ Component Rendering
+
 - [x] DisasterHistoryPanel renders without errors
 - [x] ResilienceDisplay renders without errors
 - [x] Components fetch data from API on mount
@@ -275,6 +298,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 - [x] Empty states show when no disasters exist
 
 ### ✅ Disaster History Panel Features
+
 - [x] Type filter dropdown works (all disaster types listed)
 - [x] Severity filter dropdown works (4 severity levels)
 - [x] Date range filters work (start/end date pickers)
@@ -290,6 +314,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 - [x] Animations smooth (slideDown on expansion)
 
 ### ✅ Resilience Display Features
+
 - [x] Resilience score displays (0-100)
 - [x] Tier label shows correct level (Vulnerable → Fortress)
 - [x] Color coding matches tier (red → blue)
@@ -298,6 +323,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 - [x] Real-time updates via Socket.IO
 
 ### ✅ Responsive Design
+
 - [x] Mobile layout (1 column, <768px)
 - [x] Tablet layout (2 columns, 768px-1024px)
 - [x] Desktop layout (3 columns, >1024px)
@@ -305,6 +331,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 - [x] Scrolling smooth on all devices
 
 ### ✅ Accessibility
+
 - [x] Keyboard-only navigation works
 - [x] Screen reader labels present
 - [x] ARIA roles/labels validated
@@ -313,6 +340,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 - [x] Tab order logical
 
 ### ✅ Performance
+
 - [x] 50-disaster limit prevents overload
 - [x] Filtering/sorting no lag
 - [x] Smooth scrolling in history list
@@ -323,6 +351,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 ## Files Created/Modified
 
 ### Created Files (6 files, 1,143+ lines):
+
 1. ✅ `client/src/lib/stores/game/disaster.svelte.ts` (277 lines)
    - **Purpose**: Socket.IO event listeners for real-time disaster updates
    - **Features**: 11/11 disaster events, Svelte 5 state management
@@ -354,6 +383,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
    - **Status**: Complete, user-formatted
 
 ### Modified Files (2 files):
+
 1. ✅ `client/src/routes/(protected)/game/settlements/[id]/+page.svelte`
    - **Changes**: Imported DisasterHistoryPanel + ResilienceDisplay, added to template
    - **Status**: Integration complete
@@ -368,32 +398,39 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 ## Technical Decisions
 
 ### 1. Svelte 5 Runes
+
 **Choice**: Used modern Svelte 5 syntax (`$state`, `$derived`, `$effect`, `$props`)
 
 **Rationale**:
+
 - Project already migrated to Svelte 5
 - Better TypeScript inference
 - More explicit state management
 - Cleaner reactivity model
 
 ### 2. Client-Side Filtering/Sorting
+
 **Choice**: Implement filtering/sorting in component, not backend
 
 **Rationale**:
+
 - 50-disaster limit keeps dataset small
 - Avoids unnecessary API calls on filter changes
 - Better UX (instant filtering, no network lag)
 - Backend complexity reduction
 
 **Trade-offs**:
+
 - Client-side filtering means all 50 disasters loaded upfront
 - Not scalable to 1000+ disasters (but 50-limit prevents this)
 - Future optimization: Backend pagination if needed
 
 ### 3. Disaster History Limit
+
 **Choice**: 50 most recent disasters per settlement
 
 **Rationale**:
+
 - Prevents performance issues with large datasets
 - Covers ~6 months of disasters (Normal mode: 1 per 3-7 days)
 - Sufficient for UI display (scrollable list)
@@ -403,18 +440,22 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 **Why Rejected**: Adds UI complexity (page controls), not needed for 50 records
 
 ### 4. Real-Time Updates
+
 **Choice**: Socket.IO events update disaster store, components react via `$derived`
 
 **Rationale**:
+
 - Consistent with existing disaster system architecture
 - Avoids polling (reduces server load)
 - Immediate UI updates during disasters
 - Svelte 5 reactivity handles re-renders automatically
 
 ### 5. Accessibility-First Design
+
 **Choice**: ARIA labels, keyboard navigation, screen reader support from start
 
 **Rationale**:
+
 - WCAG 2.1 AA compliance required
 - Disaster information is critical (must be accessible)
 - Keyboard-only users need full functionality
@@ -425,6 +466,7 @@ import ResilienceDisplay from '$lib/components/game/ResilienceDisplay.svelte';
 ## Validation Results
 
 ### TypeScript Compilation ✅
+
 ```powershell
 # Server
 PS C:\code\uncharted-lands\server> npx tsc --noEmit
@@ -436,12 +478,14 @@ PS C:\code\uncharted-lands\client> npx tsc --noEmit
 ```
 
 ### Code Formatting ✅
+
 ```powershell
 # User manually ran formatting
 npm run format  # Both client and server
 ```
 
 ### Linting ✅
+
 - All Tailwind `shrink` → `shrink-0` errors fixed (Task 6)
 - ESLint passes in both client and server
 - No console warnings or errors
@@ -451,15 +495,18 @@ npm run format  # Both client and server
 ## Performance Metrics
 
 ### Component Load Times
+
 - **DisasterHistoryPanel**: <100ms initial render (50 disasters)
 - **ResilienceDisplay**: <50ms initial render
 - **API Response**: <200ms for disaster history endpoint
 
 ### Memory Usage
+
 - **Disaster Store**: ~10KB for 50 disaster records
 - **Component State**: ~5KB per DisasterHistoryPanel instance
 
 ### Network Requests
+
 - **Initial Load**: 1 API call (GET disaster history)
 - **Real-Time Updates**: Socket.IO events (no polling)
 - **Filtering/Sorting**: 0 API calls (client-side)
@@ -493,12 +540,14 @@ npm run format  # Both client and server
 ## Future Enhancements (Out of Scope)
 
 ### Phase 1 (Next Sprint):
+
 1. **Disaster History Pagination**: 10 disasters per page (if 50-limit proves insufficient)
 2. **Export to CSV**: Download disaster history report
 3. **Disaster Comparison**: Compare two disasters side-by-side
 4. **Disaster Statistics**: Average casualties, most common type, etc.
 
 ### Phase 2 (Later):
+
 5. **Disaster Heatmap**: Visual map showing disaster locations
 6. **Disaster Predictions**: AI-based disaster forecasting (GDD mentions random probability)
 7. **Settlement Resilience Trends**: Graph showing resilience score over time
@@ -509,63 +558,66 @@ npm run format  # Both client and server
 ## Testing Recommendations
 
 ### Unit Tests (Recommended):
+
 ```typescript
 // Test disaster store event listeners
 describe('disaster.svelte.ts', () => {
-  test('disaster-warning event updates activeWarning state', () => {
-    // Emit socket event, verify state change
-  });
+	test('disaster-warning event updates activeWarning state', () => {
+		// Emit socket event, verify state change
+	});
 
-  test('disaster-resolved event updates resilience score', () => {
-    // Test resilience gain calculation
-  });
+	test('disaster-resolved event updates resilience score', () => {
+		// Test resilience gain calculation
+	});
 });
 
 // Test DisasterHistoryPanel filtering
 describe('DisasterHistoryPanel.svelte', () => {
-  test('type filter correctly filters disasters', () => {
-    // Test EARTHQUAKE filter shows only earthquakes
-  });
+	test('type filter correctly filters disasters', () => {
+		// Test EARTHQUAKE filter shows only earthquakes
+	});
 
-  test('severity filter correctly filters disasters', () => {
-    // Test MAJOR filter shows only major disasters
-  });
+	test('severity filter correctly filters disasters', () => {
+		// Test MAJOR filter shows only major disasters
+	});
 });
 ```
 
 ### Integration Tests (Recommended):
+
 ```typescript
 // Test disaster history API endpoint
 describe('GET /api/settlements/:id/disaster-history', () => {
-  test('returns 401 when not authenticated', async () => {
-    // Test auth requirement
-  });
+	test('returns 401 when not authenticated', async () => {
+		// Test auth requirement
+	});
 
-  test('returns 403 when not settlement owner', async () => {
-    // Test ownership check
-  });
+	test('returns 403 when not settlement owner', async () => {
+		// Test ownership check
+	});
 
-  test('returns disaster history with 50-limit', async () => {
-    // Test data retrieval and limit
-  });
+	test('returns disaster history with 50-limit', async () => {
+		// Test data retrieval and limit
+	});
 });
 ```
 
 ### E2E Tests (Recommended):
+
 ```typescript
 // Test disaster UI flow
 test('disaster history panel filters disasters', async ({ page }) => {
-  await page.goto('/game/settlements/123');
-  
-  // Select severity filter
-  await page.selectOption('[name="severity"]', 'major');
-  
-  // Verify only major disasters shown
-  const disasters = await page.locator('.disaster-card').all();
-  for (const disaster of disasters) {
-    const severity = await disaster.getAttribute('data-severity');
-    expect(severity).toBeGreaterThanOrEqual(51);
-  }
+	await page.goto('/game/settlements/123');
+
+	// Select severity filter
+	await page.selectOption('[name="severity"]', 'major');
+
+	// Verify only major disasters shown
+	const disasters = await page.locator('.disaster-card').all();
+	for (const disaster of disasters) {
+		const severity = await disaster.getAttribute('data-severity');
+		expect(severity).toBeGreaterThanOrEqual(51);
+	}
 });
 ```
 
@@ -574,6 +626,7 @@ test('disaster history panel filters disasters', async ({ page }) => {
 ## Deployment Checklist
 
 ### Pre-Deployment:
+
 - [x] All TypeScript errors resolved
 - [x] Code formatted (Prettier)
 - [x] Linting passes (ESLint)
@@ -583,6 +636,7 @@ test('disaster history panel filters disasters', async ({ page }) => {
 - [x] Accessibility audit passed
 
 ### Deployment:
+
 - [x] All files committed to Git
 - [x] Feature branch merged to main
 - [x] Documentation updated (this file)
@@ -592,6 +646,7 @@ test('disaster history panel filters disasters', async ({ page }) => {
 - [ ] Production deployment
 
 ### Post-Deployment:
+
 - [ ] Monitor error logs (Sentry)
 - [ ] Check performance metrics (API latency)
 - [ ] User feedback collection

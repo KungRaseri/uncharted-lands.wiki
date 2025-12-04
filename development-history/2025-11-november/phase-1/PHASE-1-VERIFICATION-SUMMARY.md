@@ -7,13 +7,13 @@
 
 ## Quick Status
 
-| Metric | Result |
-|--------|--------|
-| **Database Migration** | ✅ COMPLETE |
-| **Phase 1 Core Files** | ✅ 5/5 UPDATED |
-| **TypeScript Compilation** | ❌ FAILING (35 errors) |
-| **Additional Files Found** | ❌ 6 files require updates |
-| **Frontend Impact** | ✅ NONE (no /api/plots usage) |
+| Metric                     | Result                        |
+| -------------------------- | ----------------------------- |
+| **Database Migration**     | ✅ COMPLETE                   |
+| **Phase 1 Core Files**     | ✅ 5/5 UPDATED                |
+| **TypeScript Compilation** | ❌ FAILING (35 errors)        |
+| **Additional Files Found** | ❌ 6 files require updates    |
+| **Frontend Impact**        | ✅ NONE (no /api/plots usage) |
 
 ---
 
@@ -24,8 +24,9 @@
 **Verification Result**: Phase 1 is **NOT complete**.
 
 The 5 critical files from Phase 1 were successfully updated:
+
 1. ✅ queries.ts
-2. ✅ resource-calculator.ts  
+2. ✅ resource-calculator.ts
 3. ✅ game-loop.ts
 4. ✅ settlements.ts
 5. ✅ structures.ts
@@ -40,7 +41,7 @@ The Plot table was successfully removed from the database schema. This broke imp
 
 ```
 ❌ geography.ts - Line 9 imports plots
-❌ worlds.ts - Line 10 imports plots  
+❌ worlds.ts - Line 10 imports plots
 ❌ world-creator.ts - Line 25 imports plots
 ❌ plots.ts - Entire 580-line file is Plot-based API
 ❌ events/handlers.ts - Line 509 accesses settlementData.plot
@@ -65,23 +66,28 @@ Plus schema type errors and other issues.
 ### Quick Fixes (60 min total)
 
 **1. Remove plots imports** (15 min)
+
 - geography.ts line 9
-- worlds.ts line 10  
+- worlds.ts line 10
 - world-creator.ts line 25
 - index.ts line 17
 
 **2. Fix events/handlers.ts** (5 min)
+
 - Line 509: Change `settlementData.plot` → `settlementData.tile`
 
 **3. Delete plots.ts** (5 min)
+
 - Remove file (frontend doesn't use it)
 - Remove router registration from index.ts
 
 **4. Fix schema.ts type errors** (15 min)
+
 - Add explicit type annotations (circular references)
 - Remove unused @ts-expect-error directives
 
 **5. Fix other type errors** (20 min)
+
 - construction-queue-processor.ts: Fix insert statement
 - disaster-damage-calculator.ts: Fix structure property access
 
@@ -98,6 +104,7 @@ npm run dev    # Should start
 ## Detailed Report
 
 See **PHASE-1-STATUS-REPORT.md** for:
+
 - Complete error breakdown
 - Code snippets for all fixes
 - Risk assessment

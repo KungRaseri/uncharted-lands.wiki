@@ -11,6 +11,7 @@
 The server-side Plot to Tile migration is complete. The client-side code still references Plot types and expects Plot data that no longer exists. This plan details all client-side updates needed.
 
 **Key Changes**:
+
 ```
 BEFORE: Components use PlotWithRelations with plot.food, plot.water, etc.
 AFTER:  Components use TileWithRelations with tile.foodQuality, tile.waterQuality, etc.
@@ -18,7 +19,7 @@ AFTER:  Components use TileWithRelations with tile.foodQuality, tile.waterQualit
 BEFORE: Settlement has plotId field
 AFTER:  Settlement has tileId field
 
-BEFORE: Structure has plotId field  
+BEFORE: Structure has plotId field
 AFTER:  Structure has tileId + slotPosition fields
 ```
 
@@ -77,8 +78,9 @@ export interface CreatePlotRequest {
 ```
 
 **Also Update**:
+
 - **Line 60**: Remove `plots?: CreatePlotRequest[];` from `CreateWorldRequest`
-- **Line 122**: Remove `plots?: Plot[];` from `TileWithRelations`  
+- **Line 122**: Remove `plots?: Plot[];` from `TileWithRelations`
 - **Line 125**: Remove `Plots?: Plot[];` from `TileWithRelations`
 - **Line 335**: Remove `plots: number;` from `DashboardStats.counts`
 
@@ -126,6 +128,7 @@ export interface TileWithRelations extends TileBase {
 ```
 
 **Keep TileBase** (Lines 68-90) - Already has correct fields:
+
 ```typescript
 export interface TileBase {
 	id: string;
@@ -142,11 +145,12 @@ export interface TileBase {
 	oreQuality: number;
 	specialResource?: string | null;
 	settlementId?: string | null;
-	plotSlots: number;  // ✅ This is correct
+	plotSlots: number; // ✅ This is correct
 }
 ```
 
 **Update TileWithRelations** (Replace lines 96-102):
+
 ```typescript
 export interface TileWithRelations extends TileBase {
 	biome?: Biome;
@@ -190,7 +194,11 @@ export interface TileWithRelations extends TileBase {
 		onClose: () => void;
 		// ❌ OLD: (plotId: string, extractorType: string)
 		// ✅ NEW: (tileId: string, slotPosition: number, extractorType: string)
-		onBuildExtractor: (tileId: string, slotPosition: number, extractorType: string) => Promise<void>;
+		onBuildExtractor: (
+			tileId: string,
+			slotPosition: number,
+			extractorType: string
+		) => Promise<void>;
 	} = $props();
 
 	// ✅ ADD: Track which slot position to use
@@ -288,6 +296,7 @@ export interface TileWithRelations extends TileBase {
 ```
 
 **Summary of Changes**:
+
 - Import `TileWithRelations` instead of `PlotWithRelations`
 - Rename prop `plot` → `tile`
 - Change callback signature to include `slotPosition`
@@ -301,7 +310,8 @@ export interface TileWithRelations extends TileBase {
 
 **File**: `client/src/routes/(protected)/game/settlements/+page.svelte`
 
-**Current Issue**: 
+**Current Issue**:
+
 - **Line 149**: Displays `settlement.plotId`
 - **Line 273**: Displays `settlement.plotId`
 
@@ -327,7 +337,8 @@ export interface TileWithRelations extends TileBase {
 
 **File**: `client/src/routes/(protected)/game/settlements/[id]/+page.svelte`
 
-**Current Issue**: 
+**Current Issue**:
+
 - **Lines 299-376**: "Plot Resources" section accesses `data.settlement.plot.*`
 
 **Required Changes**:
@@ -365,6 +376,7 @@ export interface TileWithRelations extends TileBase {
 ```
 
 **Also Update Server Load Function** (`+page.server.ts`):
+
 ```typescript
 // Ensure the load function fetches tile data with settlement
 export const load: PageServerLoad = async ({ params, locals, cookies }) => {
@@ -394,6 +406,7 @@ export const load: PageServerLoad = async ({ params, locals, cookies }) => {
 **File**: `client/src/routes/(protected)/game/map/+page.svelte`
 
 **Current Issue**:
+
 - **Line 5**: Imports `Plot` type
 - **Lines 137-145**: Calculates "settled plots" count
 
@@ -445,7 +458,8 @@ export const load: PageServerLoad = async ({ params, locals, cookies }) => {
 
 **File**: `client/src/routes/introduction/+page.svelte`
 
-**Current Issue**: 
+**Current Issue**:
+
 - **Line 108**: Marketing text mentions "plot's energy"
 
 **Optional Change** (Low priority - just text):
@@ -491,13 +505,14 @@ This is good - client wasn't calling the plot endpoints that were removed from s
 **No changes needed** - Settlement creation already handled server-side. Client just needs to ensure it sends `tileId` (not `plotId`).
 
 **Verify** in `settlements/+page.svelte` or wherever settlement creation happens:
+
 ```typescript
 // ✅ Should already be like this
 const response = await fetch('/api/settlements', {
 	method: 'POST',
 	body: JSON.stringify({
 		name: settlementName,
-		tileId: selectedTile.id  // ✅ Correct
+		tileId: selectedTile.id // ✅ Correct
 	})
 });
 ```
@@ -509,23 +524,27 @@ const response = await fetch('/api/settlements', {
 After all client changes:
 
 ### Type Safety
+
 - [ ] TypeScript compiles (`npm run build` in client/)
 - [ ] No `Plot` type references remain (except in comments/docs)
 - [ ] All `TileWithRelations` uses have correct property access
 
 ### UI Display
+
 - [ ] Settlement list shows `tileId` (not `plotId`)
 - [ ] Settlement detail shows tile quality percentages (not plot values 0-10)
 - [ ] Map shows "Settled Tiles" count (not "Settled Plots")
 - [ ] Tile quality displayed as 0-100% (not 0-10)
 
 ### Extractor Building
+
 - [ ] ExtractorBuildModal opens without errors
 - [ ] Shows tile quality fields correctly
 - [ ] Build button calls API with `tileId` + `slotPosition`
 - [ ] Slot usage displayed (e.g., "Slot 2 of 5")
 
 ### E2E Tests
+
 - [ ] Settlement creation flow works
 - [ ] Settlement detail page loads
 - [ ] Extractor building flow works
@@ -536,6 +555,7 @@ After all client changes:
 ## Execution Order
 
 ### Step 1: Update Type Definitions (15 min)
+
 ```powershell
 # 1. Update client/src/lib/types/api.ts
 #    - Remove Plot types (lines 139-178)
@@ -550,6 +570,7 @@ After all client changes:
 ```
 
 ### Step 2: Update ExtractorBuildModal (30 min)
+
 ```powershell
 # 1. Update imports (TileWithRelations)
 # 2. Rename plot → tile
@@ -560,6 +581,7 @@ After all client changes:
 ```
 
 ### Step 3: Update Settlement Pages (15 min)
+
 ```powershell
 # 1. Update settlements/+page.svelte (plotId → tileId)
 # 2. Update settlements/[id]/+page.svelte (plot → tile)
@@ -567,11 +589,13 @@ After all client changes:
 ```
 
 ### Step 4: Update Introduction Page (5 min)
+
 ```powershell
 # Optional cosmetic change
 ```
 
 ### Step 5: Test & Validate (30 min)
+
 ```powershell
 cd client
 npm run build  # TypeScript compilation
@@ -596,16 +620,19 @@ npm run dev    # Manual testing
 ## Risk Assessment
 
 **Low Risk**:
+
 - Client changes are isolated (no database impact)
 - Type system will catch errors
 - Easy to rollback (git revert)
 
 **Potential Issues**:
+
 - ExtractorBuildModal callback signature change may affect parent components
 - Settlement detail page may need server-side load function update
 - Tile quality fields (0-100) display differently than plot values (0-10)
 
 **Mitigation**:
+
 - Test compilation after each file change
 - Verify parent components calling ExtractorBuildModal
 - Update server load functions to return tile data
@@ -616,6 +643,7 @@ npm run dev    # Manual testing
 ## Rollback Plan
 
 If issues encountered:
+
 ```powershell
 git checkout client/src/lib/types/api.ts
 git checkout client/src/lib/types/game.ts
@@ -629,16 +657,19 @@ git checkout client/src/routes/(protected)/game/map/+page.svelte
 ## Summary
 
 **Client Changes Required**:
+
 - ✅ Remove Plot type definitions (2 files)
 - ✅ Update 1 component (ExtractorBuildModal)
 - ✅ Update 3 pages (settlements list, detail, map)
 - ✅ Update display text (plot → tile, show quality %)
 
 **No API Changes Needed**:
+
 - ✅ Client doesn't call `/api/plots` endpoints
 - ✅ Settlement creation already uses tileId
 
 **Testing Focus**:
+
 - ✅ Type safety (compilation)
 - ✅ UI display (tile quality, slot usage)
 - ✅ Extractor building flow

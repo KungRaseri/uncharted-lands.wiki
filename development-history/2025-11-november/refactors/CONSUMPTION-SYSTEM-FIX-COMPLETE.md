@@ -162,14 +162,13 @@ STRUCTURE: {
  * Verifies consumption rates match GDD Section 6.4 within 0.01% tolerance
  */
 export function verifyConsumptionRates(): boolean {
-  // Validates:
-  // - 18 food per person per hour
-  // - 36 water per person per hour
-  // - 3.6 wood per structure per hour
-  // - 1.8 stone per structure per hour
-  // - 0.9 ore per structure per hour
-  
-  // Tolerance: 0.01% (0.0001)
+	// Validates:
+	// - 18 food per person per hour
+	// - 36 water per person per hour
+	// - 3.6 wood per structure per hour
+	// - 1.8 stone per structure per hour
+	// - 0.9 ore per structure per hour
+	// Tolerance: 0.01% (0.0001)
 }
 ```
 

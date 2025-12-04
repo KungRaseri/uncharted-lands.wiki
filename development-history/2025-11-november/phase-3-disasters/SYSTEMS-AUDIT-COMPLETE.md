@@ -39,7 +39,7 @@
 
 5. **Future Features (Phase 4-5)**: 0% implemented
    - Trading: No TradeOffer table
-   - Diplomacy: No PlayerRelationship table  
+   - Diplomacy: No PlayerRelationship table
    - Research: No Technology/ResearchProgress tables
 
 ---
@@ -116,37 +116,23 @@
 **Core (6)**:
 
 1. ✅ accounts
-2. ✅ profiles  
+2. ✅ profiles
 3. ✅ servers
 4. ✅ profileServerData
 5. ✅ worlds
 6. ✅ structures
 
-**World Generation (3)**:
-7. ✅ regions
-8. ✅ biomes
-9. ✅ tiles
+**World Generation (3)**: 7. ✅ regions 8. ✅ biomes 9. ✅ tiles
 
-**Settlement (4)**:
-10. ✅ settlements
-11. ✅ settlementStorage
-12. ✅ settlementPopulation
-13. ✅ settlementStructures
+**Settlement (4)**: 10. ✅ settlements 11. ✅ settlementStorage 12. ✅ settlementPopulation 13. ✅ settlementStructures
 
-**Structure (3)**:
-14. ✅ structureRequirements
-15. ✅ structurePrerequisites
-16. ✅ structureModifiers
+**Structure (3)**: 14. ✅ structureRequirements 15. ✅ structurePrerequisites 16. ✅ structureModifiers
 
-**Disaster (2)**:
-17. ✅ disasterEvents
-18. ✅ disasterHistory
+**Disaster (2)**: 17. ✅ disasterEvents 18. ✅ disasterHistory
 
-**Construction (1)**:
-19. ✅ constructionQueue
+**Construction (1)**: 19. ✅ constructionQueue
 
-**Resource (1)**:
-20. ✅ resources
+**Resource (1)**: 20. ✅ resources
 
 **Remaining Work**:
 
@@ -523,7 +509,10 @@ constructionQueue table (line 810):
 
    ```typescript
    export const settlementTypeEnum = pgEnum('SettlementType', [
-     'OUTPOST', 'VILLAGE', 'TOWN', 'CITY'
+   	'OUTPOST',
+   	'VILLAGE',
+   	'TOWN',
+   	'CITY'
    ]);
    ```
 
@@ -572,7 +561,7 @@ constructionQueue table (line 810):
 - ❌ No TradeOffer table in schema.ts
 - ✅ MARKETPLACE structure exists (for construction queue)
 - ✅ TRADE_CARAVAN_STATION structure exists (for construction queue)
-- ❌ No trade logic in server/src/game/*.ts
+- ❌ No trade logic in server/src/game/\*.ts
 - ❌ No trade API endpoints in server/src/api/routes/
 
 **Remaining Work**: Full implementation (2-3 weeks)
@@ -607,7 +596,7 @@ constructionQueue table (line 810):
   - Comment: "Phase 4: Will implement NPC relationship tracking"
   - Currently returns 0 (no NPC relations implemented)
 - ✅ ALLIANCE_PAVILION structure exists (for construction queue)
-- ❌ No diplomacy logic in server/src/game/*.ts
+- ❌ No diplomacy logic in server/src/game/\*.ts
 - ❌ No diplomacy API endpoints
 
 **Remaining Work**: Full implementation (2-3 weeks)
@@ -636,7 +625,7 @@ constructionQueue table (line 810):
 
 - ❌ No Technology or ResearchProgress tables in schema.ts
 - ✅ RESEARCH_LAB structure exists (for construction queue, 1.5 hour build time)
-- ❌ No tech tree logic in server/src/game/*.ts
+- ❌ No tech tree logic in server/src/game/\*.ts
 - ❌ No research API endpoints
 
 **Remaining Work**: Full implementation (2-3 weeks)
@@ -674,17 +663,17 @@ constructionQueue table (line 810):
 
 ### Current Documentation Claims
 
-| Document | Section | Claimed Status | Actual Status | Gap |
-|----------|---------|---------------|---------------|-----|
-| AUDIT-GDD-Implementation-Status.md | Disaster System Frontend | 0% | 70-80% | -70% |
-| AUDIT-GDD-Implementation-Status.md | Overall Completion | 45-50% | 85-90% | -40% |
-| GDD-Implementation-Tracker.md | Construction Queue | Incomplete | Backend 100% | Major |
-| GDD-Implementation-Tracker.md | Construction Queue | Incomplete | Frontend 0% | Accurate |
-| GDD-Implementation-Tracker.md | Disaster Tables | Missing | 100% implemented | Major |
-| GDD-Implementation-Tracker.md | Special Resources | Not mentioned | 60% implemented | Moderate |
-| GDD-Implementation-Tracker.md | Settlement Types | Assumed implemented | 0% implemented | Major |
-| GDD-Monolith.md | Construction Time | Designed | Backend 100%, Frontend 0% | Moderate |
-| GDD-Monolith.md | Special Resources | 6 types | 4 types in schema | Minor |
+| Document                           | Section                  | Claimed Status      | Actual Status             | Gap      |
+| ---------------------------------- | ------------------------ | ------------------- | ------------------------- | -------- |
+| AUDIT-GDD-Implementation-Status.md | Disaster System Frontend | 0%                  | 70-80%                    | -70%     |
+| AUDIT-GDD-Implementation-Status.md | Overall Completion       | 45-50%              | 85-90%                    | -40%     |
+| GDD-Implementation-Tracker.md      | Construction Queue       | Incomplete          | Backend 100%              | Major    |
+| GDD-Implementation-Tracker.md      | Construction Queue       | Incomplete          | Frontend 0%               | Accurate |
+| GDD-Implementation-Tracker.md      | Disaster Tables          | Missing             | 100% implemented          | Major    |
+| GDD-Implementation-Tracker.md      | Special Resources        | Not mentioned       | 60% implemented           | Moderate |
+| GDD-Implementation-Tracker.md      | Settlement Types         | Assumed implemented | 0% implemented            | Major    |
+| GDD-Monolith.md                    | Construction Time        | Designed            | Backend 100%, Frontend 0% | Moderate |
+| GDD-Monolith.md                    | Special Resources        | 6 types             | 4 types in schema         | Minor    |
 
 ### Recommended Documentation Updates
 

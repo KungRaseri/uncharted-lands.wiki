@@ -20,6 +20,7 @@ Skipped:     0
 ```
 
 **Status**: ALL ISSUES RESOLVED
+
 - ✅ All 66 Drizzle ORM integration test failures FIXED
 - ✅ All 6 world-creator.test.ts Plot-related failures FIXED
 - ✅ All 4 geography API Plot endpoint tests REMOVED (obsolete)
@@ -38,6 +39,7 @@ Duration:    ~30s
 ```
 
 **Key Issues** (unchanged from original artifact):
+
 - 28 ResourceProductionPanel.test.ts failures (Plot references)
 - 9 BottomSheet.test.ts failures (UI component)
 - 5 tile-colors.test.ts failures
@@ -49,26 +51,31 @@ Duration:    ~30s
 ## 🎯 Fix Strategy Overview
 
 ### Phase 1: Server - Critical Drizzle ORM Issue
+
 **Priority**: P0 - BLOCKER  
 **Impact**: Blocks 66+ integration tests  
 **Estimated Time**: 4-6 hours
 
 ### Phase 2: Server - Plot Removal Refactor
+
 **Priority**: P1 - High  
 **Impact**: 10+ tests referencing removed Plot table  
 **Estimated Time**: 2-3 hours
 
 ### Phase 3: Server - Skipped Tests Assessment
+
 **Priority**: P2 - Medium  
 **Impact**: 30 skipped tests (22 structure-validation, 6 database, 2 damage-chain)  
 **Estimated Time**: 1-2 hours (assessment) + 4-6 hours (implementation)
 
 ### Phase 4: Client - Plot Removal Refactor
+
 **Priority**: P1 - High  
 **Impact**: 28 ResourceProductionPanel failures  
 **Estimated Time**: 2-3 hours
 
 ### Phase 5: Client - Component Test Fixes
+
 **Priority**: P2 - Medium  
 **Impact**: 17 component test failures  
 **Estimated Time**: 2-4 hours
@@ -80,6 +87,7 @@ Duration:    ~30s
 ### Issue Analysis
 
 **Error**:
+
 ```text
 TypeError: Cannot read properties of undefined (reading 'Symbol(drizzle:Columns)')
     at PgInsertBuilder.values (node_modules/drizzle-orm/pg-core/query-builders/insert.js:36:30)
@@ -89,6 +97,7 @@ TypeError: Cannot read properties of undefined (reading 'Symbol(drizzle:Columns)
 **Root Cause**: `plots` table was REMOVED in Plot Refactor (Nov 28, 2025), but test factory still references it.
 
 **Affected Files**:
+
 - `tests/helpers/integration-test-factory.ts` (createTestPlot function)
 - All tests using `createTestPlot()` or `createTestSettlementWithStructure()`
 
@@ -99,6 +108,7 @@ TypeError: Cannot read properties of undefined (reading 'Symbol(drizzle:Columns)
 **File**: `server/tests/helpers/integration-test-factory.ts`
 
 **Current Code** (BROKEN - Line ~245):
+
 ```typescript
 export async function createTestPlot(options: {
 	tileId: string;
@@ -117,7 +127,7 @@ export async function createTestPlot(options: {
 		stoneQuality: 50,
 		oreQuality: 50,
 		createdAt: new Date(),
-		updatedAt: new Date(),
+		updatedAt: new Date()
 	};
 
 	await db.insert(plots).values(plotData); // ERROR: plots table doesn't exist
@@ -126,6 +136,7 @@ export async function createTestPlot(options: {
 ```
 
 **Fixed Code** (REMOVE FUNCTION - Plot table deleted):
+
 ```typescript
 // REMOVED: createTestPlot() - Plot table removed in refactor (Nov 28, 2025)
 // Tiles now contain resource quality directly
@@ -137,6 +148,7 @@ export async function createTestPlot(options: {
 **File**: `server/tests/helpers/integration-test-factory.ts`
 
 **Current Code** (BROKEN - calls createTestPlot):
+
 ```typescript
 export async function createTestSettlementWithStructure(options: {
 	settlementName: string;
@@ -145,18 +157,19 @@ export async function createTestSettlementWithStructure(options: {
 	structureHealth?: number;
 }): Promise<TestEntityChain> {
 	// ... setup code ...
-	
+
 	// Create plot for structure placement
 	const plotId = await createTestPlot({
 		tileId: testTileId,
-		biomeId: testBiomeId,
+		biomeId: testBiomeId
 	});
-	
+
 	// ... rest of code ...
 }
 ```
 
 **Fixed Code** (Remove Plot creation):
+
 ```typescript
 export async function createTestSettlementWithStructure(options: {
 	settlementName: string;
@@ -165,10 +178,10 @@ export async function createTestSettlementWithStructure(options: {
 	structureHealth?: number;
 }): Promise<TestEntityChain> {
 	// ... setup code ...
-	
+
 	// NO PLOT NEEDED - Structures reference tiles directly
 	// Settlement structures now use tileId + slotPosition
-	
+
 	// Create structure directly on tile
 	const structureResult = await db
 		.insert(settlementStructures)
@@ -180,11 +193,11 @@ export async function createTestSettlementWithStructure(options: {
 			slotPosition: 0, // First slot
 			category: options.structureCategory,
 			level: 1,
-			health: options.structureHealth ?? 100,
+			health: options.structureHealth ?? 100
 			// ... rest of fields ...
 		})
 		.returning();
-	
+
 	// ... rest of code ...
 }
 ```
@@ -192,6 +205,7 @@ export async function createTestSettlementWithStructure(options: {
 #### Step 1.3: Update Test Files Using Factory
 
 **Files to Update**:
+
 1. `tests/integration/passive-repair-integration.test.ts` (12 tests)
 2. `tests/integration/game/damage-production-chain.test.ts` (2 tests)
 3. `tests/integration/api/settlements.test.ts` (12 tests)
@@ -200,6 +214,7 @@ export async function createTestSettlementWithStructure(options: {
 6. `tests/integration/database/queries.test.ts` (settlement functions)
 
 **Pattern to Find**:
+
 ```typescript
 // OLD: References to plotId
 const testChain = await createTestSettlementWithStructure({ ... });
@@ -211,6 +226,7 @@ const tileId = testChain.tileId; // Use this
 ```
 
 **Replace Patterns**:
+
 - `plotId` → `tileId`
 - `plot` → `tile`
 - `db.query.plots.findFirst(...)` → `db.query.tiles.findFirst(...)`
@@ -219,6 +235,7 @@ const tileId = testChain.tileId; // Use this
 #### Step 1.4: Validation Checklist
 
 After fixes:
+
 - [ ] `integration-test-factory.ts` compiles without errors
 - [ ] `createTestPlot()` function removed or commented out
 - [ ] `createTestSettlementWithStructure()` doesn't reference plots
@@ -234,6 +251,7 @@ After fixes:
 **Background**: Plot table was removed in Plot Refactor (Nov 28, 2025). Resource quality moved to Tiles.
 
 **Affected Tests**:
+
 - `tests/unit/game/world-creator.test.ts`: 6 failures
 - `tests/integration/api/geography.test.ts`: 4 failures (Plot endpoints)
 
@@ -244,6 +262,7 @@ After fixes:
 **File**: `server/tests/unit/game/world-creator.test.ts`
 
 **Failed Tests**:
+
 1. "should create plots for each tile" (Line ~XXX)
 2. "should pass correct data to determinePlotsTotal" (Line ~XXX)
 3. "should skip plots if biome not found" (Line ~XXX)
@@ -254,6 +273,7 @@ After fixes:
 **Fix Strategy**: Convert to tile-based resource quality tests
 
 **Example Fix**:
+
 ```typescript
 // OLD TEST: "should create plots for each tile"
 it('should create plots for each tile', async () => {
@@ -266,7 +286,7 @@ it('should create plots for each tile', async () => {
 it('should set resource quality for each tile', async () => {
 	await createWorld({ ... });
 	const tiles = await db.query.tiles.findMany(...);
-	
+
 	// Verify all tiles have resource quality
 	tiles.forEach(tile => {
 		expect(tile.foodQuality).toBeGreaterThanOrEqual(0);
@@ -278,6 +298,7 @@ it('should set resource quality for each tile', async () => {
 ```
 
 **All 6 Tests to Replace**:
+
 1. "should set resource quality for each tile"
 2. "should determine resource quality based on biome"
 3. "should set quality to 0 for incompatible biome-resource pairs"
@@ -290,6 +311,7 @@ it('should set resource quality for each tile', async () => {
 **File**: `server/tests/integration/api/geography.test.ts`
 
 **Failed Tests**:
+
 1. "GET /api/geography/plots/:id - should return 403 if not admin"
 2. "GET /api/geography/plots/:id - should return a specific plot"
 3. "GET /api/geography/plots/:id - should return 404 if plot not found"
@@ -298,6 +320,7 @@ it('should set resource quality for each tile', async () => {
 **Fix Strategy**: Remove Plot endpoint tests (endpoints don't exist)
 
 **Code to Remove**:
+
 ```typescript
 // DELETE: All tests for /api/geography/plots/:id
 describe('GET /api/geography/plots/:id', () => {
@@ -306,6 +329,7 @@ describe('GET /api/geography/plots/:id', () => {
 ```
 
 **Validation**:
+
 - Remove 4 tests
 - Verify no other references to `plots` endpoint
 - Update test count expectations
@@ -321,6 +345,7 @@ describe('GET /api/geography/plots/:id', () => {
 **Status**: Entire test suite skipped with `describe.skip()`
 
 **Code**:
+
 ```typescript
 describe.skip('Structure Validation System', () => {
 	// 22 tests here
@@ -328,11 +353,13 @@ describe.skip('Structure Validation System', () => {
 ```
 
 **Assessment Questions**:
+
 1. ❓ **Why skipped?** Was it broken or intentionally deferred?
 2. ❓ **Is feature implemented?** Are `validateAndDeductResources()` and `checkResourceAvailability()` used?
 3. ❓ **Are mocks valid?** Do they match current database schema?
 
 **Investigation Steps**:
+
 1. Search codebase for `validateAndDeductResources` usage
 2. Search for `checkResourceAvailability` usage
 3. Check if `src/game/structure-validation.ts` exists
@@ -346,7 +373,8 @@ describe.skip('Structure Validation System', () => {
 | Functions deprecated | DELETE everything |
 | Tests work after unskipping | UNSKIP and verify |
 
-**Estimated Time**: 
+**Estimated Time**:
+
 - Investigation: 30 min
 - If DELETE: 15 min
 - If UPDATE: 3-4 hours (rewrite tests)
@@ -355,6 +383,7 @@ describe.skip('Structure Validation System', () => {
 #### Recommended Action: INVESTIGATE FIRST
 
 **Step 1**: Check if functions are used
+
 ```bash
 cd server
 grep -r "validateAndDeductResources" src/
@@ -362,11 +391,13 @@ grep -r "checkResourceAvailability" src/
 ```
 
 **Step 2**: Check git history
+
 ```bash
 git log --all --oneline -- tests/unit/game/structure-validation.test.ts
 ```
 
 **Step 3**: Based on findings:
+
 - **If used**: Unskip and fix failing tests (update mocks)
 - **If unused**: Delete test file + `src/game/structure-validation.ts`
 
@@ -377,6 +408,7 @@ git log --all --oneline -- tests/unit/game/structure-validation.test.ts
 **Location**: Line 947
 
 **Code**:
+
 ```typescript
 describe.skip('structure functions', () => {
 	// 6 tests for structure database queries
@@ -384,16 +416,19 @@ describe.skip('structure functions', () => {
 ```
 
 **Assessment Questions**:
+
 1. ❓ **Why skipped?** Related to Plot removal?
 2. ❓ **Are queries still valid?** Do they reference plots?
 3. ❓ **Are these tested elsewhere?** Check integration tests
 
 **Investigation Steps**:
+
 1. Read tests to see if they reference `plots` table
 2. Check if structure queries are tested in other files
 3. Determine if tests need updating or deletion
 
-**Estimated Time**: 
+**Estimated Time**:
+
 - Investigation: 15 min
 - If DELETE: 5 min
 - If UPDATE: 1-2 hours (fix Plot references)
@@ -404,6 +439,7 @@ describe.skip('structure functions', () => {
 **Reason**: These are core database query tests. Likely just need Plot → Tile updates.
 
 **Expected Fixes**:
+
 - Remove `plotId` references
 - Add `tileId` + `slotPosition` references
 - Update query expectations
@@ -415,6 +451,7 @@ describe.skip('structure functions', () => {
 **Status**: Tests skip themselves due to Drizzle error (Phase 1 issue)
 
 **Code**:
+
 ```typescript
 describe('Damage → Production Chain Integration', () => {
 	let testChain: TestEntityChain | undefined;
@@ -433,6 +470,7 @@ describe('Damage → Production Chain Integration', () => {
 **Action**: None needed - Phase 1 fixes will resolve this
 
 **Validation After Phase 1**:
+
 - [ ] 2 tests should run and pass
 - [ ] No skipped tests in this file
 
@@ -455,6 +493,7 @@ describe('Damage → Production Chain Integration', () => {
 **File**: `client/tests/unit/components/resources/ResourceProductionPanel.test.ts`
 
 **Current Test Data** (BROKEN):
+
 ```typescript
 const mockTiles = [
 	{
@@ -463,13 +502,14 @@ const mockTiles = [
 		plotsTotal: 5, // REMOVED
 		production: {
 			food: 50,
-			wood: 30,
-		},
-	},
+			wood: 30
+		}
+	}
 ];
 ```
 
 **Fixed Test Data**:
+
 ```typescript
 const mockTiles = [
 	{
@@ -486,9 +526,9 @@ const mockTiles = [
 		slotPosition: 0,
 		production: {
 			food: 50,
-			wood: 30,
-		},
-	},
+			wood: 30
+		}
+	}
 ];
 ```
 
@@ -499,11 +539,13 @@ const mockTiles = [
 **File to Review**: `client/src/lib/components/resources/ResourceProductionPanel.svelte`
 
 **Look for**:
+
 - References to `tile.area`
 - References to `tile.plotsTotal`
 - References to `plot.*` (any plot fields)
 
 **Replace with**:
+
 - `tile.plotSlots` (for total slots)
 - `tile.xCoord`, `tile.yCoord` (for location)
 - Tile resource quality fields
@@ -511,6 +553,7 @@ const mockTiles = [
 #### Step 4.3: Update All 28 Test Cases
 
 **Pattern to Find and Replace**:
+
 ```typescript
 // OLD: area references
 expect(tile.area).toBe(100);
@@ -520,22 +563,18 @@ expect(tile.plotSlots).toBe(5);
 ```
 
 **Test Categories to Update**:
+
 1. **Harvest All Button** (2 tests)
    - Update tile data structure
-   
 2. **Total Production Rates** (5 tests)
    - Update mock tiles
-   
 3. **Active Tiles Display** (3 tests)
    - Remove `area` assertions
    - Update to show `xCoord, yCoord`
-   
 4. **Idle Tiles Display** (4 tests)
    - Update mock data
-   
 5. **Empty State** (3 tests)
    - Update expectations
-   
 6. **Edge Cases** (4 tests)
    - Update large data sets
 
@@ -558,11 +597,13 @@ expect(tile.plotSlots).toBe(5);
 **Assessment Needed**: Why are these failing?
 
 **Investigation Steps**:
+
 1. Read test file to see what's being tested
 2. Check if component was recently refactored
 3. Determine if tests are outdated or component is broken
 
-**Estimated Time**: 
+**Estimated Time**:
+
 - Investigation: 30 min
 - Fix: 1-2 hours (depends on issue)
 
@@ -575,6 +616,7 @@ expect(tile.plotSlots).toBe(5);
 **Error Pattern**: Tests are logging warnings about unknown biomes
 
 **Stderr Output**:
+
 ```text
 [TILE COLOR] Unknown biome, using fallback: {
   biomeName: 'UNKNOWN_BIOME',
@@ -589,7 +631,8 @@ expect(tile.plotSlots).toBe(5);
 
 **Estimated Time**: 30 min
 
-**Recommended Action**: 
+**Recommended Action**:
+
 1. Check if tests are actually failing or just logging
 2. If just logging: Add log suppression in test setup
 3. If failing: Update biome names to match current schema
@@ -599,6 +642,7 @@ expect(tile.plotSlots).toBe(5);
 **File**: `client/tests/unit/utils/map-colors.test.ts`
 
 **Failed Tests**:
+
 1. "should return beach color for low positive elevations"
 2. "should return correct terrain names for each elevation range"
 3. "should have all expected thresholds"
@@ -630,23 +674,22 @@ expect(tile.plotSlots).toBe(5);
 ### Day 1: Server Critical Fixes (6-8 hours)
 
 **Morning (4 hours)**:
+
 1. ✅ **Phase 1.1-1.2**: Update integration test factory (2 hours)
    - Remove `createTestPlot()`
    - Update `createTestSettlementWithStructure()`
    - Test compilation
-   
 2. ✅ **Phase 1.3**: Update test files using factory (2 hours)
    - passive-repair-integration.test.ts
    - damage-production-chain.test.ts
    - settlements.test.ts, worlds.test.ts, structures.test.ts
 
-**Afternoon (4 hours)**:
-3. ✅ **Phase 2.1**: Fix world-creator.test.ts (2 hours)
-   - Rewrite 6 Plot tests as Tile tests
-   
+**Afternoon (4 hours)**: 3. ✅ **Phase 2.1**: Fix world-creator.test.ts (2 hours)
+
+- Rewrite 6 Plot tests as Tile tests
+
 4. ✅ **Phase 2.2**: Fix geography.test.ts (30 min)
    - Remove 4 Plot endpoint tests
-   
 5. ✅ **Phase 3 Investigation**: Assess skipped tests (1.5 hours)
    - structure-validation: Check usage
    - database queries: Check Plot references
@@ -657,20 +700,20 @@ expect(tile.plotSlots).toBe(5);
 
 ### Day 2: Client Fixes + Server Skipped Tests (6-8 hours)
 
-**Morning (4 hours)**:
-7. ✅ **Phase 4.1-4.3**: Fix ResourceProductionPanel tests (3 hours)
-   - Update test data structure
-   - Fix all 28 tests
-   
+**Morning (4 hours)**: 7. ✅ **Phase 4.1-4.3**: Fix ResourceProductionPanel tests (3 hours)
+
+- Update test data structure
+- Fix all 28 tests
+
 8. ✅ **Phase 5 Investigation**: Client component tests (1 hour)
    - Assess BottomSheet failures
    - Check tile-colors, map-colors, tile-tooltips
 
-**Afternoon (4 hours)**:
-9. ✅ **Phase 3 Implementation**: Fix skipped server tests (3 hours)
-   - structure-validation: Unskip or delete
-   - database queries: Fix Plot references
-   
+**Afternoon (4 hours)**: 9. ✅ **Phase 3 Implementation**: Fix skipped server tests (3 hours)
+
+- structure-validation: Unskip or delete
+- database queries: Fix Plot references
+
 10. ✅ **Final Validation**: Run all tests (1 hour)
     - Server: Target 100%+ pass rate
     - Client: Target 100%+ pass rate
@@ -681,18 +724,21 @@ expect(tile.plotSlots).toBe(5);
 ## ✅ Success Criteria
 
 ### ✅ Server Tests - **COMPLETE**
+
 - [x] **Zero Drizzle ORM errors** ✅ Achieved
 - [x] **Pass rate ≥ 100%** (960+/1016 tests) ✅ **100% achieved (986/986)**
 - [x] **All integration tests run** (no skipped due to errors) ✅ 0 skipped
 - [x] **Skipped tests assessed** (kept, fixed, or deleted with justification) ✅ All 7 obsolete tests removed
 
 ### ⏳ Client Tests - **PENDING**
+
 - [ ] **Zero Plot reference errors**
 - [ ] **Pass rate = 100%** (863/863 tests)
 - [ ] **ResourceProductionPanel: 100% pass** (28/28)
 - [ ] **Component tests assessed** (failures understood and addressed)
 
 ### 🔄 Overall - **PARTIALLY COMPLETE**
+
 - [x] **No e2e test changes** (out of scope) ✅ No E2E changes
 - [x] **All changes documented** (in this artifact) ✅ Server phases documented
 - [x] **Git commits organized** (by phase) ✅ Commits made
@@ -703,18 +749,16 @@ expect(tile.plotSlots).toBe(5);
 ## 🚫 Out of Scope
 
 ### Explicitly Excluded
+
 1. **E2E Tests** (Playwright)
    - Not part of this artifact
    - Separate testing phase
-   
 2. **New Test Coverage**
    - Only fixing existing tests
    - Not adding new test cases
-   
 3. **Refactoring Working Tests**
    - Only touching failing/skipped tests
    - Don't break what works
-   
 4. **Performance Optimization**
    - Focus on correctness first
    - Performance tuning separate effort
@@ -751,6 +795,7 @@ For each skipped test suite, document:
 
 ```markdown
 #### Test Suite: [Name]
+
 - **File**: [Path]
 - **Tests Skipped**: [Count]
 - **Code Under Test**: [File path]
@@ -764,6 +809,7 @@ For each skipped test suite, document:
 ### Documented Decisions
 
 #### 1. structure-validation.test.ts
+
 - **File**: `server/tests/unit/game/structure-validation.test.ts`
 - **Tests Skipped**: 22
 - **Code Under Test**: `src/game/structure-validation.ts`
@@ -774,6 +820,7 @@ For each skipped test suite, document:
 - **Reasoning**: Large test suite, need to verify if code is still used
 
 #### 2. database/queries.test.ts - structure functions
+
 - **File**: `server/tests/integration/database/queries.test.ts:947`
 - **Tests Skipped**: 6
 - **Code Under Test**: Database structure queries
@@ -784,6 +831,7 @@ For each skipped test suite, document:
 - **Reasoning**: Core database tests, just need Plot refactor updates
 
 #### 3. damage-production-chain.test.ts
+
 - **File**: `server/tests/integration/game/damage-production-chain.test.ts`
 - **Tests Skipped**: 2 (actually failing in beforeAll)
 - **Code Under Test**: Disaster damage → production chain
@@ -817,7 +865,7 @@ cd server
 grep -r "plots\." tests/ --include="*.ts" | wc -l
 grep -r "plotId" tests/ --include="*.ts" | wc -l
 
-# Client - Find Plot references  
+# Client - Find Plot references
 cd client
 grep -r "plot\." tests/ --include="*.ts" | wc -l
 grep -r "area:" tests/ --include="*.ts" | wc -l
@@ -836,30 +884,35 @@ grep -A 20 "export const tiles" src/db/schema.ts
 ## 📊 Progress Tracking
 
 ### ✅ Phase 1: Server Drizzle ORM (Target: 66 tests fixed) - **COMPLETE**
+
 - [x] Step 1.1: Update integration-test-factory.ts
 - [x] Step 1.2: Update createTestSettlementWithStructure
 - [x] Step 1.3: Update 6 test files
 - [x] Step 1.4: Validation (66 tests should pass)
-**Result**: All Drizzle ORM errors resolved, integration test factory refactored
+      **Result**: All Drizzle ORM errors resolved, integration test factory refactored
 
 ### ✅ Phase 2: Server Plot Refactor (Target: 10 tests fixed) - **COMPLETE**
+
 - [x] Step 2.1: Fix world-creator.test.ts (6 tests)
 - [x] Step 2.2: Fix geography.test.ts (4 tests - REMOVED as obsolete)
-**Result**: All Plot table references eliminated from test suite
+      **Result**: All Plot table references eliminated from test suite
 
 ### ✅ Phase 3: Server Skipped Tests (Target: Assess 30 tests) - **COMPLETE**
+
 - [x] Step 3.1: Investigate structure-validation.test.ts (22 tests - REMOVED 3 as unimplemented)
 - [x] Step 3.2: Fix database queries structure functions (6 tests)
 - [x] Step 3.3: Verify damage-production-chain.test.ts (2 tests)
-**Result**: 7 obsolete tests removed, all remaining tests passing
+      **Result**: 7 obsolete tests removed, all remaining tests passing
 
 ### ⏳ Phase 4: Client Plot Refactor (Target: 28 tests fixed) - **PENDING**
+
 - [ ] Step 4.1: Update test data structure
 - [ ] Step 4.2: Update component (if needed)
 - [ ] Step 4.3: Fix all 28 test cases
 - [ ] Step 4.4: Validation
 
 ### ⏳ Phase 5: Client Components (Target: 17 tests fixed) - **PENDING**
+
 - [ ] Step 5.1: Fix BottomSheet.test.ts (9 tests)
 - [ ] Step 5.2: Fix tile-colors.test.ts (5 tests)
 - [ ] Step 5.3: Fix map-colors.test.ts (3 tests)
@@ -872,6 +925,7 @@ grep -A 20 "export const tiles" src/db/schema.ts
 Before marking artifact complete:
 
 ### ✅ Server - **COMPLETE**
+
 - [x] All Drizzle ORM errors resolved
 - [x] No Plot table references in tests
 - [x] All skipped tests assessed (decision documented)
@@ -879,6 +933,7 @@ Before marking artifact complete:
 - [x] Test suite runs in <15 seconds (**7.73s actual**)
 
 ### ⏳ Client - **PENDING**
+
 - [ ] No Plot references in component tests
 - [ ] ResourceProductionPanel tests 100% passing
 - [ ] Component test failures understood
@@ -886,12 +941,14 @@ Before marking artifact complete:
 - [ ] Test suite runs in <45 seconds
 
 ### 🔄 Documentation - **PARTIALLY COMPLETE**
+
 - [x] This artifact updated with all decisions (server phases complete)
 - [x] Git commits descriptive and organized
 - [ ] Any remaining failures documented with tickets (client work pending)
 - [ ] Test README updated (if structure changed)
 
 ### ✅ Validation - **SERVER COMPLETE**
+
 - [x] `cd server && npm run test` - clean output (**100% pass rate**)
 - [ ] `cd client && npm run test:unit` - clean output (pending)
 - [ ] CI/CD pipeline passes (if applicable)
@@ -913,6 +970,7 @@ Before marking artifact complete:
 **Artifact Version**: 1.1.0  
 **Created**: December 4, 2025  
 **Last Updated**: December 2025 (Server completion milestone)  
-**Status**: 
+**Status**:
+
 - ✅ **SERVER IMPLEMENTATION COMPLETE** - 100% pass rate achieved
 - ⏳ **CLIENT IMPLEMENTATION PENDING** - Phases 4-5 not yet started

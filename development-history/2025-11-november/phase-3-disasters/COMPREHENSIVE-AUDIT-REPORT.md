@@ -390,31 +390,17 @@ CREATE TABLE DisasterHistory (
 5. ✅ `worlds` - Game worlds
 6. ✅ `structures` - Structure definitions
 
-**World Generation Tables** (3 tables):
-7. ✅ `regions` - World regions
-8. ✅ `biomes` - Biome types
-9. ✅ `tiles` - World tiles
+**World Generation Tables** (3 tables): 7. ✅ `regions` - World regions 8. ✅ `biomes` - Biome types 9. ✅ `tiles` - World tiles
 
-**Settlement Tables** (4 tables):
-10. ✅ `settlements` - Player settlements
-11. ✅ `settlementStorage` - Resource storage
-12. ✅ `settlementPopulation` - Population tracking
-13. ✅ `settlementStructures` - Placed structures
+**Settlement Tables** (4 tables): 10. ✅ `settlements` - Player settlements 11. ✅ `settlementStorage` - Resource storage 12. ✅ `settlementPopulation` - Population tracking 13. ✅ `settlementStructures` - Placed structures
 
-**Structure Tables** (3 tables):
-14. ✅ `structureRequirements` - Build requirements
-15. ✅ `structurePrerequisites` - Tech/building prerequisites
-16. ✅ `structureModifiers` - Stat modifiers
+**Structure Tables** (3 tables): 14. ✅ `structureRequirements` - Build requirements 15. ✅ `structurePrerequisites` - Tech/building prerequisites 16. ✅ `structureModifiers` - Stat modifiers
 
-**Disaster Tables** (2 tables):
-17. ✅ `disasterEvents` - Active disasters
-18. ✅ `disasterHistory` - Disaster outcomes per settlement
+**Disaster Tables** (2 tables): 17. ✅ `disasterEvents` - Active disasters 18. ✅ `disasterHistory` - Disaster outcomes per settlement
 
-**Construction Tables** (1 table):
-19. ✅ `constructionQueue` - Time-based construction queue
+**Construction Tables** (1 table): 19. ✅ `constructionQueue` - Time-based construction queue
 
-**Resource Tables** (1 table):
-20. ✅ `resources` - Resource definitions
+**Resource Tables** (1 table): 20. ✅ `resources` - Resource definitions
 
 ---
 
@@ -499,7 +485,7 @@ GameEvent (id, worldId, eventType, affectedSettlements, data, triggeredAt, resol
 
 **Quick Search Results**:
 
-- ⚠️ Not yet searched (requires separate grep for "special.*resource")
+- ⚠️ Not yet searched (requires separate grep for "special.\*resource")
 
 **Status**: **Unknown - requires audit**
 

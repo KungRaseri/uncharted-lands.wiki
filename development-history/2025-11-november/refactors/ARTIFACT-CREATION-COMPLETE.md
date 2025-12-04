@@ -22,6 +22,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 10-15 hours
 
 **Key Features**:
+
 - Visual disaster timeline (past/present/future)
 - Real-time impact tracker during disasters
 - Recovery dashboard with reconstruction priorities
@@ -39,6 +40,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 2-3 hours
 
 **Key Features**:
+
 - Fixed 60-80x consumption rate error
 - Balanced starting resources (10x increase)
 - Updated all consumption calculations
@@ -56,6 +58,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 5-7 days
 
 **Key Features**:
+
 - 6 NPC factions with unique personalities
 - Reputation system (-100 to +100, 8 tiers)
 - Quest system (5 types: delivery, defense, construction, exploration, diplomacy)
@@ -75,6 +78,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 3-5 days
 
 **Key Features**:
+
 - Component refactoring (monolithic → 8 modular components)
 - Dashboard layout system (4 presets, drag-to-rearrange)
 - Quick actions bar (5 actions: Build/Collect/Upgrade/Repair/Aid)
@@ -94,6 +98,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 80-120 hours
 
 **Key Features**:
+
 - **Guild System**: 50+ members, hierarchical roles, shared storage, cooperative projects
 - **Alliance System**: Personal alliances (3-5), disaster response alliances (temporary)
 - **Friend System**: 100+ friends, online status, whisper messages
@@ -114,6 +119,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 2-3 days (16-24 hours)
 
 **Key Features**:
+
 - **Integration Tests**: Gap analysis (16 missing tests), path to 98%+ coverage
 - **E2E Tests**: 8 critical user journeys (registration, disaster response, guild creation, etc.)
 - **Load Testing**: k6 scenarios (ramp-up, disaster spike), 10k concurrent validation
@@ -133,6 +139,7 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 **Effort**: 2-4 days (16-32 hours)
 
 **Key Features**:
+
 - **Database Optimization**: N+1 query fixes, missing indexes, connection pool tuning
 - **WebSocket Batching**: 100x message reduction (1M → 10k messages/tick)
 - **Client Optimization**: Code splitting, IndexedDB caching, bundle size < 300KB
@@ -160,18 +167,22 @@ All **7 comprehensive feature specification artifacts** have been successfully c
 ## Implementation Order (Recommended)
 
 ### Phase 1: Critical Fixes (1-2 days)
+
 1. **Consumption System Fix** (BLOCKER) - 2-3 hours
 2. **Database Optimization** (indexes, N+1 queries) - 1 day
 
 ### Phase 2: Core Features (6-8 days)
+
 3. **NPC Relations & Reputation** - 5-7 days
 4. **Settlement UI/UX Improvements** - 3-5 days
 
 ### Phase 3: Social & Multiplayer (6-8 days)
+
 5. **Multiplayer & Social Features** - 5-7 days (guilds, alliances, chat, friends)
 6. **Disaster UI Polish** - 1-2 days
 
 ### Phase 4: Production Readiness (3-5 days)
+
 7. **Testing & QA Infrastructure** - 2-3 days
 8. **Performance & Optimization** - 2-4 days
 
@@ -230,6 +241,7 @@ client/docs/features/
 ## Lint Status
 
 **Minor Formatting Issues** (non-blocking):
+
 - MD032: Lists need blank lines (15 occurrences across all files)
 - MD031: Fenced code blocks need blank lines (2 occurrences)
 - MD056: Table column count mismatch (3 occurrences in performance doc)

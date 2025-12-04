@@ -9,11 +9,13 @@
 ## Summary of Changes
 
 **Plot System Architecture Change**:
+
 - **OLD**: Separate Plot table with individual resource generation per plot
 - **NEW**: Tiles have `plotSlots` (integer, default 5) representing extractor capacity
 - **Reality**: Structures are built on tiles in specific slots (0 to plotSlots-1)
 
 **Database Changes**:
+
 - ✅ Plot table removed (November 28, 2025)
 - ✅ Tiles now have `plotSlots` field
 - ✅ Structures reference `tileId` + `slotPosition` instead of `plotId`
@@ -30,7 +32,6 @@
 
 2. **Client Utilities**:
    - `client/src/lib/game/resource-generator.ts` - Plot resource generation (deprecated, admin-only if needed)
-   
 3. **Server Tests**:
    - `server/tests/integration/api/plots.test.ts` - Tests for deleted Plot API routes
 
@@ -112,6 +113,7 @@
 ### What Remains
 
 **Tile Slots System** (KEEP):
+
 - `plotSlots` field on Tile table - represents extractor capacity
 - `calculatePlotSlots()` function - calculates slots based on biome
 - `slotPosition` field on SettlementStructure - which slot (0-4) extractor is in
@@ -119,6 +121,7 @@
 ### What Was Removed
 
 **Plot Table** (DELETED):
+
 - Individual plot records
 - Plot-specific resource generation
 - Plot harvesting system
@@ -127,6 +130,7 @@
 ### New System
 
 **Direct Tile → Structure Relationship**:
+
 - Settlements claim tiles directly (`settlement.tileId`)
 - Structures built on tiles in slots (`structure.tileId` + `structure.slotPosition`)
 - Resource quality comes from tile properties (foodQuality, woodQuality, etc.)

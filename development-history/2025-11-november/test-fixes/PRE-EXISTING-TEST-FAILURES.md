@@ -194,13 +194,13 @@ AssertionError: expected +0 to be close to [expected value] +/- [tolerance]
    ```typescript
    // server/src/game/resource-calculator.ts
    export function calculateProduction(
-     settlement: Settlement,
-     structures: SettlementStructure[],
-     tiles: Tile[],
-     tickCount: number = 1
+   	settlement: Settlement,
+   	structures: SettlementStructure[],
+   	tiles: Tile[],
+   	tickCount: number = 1
    ): Resources {
-     // Verify formula implementation
-     // Check if any branch always returns 0
+   	// Verify formula implementation
+   	// Check if any branch always returns 0
    }
    ```
 
@@ -208,9 +208,19 @@ AssertionError: expected +0 to be close to [expected value] +/- [tolerance]
 
    ```typescript
    // Check if mock data matches expected schema
-   const mockSettlement = { /* ... */ };
-   const mockStructures = [{ /* ... */ }];
-   const mockTiles = [{ /* ... */ }];
+   const mockSettlement = {
+   	/* ... */
+   };
+   const mockStructures = [
+   	{
+   		/* ... */
+   	}
+   ];
+   const mockTiles = [
+   	{
+   		/* ... */
+   	}
+   ];
    ```
 
 3. **Add Debug Logging**:

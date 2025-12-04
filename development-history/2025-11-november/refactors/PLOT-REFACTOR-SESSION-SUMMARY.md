@@ -10,11 +10,13 @@
 ### ✅ Production Code Refactoring (100% Complete)
 
 **Deleted 3 obsolete files**:
+
 - PlotCreationModal.svelte
-- PlotCard.svelte  
+- PlotCard.svelte
 - plots.test.ts (integration test)
 
 **Updated 6 production files**:
+
 - worldStore.ts - Removed PlotInfo interface, added plotSlots to TileInfo
 - region-tile-utils.ts - Updated tooltips to show "Extractor Slots"
 - resource-generator.ts - Enhanced deprecation warnings
@@ -23,10 +25,12 @@
 - resource-production.ts - Updated JSDoc comments
 
 **Created documentation**:
+
 - PLOT-REFACTOR-PLAN.md - Initial strategy
 - PLOT-REFACTOR-COMPLETE.md - Completion report
 
 **Verification**:
+
 - ✅ No broken imports (grep verified)
 - ✅ No unintended PlotInfo references
 - ✅ All changes documented
@@ -46,7 +50,7 @@ When we ran `npm run check` to validate the refactoring, we discovered the test 
    - Old: `(plotId: string, extractorType: string) => Promise<void>`
    - New: `(_tileId: string, _slotPosition: number, extractorType: string) => Promise<void>`
 
-2. **PlotCard.test.ts** - 1 error  
+2. **PlotCard.test.ts** - 1 error
    - Problem: Imports deleted component
    - Fix: DELETE entire test file
 
@@ -83,6 +87,7 @@ When we ran `npm run check` to validate the refactoring, we discovered the test 
 ## Current State
 
 ### Production Code: ✅ READY FOR DEVELOPMENT
+
 - All plot-related code refactored
 - Type-safe and compiles successfully
 - No broken imports or references
@@ -90,6 +95,7 @@ When we ran `npm run check` to validate the refactoring, we discovered the test 
 - Database queries don't reference Plot table
 
 ### Test Suite: ❌ BROKEN (Cannot Run Tests)
+
 - 254 TypeScript errors across 22 files
 - Tests reference old plot-based system
 - Mock data structures outdated
@@ -100,6 +106,7 @@ When we ran `npm run check` to validate the refactoring, we discovered the test 
 ## Next Steps (In Order)
 
 ### Step 1: Delete Obsolete Test Files
+
 ```powershell
 cd client
 git rm tests/unit/components/resources/PlotCard.test.ts
@@ -107,21 +114,32 @@ git rm tests/unit/components/resources/PlotCreationModal.test.ts
 ```
 
 ### Step 2: Fix ExtractorBuildModal.test.ts Mock Signatures (37 instances)
+
 Update all mock functions from:
+
 ```typescript
 const onBuildExtractorMock = vi.fn<[plotId: string, extractorType: string], Promise<void>>();
 ```
+
 To:
+
 ```typescript
-const onBuildExtractorMock = vi.fn<[tileId: string, slotPosition: number, extractorType: string], Promise<void>>();
+const onBuildExtractorMock = vi.fn<
+	[tileId: string, slotPosition: number, extractorType: string],
+	Promise<void>
+>();
 ```
 
 ### Step 3: Fix TileData Mocks in region-tile-utils.test.ts (4 instances)
+
 Replace:
+
 ```typescript
-Plots: [{ Settlement: null }]
+Plots: [{ Settlement: null }];
 ```
+
 With:
+
 ```typescript
 plotSlots: 5,
 settlementId: null,
@@ -129,43 +147,53 @@ Settlement: null
 ```
 
 ### Step 4: Fix TileData Mocks in tile-tooltips.test.ts (24 instances)
+
 Replace:
+
 ```typescript
-plots: []
+plots: [];
 ```
+
 With:
+
 ```typescript
-plotSlots: 5
+plotSlots: 5;
 ```
 
 ### Step 5: Fix Simple Mock Issues (2 instances)
+
 - StructureCard.test.ts: Remove `plotId: 'plot-1'` from Settlement mock
 - TileResourceInfo.test.ts: Investigate plotsMin/plotsMax on Biome type
 
 ### Step 6: Investigate ResourceProductionPanel.test.ts
+
 - Check if ResourceProductionPanel component still exists
 - If exists: Update test props structure
 - If deleted: Delete test file
 
 ### Step 7: Re-run Type Checking
+
 ```powershell
 cd client
 npm run check
 ```
 
 ### Step 8: Run Linting
+
 ```powershell
 cd client
 npm run lint
 ```
 
 ### Step 9: Run Tests
+
 ```powershell
 cd client
 npm run test:unit
 ```
 
 ### Step 10: Manual Testing
+
 - Load regions in admin world view
 - Verify tooltips show "Extractor Slots: X"
 - Test settlement creation
@@ -177,10 +205,12 @@ npm run test:unit
 ## Files Needing Updates
 
 ### Must Delete (2 files):
+
 - [ ] tests/unit/components/resources/PlotCard.test.ts
 - [ ] tests/unit/components/resources/PlotCreationModal.test.ts
 
 ### Must Fix (6 files):
+
 - [ ] tests/unit/components/resources/ExtractorBuildModal.test.ts (37 instances)
 - [ ] tests/unit/utils/region-tile-utils.test.ts (4 instances)
 - [ ] tests/unit/utils/tile-tooltips.test.ts (24 instances)
@@ -189,6 +219,7 @@ npm run test:unit
 - [ ] tests/unit/components/resources/ResourceProductionPanel.test.ts (investigate first)
 
 ### Investigate (1 file):
+
 - [ ] tests/unit/stores/dashboard-layout.test.ts (47 errors, unrelated to plot refactoring)
 
 ---
@@ -210,6 +241,7 @@ npm run test:unit
 ## Success Criteria
 
 ### Production Code ✅
+
 - [x] All plot-related components deleted
 - [x] All PlotInfo interface references removed
 - [x] Socket events updated
@@ -219,6 +251,7 @@ npm run test:unit
 - [x] Type-safe and compiles
 
 ### Test Suite ⏳ (In Progress)
+
 - [ ] All obsolete test files deleted
 - [ ] All mock function signatures updated
 - [ ] All mock data structures updated

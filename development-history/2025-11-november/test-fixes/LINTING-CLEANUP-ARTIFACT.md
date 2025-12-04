@@ -11,10 +11,12 @@
 This artifact provides a comprehensive plan to fix all linting errors in the client codebase and establish proper typing throughout the project.
 
 **Current State**:
+
 - ✅ Server: 0 linting errors
 - ⚠️ Client: 77 linting issues (75 errors, 2 warnings)
 
 **Categories**:
+
 1. Unused variables (41 issues)
 2. `any` types needing proper typing (14 issues)
 3. Unnecessary escape characters (8 issues)
@@ -30,6 +32,7 @@ This artifact provides a comprehensive plan to fix all linting errors in the cli
 These are function parameters in event handlers that aren't needed:
 
 **Files**:
+
 - `DraggablePanelList.svelte` (3 errors)
 - `LayoutPresetSelector.svelte` (1 error)
 - `NextActionSuggestion.svelte` (1 error)
@@ -116,18 +119,10 @@ function handleSuggestionClick(_suggestionId: string) {
 
 ```typescript
 // Lines 19-21 - BEFORE
-let {
-	tileId,
-	slotPosition,
-	extractorType
-} = $props();
+let { tileId, slotPosition, extractorType } = $props();
 
 // Lines 19-21 - AFTER
-let {
-	tileId: _tileId,
-	slotPosition: _slotPosition,
-	extractorType: _extractorType
-} = $props();
+let { tileId: _tileId, slotPosition: _slotPosition, extractorType: _extractorType } = $props();
 
 // OR if these should be used, investigate why they're not being used
 ```
@@ -162,6 +157,7 @@ function handleClick(_structureId: string) {
 ### 1.2 Page Data Not Used
 
 **Files**:
+
 - `sign-in/+page.svelte` (1 error)
 - `guild/+page.svelte` (1 error)
 - `history/+page.svelte` (1 error)
@@ -246,6 +242,7 @@ export let _form;
 ### 1.3 Server Load Functions - Unused locals
 
 **Files**:
+
 - `guild/+page.server.ts` (1 error)
 - `history/+page.server.ts` (1 error)
 - `messages/+page.server.ts` (1 error)
@@ -307,13 +304,18 @@ const { roleId: _roleId, permissions: _permissions } = await request.formData();
 const { name, description, permissions } = await request.formData();
 
 // AFTER
-const { name: _name, description: _description, permissions: _permissions } = await request.formData();
+const {
+	name: _name,
+	description: _description,
+	permissions: _permissions
+} = await request.formData();
 // OR actually implement the role creation logic
 ```
 
 ### 1.4 Unused Imports
 
 **Files**:
+
 - `guild/+page.svelte` (2 errors - Shield, MapPin)
 - `history/+page.svelte` (5 errors - Calendar, MapPin, Building2, Users, Filter)
 - `messages/+page.svelte` (2 errors - Users, Mail)
@@ -366,6 +368,7 @@ import { Plus } from 'lucide-svelte';
 ### 1.5 Unused State Variables
 
 **Files**:
+
 - `messages/+page.svelte` (3 errors)
 - `settings/roles/+page.svelte` (1 error)
 - `settings/structures/+page.svelte` (1 error)
@@ -414,6 +417,7 @@ function handleEdit(_event: Event) {
 ### 1.6 Test Files - Unused Variables
 
 **Files**:
+
 - `auth.setup.ts` (2 errors)
 - `EmptyState.test.ts` (5 errors)
 
@@ -444,6 +448,7 @@ const _component = mount(EmptyState, props);
 ### 1.7 Loop Variables Not Used
 
 **Files**:
+
 - `guild/+page.svelte` (1 error)
 - `history/+page.svelte` (1 error)
 - `messages/+page.svelte` (1 error)
@@ -589,7 +594,7 @@ const grid: Grid<Tile> = Array.from({ length: 10 }, () => Array(10).fill(null));
 
 ```typescript
 // BEFORE
-'biome' in tile ? tile.biome?.name : 'Biome' in tile ? (tile as any).Biome?.name : undefined
+'biome' in tile ? tile.biome?.name : 'Biome' in tile ? (tile as any).Biome?.name : undefined;
 
 // AFTER
 import type { Tile } from '$lib/types/database';
@@ -616,23 +621,21 @@ function sortBy<T>(array: T[], key: keyof T, direction: 'asc' | 'desc'): T[] {
 	return array.sort((a, b) => {
 		const aVal = a[key];
 		const bVal = b[key];
-		
+
 		if (typeof aVal === 'string' && typeof bVal === 'string') {
-			return direction === 'asc' 
-				? aVal.localeCompare(bVal) 
-				: bVal.localeCompare(aVal);
+			return direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
 		}
-		
+
 		if (typeof aVal === 'number' && typeof bVal === 'number') {
 			return direction === 'asc' ? aVal - bVal : bVal - aVal;
 		}
-		
+
 		if (aVal instanceof Date && bVal instanceof Date) {
-			return direction === 'asc' 
-				? aVal.getTime() - bVal.getTime() 
+			return direction === 'asc'
+				? aVal.getTime() - bVal.getTime()
 				: bVal.getTime() - aVal.getTime();
 		}
-		
+
 		return 0;
 	});
 }
@@ -742,11 +745,7 @@ export interface WorldTemplate {
 }
 
 // AFTER
-import type { 
-	ElevationSettings, 
-	PrecipitationSettings, 
-	TemperatureSettings 
-} from './database';
+import type { ElevationSettings, PrecipitationSettings, TemperatureSettings } from './database';
 
 export interface WorldTemplate {
 	// ... other properties
@@ -772,7 +771,7 @@ import type { Tile } from '$lib/types/database';
 const mockTile: Partial<Tile> = {
 	id: 'tile-1',
 	xCoord: 5,
-	yCoord: 5,
+	yCoord: 5
 	// ... other required properties
 };
 
@@ -829,6 +828,7 @@ interface TileMetadata {
 ## Phase 4: Remove Unused svelte-ignore Directives (7 issues)
 
 ### Files:
+
 - `admin/servers/+page.svelte` (2 errors)
 - `admin/settings/roles/+page.svelte` (1 error)
 - `admin/settings/structures/+page.svelte` (1 error)
@@ -888,7 +888,7 @@ export default [
 	{
 		ignores: [
 			'coverage/**',
-			'**/coverage/**',
+			'**/coverage/**'
 			// ... other ignores
 		]
 	}
@@ -907,15 +907,8 @@ Update `client/eslint.config.js` to ignore coverage:
 ```javascript
 export default [
 	{
-		ignores: [
-			'build/',
-			'.svelte-kit/',
-			'dist/',
-			'coverage/',
-			'**/coverage/**',
-			'node_modules/',
-		]
-	},
+		ignores: ['build/', '.svelte-kit/', 'dist/', 'coverage/', '**/coverage/**', 'node_modules/']
+	}
 	// ... rest of config
 ];
 ```
@@ -929,6 +922,7 @@ export default [
 ### Step 3: Fix Unused Variables (30 minutes)
 
 Work through Phase 1 systematically:
+
 1. Prefix unused function parameters with `_`
 2. Remove unused imports
 3. Prefix or remove unused state variables
@@ -937,6 +931,7 @@ Work through Phase 1 systematically:
 ### Step 4: Apply Type Fixes (45 minutes)
 
 Work through Phase 2 systematically:
+
 1. Import types from `database.ts`
 2. Replace `any` with proper types
 3. Update component Props interfaces
@@ -1047,6 +1042,7 @@ cd server; npm run lint; npm run check; npm test
 **Configuration Updates**: 1 (`client/eslint.config.js`)
 
 **Breakdown by Category**:
+
 - Component fixes: 19 files
 - Type definitions: 1 new file
 - Test fixes: 2 files

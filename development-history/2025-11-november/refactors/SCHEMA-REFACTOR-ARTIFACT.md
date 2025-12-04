@@ -64,6 +64,7 @@ This refactor **eliminates the `Plot` table** as an intermediary between `Tile` 
 **⚠️ CRITICAL**: Make all schema changes in TypeScript FIRST, then generate the migration file with Drizzle Kit.
 
 **Why this order?**
+
 - Drizzle Kit generates migration SQL by comparing the TypeScript schema to the current database
 - Manual SQL migrations can drift from the schema definition
 - Type-safe schema ensures consistency
@@ -89,25 +90,25 @@ The auto-generated migration will handle schema changes, but you'll need to add 
 
 -- Step 1: Migrate plot quality data to tiles (1-10 scale → 0-100 scale)
 UPDATE "Tile" t
-SET 
+SET
   "foodQuality" = COALESCE((
     SELECT AVG(p.food::numeric) * 10
-    FROM "Plot" p 
+    FROM "Plot" p
     WHERE p."tileId" = t.id
   ), 50),
   "woodQuality" = COALESCE((
     SELECT AVG(p.wood::numeric) * 10
-    FROM "Plot" p 
+    FROM "Plot" p
     WHERE p."tileId" = t.id
   ), 50),
   "stoneQuality" = COALESCE((
     SELECT AVG(p.stone::numeric) * 10
-    FROM "Plot" p 
+    FROM "Plot" p
     WHERE p."tileId" = t.id
   ), 50),
   "oreQuality" = COALESCE((
     SELECT AVG(p.ore::numeric) * 10
-    FROM "Plot" p 
+    FROM "Plot" p
     WHERE p."tileId" = t.id
   ), 50);
 
@@ -129,7 +130,7 @@ WHERE t."settlementId" = s.id;
 
 -- Step 4: Migrate SettlementStructure references from Plot to Tile
 UPDATE "SettlementStructure" ss
-SET 
+SET
   "tileId" = p."tileId",
   "slotPosition" = p.position
 FROM "Plot" p
@@ -168,34 +169,34 @@ After the migration runs, add these verification queries to the generated migrat
 -- ============================================================
 
 -- Check that all settlements have a tileId
-SELECT COUNT(*) AS "Settlements without tile" 
-FROM "Settlement" 
+SELECT COUNT(*) AS "Settlements without tile"
+FROM "Settlement"
 WHERE "tileId" IS NULL;
 -- Expected: 0
 
 -- Check that all tiles with settlements have quality ratings
-SELECT COUNT(*) AS "Claimed tiles without quality" 
-FROM "Tile" 
-WHERE "settlementId" IS NOT NULL 
-  AND ("foodQuality" = 50 AND "woodQuality" = 50 
+SELECT COUNT(*) AS "Claimed tiles without quality"
+FROM "Tile"
+WHERE "settlementId" IS NOT NULL
+  AND ("foodQuality" = 50 AND "woodQuality" = 50
        AND "stoneQuality" = 50 AND "oreQuality" = 50);
 -- Expected: Low number (only if defaults weren't overridden)
 
 -- Check that all structures have tileId and slotPosition
-SELECT COUNT(*) AS "Structures without tile" 
-FROM "SettlementStructure" 
+SELECT COUNT(*) AS "Structures without tile"
+FROM "SettlementStructure"
 WHERE "tileId" IS NULL;
 -- Expected: 0
 
 -- Check that plotSlots is set
-SELECT COUNT(*) AS "Tiles without plotSlots" 
-FROM "Tile" 
+SELECT COUNT(*) AS "Tiles without plotSlots"
+FROM "Tile"
 WHERE "plotSlots" IS NULL OR "plotSlots" < 1;
 -- Expected: 0
 
 -- Verify Plot table is dropped
-SELECT COUNT(*) 
-FROM information_schema.tables 
+SELECT COUNT(*)
+FROM information_schema.tables
 WHERE table_name = 'Plot';
 -- Expected: 0
 ```
@@ -216,48 +217,48 @@ The following changes will be made to `server/src/db/schema.ts`. After making th
 
 ```typescript
 export const tiles = pgTable(
-  'Tile',
-  {
-    id: text('id').primaryKey(),
-    biomeId: text('biomeId')
-      .notNull()
-      .references(() => biomes.id),
-    regionId: text('regionId')
-      .notNull()
-      .references(() => regions.id, { onDelete: 'cascade' }),
-    xCoord: integer('xCoord').notNull().default(0),
-    yCoord: integer('yCoord').notNull().default(0),
-    elevation: doublePrecision('elevation').notNull(),
-    temperature: doublePrecision('temperature').notNull(),
-    precipitation: doublePrecision('precipitation').notNull(),
-    type: tileTypeEnum('type').notNull(),
-    
-    // ✅ NEW: Resource quality ratings (0-100 scale)
-    foodQuality: doublePrecision('foodQuality').notNull().default(50),
-    woodQuality: doublePrecision('woodQuality').notNull().default(50),
-    stoneQuality: doublePrecision('stoneQuality').notNull().default(50),
-    oreQuality: doublePrecision('oreQuality').notNull().default(50),
-    
-    specialResource: specialResourceEnum('specialResource'),
-    
-    // ✅ NEW: Settlement ownership (replaces Plot.settlementId)
-    settlementId: text('settlementId').references(() => settlements.id, { 
-      onDelete: 'set null' 
-    }),
-    
-    // ✅ NEW: How many extractor structures can be built on this tile
-    plotSlots: integer('plotSlots').notNull().default(5),
-    
-    // Base production modifier for disaster impacts
-    baseProductionModifier: doublePrecision('baseProductionModifier').notNull().default(1),
-  },
-  (table) => [
-    index('Tile_regionId_idx').on(table.regionId),
-    index('Tile_biomeId_idx').on(table.biomeId),
-    index('Tile_type_idx').on(table.type),
-    index('Tile_coords_idx').on(table.xCoord, table.yCoord),
-    index('Tile_settlementId_idx').on(table.settlementId),  // ✅ NEW
-  ]
+	'Tile',
+	{
+		id: text('id').primaryKey(),
+		biomeId: text('biomeId')
+			.notNull()
+			.references(() => biomes.id),
+		regionId: text('regionId')
+			.notNull()
+			.references(() => regions.id, { onDelete: 'cascade' }),
+		xCoord: integer('xCoord').notNull().default(0),
+		yCoord: integer('yCoord').notNull().default(0),
+		elevation: doublePrecision('elevation').notNull(),
+		temperature: doublePrecision('temperature').notNull(),
+		precipitation: doublePrecision('precipitation').notNull(),
+		type: tileTypeEnum('type').notNull(),
+
+		// ✅ NEW: Resource quality ratings (0-100 scale)
+		foodQuality: doublePrecision('foodQuality').notNull().default(50),
+		woodQuality: doublePrecision('woodQuality').notNull().default(50),
+		stoneQuality: doublePrecision('stoneQuality').notNull().default(50),
+		oreQuality: doublePrecision('oreQuality').notNull().default(50),
+
+		specialResource: specialResourceEnum('specialResource'),
+
+		// ✅ NEW: Settlement ownership (replaces Plot.settlementId)
+		settlementId: text('settlementId').references(() => settlements.id, {
+			onDelete: 'set null'
+		}),
+
+		// ✅ NEW: How many extractor structures can be built on this tile
+		plotSlots: integer('plotSlots').notNull().default(5),
+
+		// Base production modifier for disaster impacts
+		baseProductionModifier: doublePrecision('baseProductionModifier').notNull().default(1)
+	},
+	(table) => [
+		index('Tile_regionId_idx').on(table.regionId),
+		index('Tile_biomeId_idx').on(table.biomeId),
+		index('Tile_type_idx').on(table.type),
+		index('Tile_coords_idx').on(table.xCoord, table.yCoord),
+		index('Tile_settlementId_idx').on(table.settlementId) // ✅ NEW
+	]
 );
 ```
 
@@ -265,36 +266,36 @@ export const tiles = pgTable(
 
 ```typescript
 export const settlements = pgTable(
-  'Settlement',
-  {
-    id: text('id').primaryKey(),
-    name: text('name').notNull(),
-    playerProfileId: text('playerProfileId')
-      .notNull()
-      .references(() => profiles.id, { onDelete: 'cascade' }),
-    worldId: text('worldId')
-      .notNull()
-      .references(() => worlds.id, { onDelete: 'cascade' }),
-    
-    // ✅ CHANGED: tileId replaces plotId
-    tileId: text('tileId')
-      .notNull()
-      .references(() => tiles.id, { onDelete: 'cascade' }),
-    
-    // REMOVED: plotId field (no longer exists)
-    
-    area: integer('area').notNull().default(100),
-    solar: integer('solar').notNull().default(100),
-    wind: integer('wind').notNull().default(100),
-    resilience: integer('resilience').notNull().default(0),
-    createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow().notNull(),
-    updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow().notNull(),
-  },
-  (table) => [
-    index('Settlement_playerProfileId_idx').on(table.playerProfileId),
-    index('Settlement_worldId_idx').on(table.worldId),
-    index('Settlement_tileId_idx').on(table.tileId),  // ✅ NEW
-  ]
+	'Settlement',
+	{
+		id: text('id').primaryKey(),
+		name: text('name').notNull(),
+		playerProfileId: text('playerProfileId')
+			.notNull()
+			.references(() => profiles.id, { onDelete: 'cascade' }),
+		worldId: text('worldId')
+			.notNull()
+			.references(() => worlds.id, { onDelete: 'cascade' }),
+
+		// ✅ CHANGED: tileId replaces plotId
+		tileId: text('tileId')
+			.notNull()
+			.references(() => tiles.id, { onDelete: 'cascade' }),
+
+		// REMOVED: plotId field (no longer exists)
+
+		area: integer('area').notNull().default(100),
+		solar: integer('solar').notNull().default(100),
+		wind: integer('wind').notNull().default(100),
+		resilience: integer('resilience').notNull().default(0),
+		createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow().notNull(),
+		updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow().notNull()
+	},
+	(table) => [
+		index('Settlement_playerProfileId_idx').on(table.playerProfileId),
+		index('Settlement_worldId_idx').on(table.worldId),
+		index('Settlement_tileId_idx').on(table.tileId) // ✅ NEW
+	]
 );
 ```
 
@@ -302,35 +303,35 @@ export const settlements = pgTable(
 
 ```typescript
 export const settlementStructures = pgTable(
-  'SettlementStructure',
-  {
-    id: text('id').primaryKey(),
-    settlementId: text('settlementId')
-      .notNull()
-      .references(() => settlements.id, { onDelete: 'cascade' }),
-    
-    // ✅ CHANGED: tileId replaces plotId (for extractor structures)
-    tileId: text('tileId').references(() => tiles.id, { onDelete: 'cascade' }),
-    
-    // ✅ NEW: Which slot on the tile (0 to plotSlots-1)
-    slotPosition: integer('slotPosition'),
-    
-    // REMOVED: plotId field (no longer exists)
-    
-    category: structureCategoryEnum('category').notNull(),
-    extractorType: extractorTypeEnum('extractorType'),
-    buildingType: buildingTypeEnum('buildingType'),
-    name: text('name').notNull(),
-    level: integer('level').notNull().default(1),
-    health: doublePrecision('health').notNull().default(100),
-    createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow().notNull(),
-    updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow().notNull(),
-  },
-  (table) => [
-    index('SettlementStructure_settlementId_idx').on(table.settlementId),
-    index('SettlementStructure_tileId_idx').on(table.tileId),  // ✅ NEW
-    index('SettlementStructure_category_idx').on(table.category),
-  ]
+	'SettlementStructure',
+	{
+		id: text('id').primaryKey(),
+		settlementId: text('settlementId')
+			.notNull()
+			.references(() => settlements.id, { onDelete: 'cascade' }),
+
+		// ✅ CHANGED: tileId replaces plotId (for extractor structures)
+		tileId: text('tileId').references(() => tiles.id, { onDelete: 'cascade' }),
+
+		// ✅ NEW: Which slot on the tile (0 to plotSlots-1)
+		slotPosition: integer('slotPosition'),
+
+		// REMOVED: plotId field (no longer exists)
+
+		category: structureCategoryEnum('category').notNull(),
+		extractorType: extractorTypeEnum('extractorType'),
+		buildingType: buildingTypeEnum('buildingType'),
+		name: text('name').notNull(),
+		level: integer('level').notNull().default(1),
+		health: doublePrecision('health').notNull().default(100),
+		createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow().notNull(),
+		updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow().notNull()
+	},
+	(table) => [
+		index('SettlementStructure_settlementId_idx').on(table.settlementId),
+		index('SettlementStructure_tileId_idx').on(table.tileId), // ✅ NEW
+		index('SettlementStructure_category_idx').on(table.category)
+	]
 );
 ```
 
@@ -338,12 +339,9 @@ export const settlementStructures = pgTable(
 
 ```typescript
 // ❌ DELETE THIS ENTIRE TABLE DEFINITION
-export const plots = pgTable(
-  'Plot',
-  {
-    // ... entire definition deleted
-  }
-);
+export const plots = pgTable('Plot', {
+	// ... entire definition deleted
+});
 ```
 
 ---
@@ -357,78 +355,79 @@ export const plots = pgTable(
 ```typescript
 // OLD VERSION (uses Plot)
 export function calculateProduction(
-  plot: Plot,
-  extractors: SettlementStructure[],
-  tickCount: number = 1,
-  worldTemplateMultiplier: number = 1
+	plot: Plot,
+	extractors: SettlementStructure[],
+	tickCount: number = 1,
+	worldTemplateMultiplier: number = 1
 ): Resources {
-  // ... implementation
+	// ... implementation
 }
 
 // ✅ NEW VERSION (uses Tile)
 export function calculateProduction(
-  tile: Tile,
-  extractors: SettlementStructure[],
-  tickCount: number = 1,
-  worldTemplateMultiplier: number = 1
+	tile: Tile,
+	extractors: SettlementStructure[],
+	tickCount: number = 1,
+	worldTemplateMultiplier: number = 1
 ): Resources {
-  const production: Resources = {
-    food: 0,
-    water: 0,
-    wood: 0,
-    stone: 0,
-    ore: 0,
-    clay: 0,
-    herbs: 0,
-    pelts: 0,
-    gems: 0,
-    exoticWood: 0,
-  };
+	const production: Resources = {
+		food: 0,
+		water: 0,
+		wood: 0,
+		stone: 0,
+		ore: 0,
+		clay: 0,
+		herbs: 0,
+		pelts: 0,
+		gems: 0,
+		exoticWood: 0
+	};
 
-  const resourceTypes: ResourceType[] = ['food', 'wood', 'stone', 'ore'];
+	const resourceTypes: ResourceType[] = ['food', 'wood', 'stone', 'ore'];
 
-  for (const resourceType of resourceTypes) {
-    // Calculate base passive production (20% of 1 unit/tick)
-    const baseProduction = 0.2;
+	for (const resourceType of resourceTypes) {
+		// Calculate base passive production (20% of 1 unit/tick)
+		const baseProduction = 0.2;
 
-    // Get quality multiplier from TILE (not plot)
-    const qualityKey = `${resourceType}Quality` as keyof Tile;
-    const quality = (tile[qualityKey] as number) ?? 50;
-    const qualityMultiplier = getQualityMultiplier(quality);
+		// Get quality multiplier from TILE (not plot)
+		const qualityKey = `${resourceType}Quality` as keyof Tile;
+		const quality = (tile[qualityKey] as number) ?? 50;
+		const qualityMultiplier = getQualityMultiplier(quality);
 
-    // Calculate base with quality
-    let resourceProduction = baseProduction * qualityMultiplier;
+		// Calculate base with quality
+		let resourceProduction = baseProduction * qualityMultiplier;
 
-    // Find highest-level extractor for this resource type
-    const relevantExtractors = extractors.filter(
-      (e) => e.category === 'EXTRACTOR' && EXTRACTOR_RESOURCE_MAP[e.extractorType!] === resourceType
-    );
+		// Find highest-level extractor for this resource type
+		const relevantExtractors = extractors.filter(
+			(e) => e.category === 'EXTRACTOR' && EXTRACTOR_RESOURCE_MAP[e.extractorType!] === resourceType
+		);
 
-    if (relevantExtractors.length > 0) {
-      const highestLevel = Math.max(...relevantExtractors.map((e) => e.level));
-      const highestExtractor = relevantExtractors.find((e) => e.level === highestLevel)!;
+		if (relevantExtractors.length > 0) {
+			const highestLevel = Math.max(...relevantExtractors.map((e) => e.level));
+			const highestExtractor = relevantExtractors.find((e) => e.level === highestLevel)!;
 
-      // Apply tier multiplier
-      const tierMultiplier = getExtractorTierMultiplier(highestLevel);
+			// Apply tier multiplier
+			const tierMultiplier = getExtractorTierMultiplier(highestLevel);
 
-      // Apply health modifier
-      const healthModifier = calculateHealthModifier(highestExtractor.health);
+			// Apply health modifier
+			const healthModifier = calculateHealthModifier(highestExtractor.health);
 
-      // Final production = base * quality * tier * health
-      resourceProduction = baseProduction * qualityMultiplier * tierMultiplier * healthModifier;
-    }
+			// Final production = base * quality * tier * health
+			resourceProduction = baseProduction * qualityMultiplier * tierMultiplier * healthModifier;
+		}
 
-    // Apply world template multiplier and tick count
-    resourceProduction *= worldTemplateMultiplier * tickCount;
+		// Apply world template multiplier and tick count
+		resourceProduction *= worldTemplateMultiplier * tickCount;
 
-    production[resourceType] = resourceProduction;
-  }
+		production[resourceType] = resourceProduction;
+	}
 
-  return production;
+	return production;
 }
 ```
 
 **Key Changes**:
+
 - Parameter changed from `plot: Plot` to `tile: Tile`
 - Quality lookups changed from `plot.food`, `plot.wood`, etc. to `tile.foodQuality`, `tile.woodQuality`, etc.
 - Scale changed from 1-10 (plot) to 0-100 (tile quality)
@@ -442,88 +441,86 @@ export function calculateProduction(
 ```typescript
 // OLD VERSION (creates Plot)
 router.post('/', authenticate, async (req, res) => {
-  // ... find suitable tile ...
-  
-  // Step 2: Create a plot on that tile
-  const [newPlot] = await db
-    .insert(plots)
-    .values({
-      id: createId(),
-      tileId: chosenTile.id,
-      area: 100,
-      solar: 100,
-      wind: 100,
-      food: chosenTile.foodQuality / 10,  // Convert to 1-10 scale
-      water: 5,
-      wood: chosenTile.woodQuality / 10,
-      stone: chosenTile.stoneQuality / 10,
-      ore: chosenTile.oreQuality / 10,
-    })
-    .returning();
-  
-  // Step 3: Create settlement
-  const [newSettlement] = await db
-    .insert(settlements)
-    .values({
-      id: settlementId,
-      name: `${username}'s Settlement`,
-      playerProfileId: newProfile.id,
-      worldId,
-      plotId: newPlot.id,  // ❌ OLD
-      // ...
-    })
-    .returning();
+	// ... find suitable tile ...
+
+	// Step 2: Create a plot on that tile
+	const [newPlot] = await db
+		.insert(plots)
+		.values({
+			id: createId(),
+			tileId: chosenTile.id,
+			area: 100,
+			solar: 100,
+			wind: 100,
+			food: chosenTile.foodQuality / 10, // Convert to 1-10 scale
+			water: 5,
+			wood: chosenTile.woodQuality / 10,
+			stone: chosenTile.stoneQuality / 10,
+			ore: chosenTile.oreQuality / 10
+		})
+		.returning();
+
+	// Step 3: Create settlement
+	const [newSettlement] = await db
+		.insert(settlements)
+		.values({
+			id: settlementId,
+			name: `${username}'s Settlement`,
+			playerProfileId: newProfile.id,
+			worldId,
+			plotId: newPlot.id // ❌ OLD
+			// ...
+		})
+		.returning();
 });
 
 // ✅ NEW VERSION (claims Tile directly)
 router.post('/', authenticate, async (req, res) => {
-  // ... find suitable tile ...
-  
-  // Step 2: Claim the tile (no Plot creation needed)
-  // Update tile to mark it as claimed
-  await db
-    .update(tiles)
-    .set({ settlementId })
-    .where(eq(tiles.id, chosenTile.id));
-  
-  // Step 3: Create settlement
-  const [newSettlement] = await db
-    .insert(settlements)
-    .values({
-      id: settlementId,
-      name: `${username}'s Settlement`,
-      playerProfileId: newProfile.id,
-      worldId,
-      tileId: chosenTile.id,  // ✅ NEW - direct tile reference
-      area: 100,
-      solar: 100,
-      wind: 100,
-      resilience: 0,
-    })
-    .returning();
-  
-  // Step 4: Create starting TENT structure on the tile
-  // Uses slot 0 (first slot out of 5 default plotSlots)
-  const [tentStructure] = await db
-    .insert(settlementStructures)
-    .values({
-      id: createId(),
-      settlementId,
-      tileId: chosenTile.id,  // ✅ NEW - structure on tile
-      slotPosition: 0,  // ✅ NEW - first slot
-      category: 'BUILDING',
-      buildingType: 'HOUSE',
-      name: 'Starting Tent',
-      level: 1,
-      health: 100,
-    })
-    .returning();
-  
-  // ... rest remains the same
+	// ... find suitable tile ...
+
+	// Step 2: Claim the tile (no Plot creation needed)
+	// Update tile to mark it as claimed
+	await db.update(tiles).set({ settlementId }).where(eq(tiles.id, chosenTile.id));
+
+	// Step 3: Create settlement
+	const [newSettlement] = await db
+		.insert(settlements)
+		.values({
+			id: settlementId,
+			name: `${username}'s Settlement`,
+			playerProfileId: newProfile.id,
+			worldId,
+			tileId: chosenTile.id, // ✅ NEW - direct tile reference
+			area: 100,
+			solar: 100,
+			wind: 100,
+			resilience: 0
+		})
+		.returning();
+
+	// Step 4: Create starting TENT structure on the tile
+	// Uses slot 0 (first slot out of 5 default plotSlots)
+	const [tentStructure] = await db
+		.insert(settlementStructures)
+		.values({
+			id: createId(),
+			settlementId,
+			tileId: chosenTile.id, // ✅ NEW - structure on tile
+			slotPosition: 0, // ✅ NEW - first slot
+			category: 'BUILDING',
+			buildingType: 'HOUSE',
+			name: 'Starting Tent',
+			level: 1,
+			health: 100
+		})
+		.returning();
+
+	// ... rest remains the same
 });
 ```
 
 **Key Changes**:
+
 - Removed Plot creation step entirely
 - Settlement now references `tileId` instead of `plotId`
 - Tile is marked as claimed via `Tile.settlementId`
@@ -538,54 +535,55 @@ router.post('/', authenticate, async (req, res) => {
 ```typescript
 // OLD VERSION (queries Plots)
 async function processWorld(worldId: string): Promise<void> {
-  const settlements = await getPlayerSettlements(worldId);
-  
-  for (const settlement of settlements) {
-    const plot = await db.query.plots.findFirst({
-      where: eq(plots.id, settlement.plotId),
-    });
-    
-    const extractors = await getSettlementStructures(settlement.id);
-    const extractorsOnPlot = extractors.filter((e) => e.plotId === plot.id);
-    
-    const production = calculateProduction(plot, extractorsOnPlot, 1);
-    // ...
-  }
+	const settlements = await getPlayerSettlements(worldId);
+
+	for (const settlement of settlements) {
+		const plot = await db.query.plots.findFirst({
+			where: eq(plots.id, settlement.plotId)
+		});
+
+		const extractors = await getSettlementStructures(settlement.id);
+		const extractorsOnPlot = extractors.filter((e) => e.plotId === plot.id);
+
+		const production = calculateProduction(plot, extractorsOnPlot, 1);
+		// ...
+	}
 }
 
 // ✅ NEW VERSION (queries Tiles)
 async function processWorld(worldId: string): Promise<void> {
-  const settlements = await getPlayerSettlements(worldId);
-  
-  for (const settlement of settlements) {
-    // Get tile directly from settlement
-    const tile = await db.query.tiles.findFirst({
-      where: eq(tiles.id, settlement.tileId),
-    });
-    
-    if (!tile) {
-      logger.error('[GAME LOOP] Settlement has no tile', { 
-        settlementId: settlement.id 
-      });
-      continue;
-    }
-    
-    // Get all extractors on this tile
-    const extractors = await db.query.settlementStructures.findMany({
-      where: and(
-        eq(settlementStructures.settlementId, settlement.id),
-        eq(settlementStructures.tileId, tile.id),
-        eq(settlementStructures.category, 'EXTRACTOR')
-      ),
-    });
-    
-    const production = calculateProduction(tile, extractors, 1);
-    // ... rest remains the same
-  }
+	const settlements = await getPlayerSettlements(worldId);
+
+	for (const settlement of settlements) {
+		// Get tile directly from settlement
+		const tile = await db.query.tiles.findFirst({
+			where: eq(tiles.id, settlement.tileId)
+		});
+
+		if (!tile) {
+			logger.error('[GAME LOOP] Settlement has no tile', {
+				settlementId: settlement.id
+			});
+			continue;
+		}
+
+		// Get all extractors on this tile
+		const extractors = await db.query.settlementStructures.findMany({
+			where: and(
+				eq(settlementStructures.settlementId, settlement.id),
+				eq(settlementStructures.tileId, tile.id),
+				eq(settlementStructures.category, 'EXTRACTOR')
+			)
+		});
+
+		const production = calculateProduction(tile, extractors, 1);
+		// ... rest remains the same
+	}
 }
 ```
 
 **Key Changes**:
+
 - Query `tiles` table instead of `plots` table
 - Filter extractors by `tileId` instead of `plotId`
 - Pass `tile` to `calculateProduction` instead of `plot`
@@ -599,105 +597,106 @@ async function processWorld(worldId: string): Promise<void> {
 ```typescript
 // OLD VERSION (validates plotId)
 router.post('/create', authenticate, async (req, res) => {
-  const { settlementId, buildingType, plotId } = req.body;
-  
-  // Validate plot exists
-  const plot = await db.query.plots.findFirst({
-    where: eq(plots.id, plotId),
-  });
-  
-  if (!plot) {
-    return res.status(404).json({ error: 'Plot not found' });
-  }
-  
-  // Create structure
-  const [newStructure] = await db
-    .insert(settlementStructures)
-    .values({
-      id: createId(),
-      settlementId,
-      plotId,  // ❌ OLD
-      category: 'BUILDING',
-      buildingType,
-      // ...
-    })
-    .returning();
+	const { settlementId, buildingType, plotId } = req.body;
+
+	// Validate plot exists
+	const plot = await db.query.plots.findFirst({
+		where: eq(plots.id, plotId)
+	});
+
+	if (!plot) {
+		return res.status(404).json({ error: 'Plot not found' });
+	}
+
+	// Create structure
+	const [newStructure] = await db
+		.insert(settlementStructures)
+		.values({
+			id: createId(),
+			settlementId,
+			plotId, // ❌ OLD
+			category: 'BUILDING',
+			buildingType
+			// ...
+		})
+		.returning();
 });
 
 // ✅ NEW VERSION (validates tileId and slotPosition)
 router.post('/create', authenticate, async (req, res) => {
-  const { settlementId, buildingType, tileId, slotPosition } = req.body;
-  
-  // Get settlement to verify ownership
-  const settlement = await db.query.settlements.findFirst({
-    where: eq(settlements.id, settlementId),
-  });
-  
-  if (!settlement) {
-    return res.status(404).json({ error: 'Settlement not found' });
-  }
-  
-  // If building an EXTRACTOR, validate tile and slot
-  if (category === 'EXTRACTOR') {
-    // Validate tile exists and is claimed by this settlement
-    const tile = await db.query.tiles.findFirst({
-      where: eq(tiles.id, tileId),
-    });
-    
-    if (!tile) {
-      return res.status(404).json({ error: 'Tile not found' });
-    }
-    
-    if (tile.settlementId !== settlementId) {
-      return res.status(403).json({ 
-        error: 'Tile not owned by this settlement' 
-      });
-    }
-    
-    // Validate slotPosition is within bounds
-    if (slotPosition < 0 || slotPosition >= tile.plotSlots) {
-      return res.status(400).json({ 
-        error: `Invalid slot position. Must be 0-${tile.plotSlots - 1}` 
-      });
-    }
-    
-    // Check if slot is already occupied
-    const existingStructure = await db.query.settlementStructures.findFirst({
-      where: and(
-        eq(settlementStructures.tileId, tileId),
-        eq(settlementStructures.slotPosition, slotPosition)
-      ),
-    });
-    
-    if (existingStructure) {
-      return res.status(409).json({ 
-        error: `Slot ${slotPosition} already occupied` 
-      });
-    }
-  }
-  
-  // Create structure
-  const [newStructure] = await db
-    .insert(settlementStructures)
-    .values({
-      id: createId(),
-      settlementId,
-      tileId: category === 'EXTRACTOR' ? tileId : null,  // ✅ NEW
-      slotPosition: category === 'EXTRACTOR' ? slotPosition : null,  // ✅ NEW
-      category,
-      buildingType: category === 'BUILDING' ? buildingType : undefined,
-      extractorType: category === 'EXTRACTOR' ? extractorType : undefined,
-      name,
-      level: 1,
-      health: 100,
-    })
-    .returning();
-  
-  res.status(201).json(newStructure);
+	const { settlementId, buildingType, tileId, slotPosition } = req.body;
+
+	// Get settlement to verify ownership
+	const settlement = await db.query.settlements.findFirst({
+		where: eq(settlements.id, settlementId)
+	});
+
+	if (!settlement) {
+		return res.status(404).json({ error: 'Settlement not found' });
+	}
+
+	// If building an EXTRACTOR, validate tile and slot
+	if (category === 'EXTRACTOR') {
+		// Validate tile exists and is claimed by this settlement
+		const tile = await db.query.tiles.findFirst({
+			where: eq(tiles.id, tileId)
+		});
+
+		if (!tile) {
+			return res.status(404).json({ error: 'Tile not found' });
+		}
+
+		if (tile.settlementId !== settlementId) {
+			return res.status(403).json({
+				error: 'Tile not owned by this settlement'
+			});
+		}
+
+		// Validate slotPosition is within bounds
+		if (slotPosition < 0 || slotPosition >= tile.plotSlots) {
+			return res.status(400).json({
+				error: `Invalid slot position. Must be 0-${tile.plotSlots - 1}`
+			});
+		}
+
+		// Check if slot is already occupied
+		const existingStructure = await db.query.settlementStructures.findFirst({
+			where: and(
+				eq(settlementStructures.tileId, tileId),
+				eq(settlementStructures.slotPosition, slotPosition)
+			)
+		});
+
+		if (existingStructure) {
+			return res.status(409).json({
+				error: `Slot ${slotPosition} already occupied`
+			});
+		}
+	}
+
+	// Create structure
+	const [newStructure] = await db
+		.insert(settlementStructures)
+		.values({
+			id: createId(),
+			settlementId,
+			tileId: category === 'EXTRACTOR' ? tileId : null, // ✅ NEW
+			slotPosition: category === 'EXTRACTOR' ? slotPosition : null, // ✅ NEW
+			category,
+			buildingType: category === 'BUILDING' ? buildingType : undefined,
+			extractorType: category === 'EXTRACTOR' ? extractorType : undefined,
+			name,
+			level: 1,
+			health: 100
+		})
+		.returning();
+
+	res.status(201).json(newStructure);
 });
 ```
 
 **Key Changes**:
+
 - Validate `tileId` instead of `plotId`
 - Validate `slotPosition` is within `tile.plotSlots` range
 - Check for slot conflicts (same tile + same slot)
@@ -712,86 +711,81 @@ router.post('/create', authenticate, async (req, res) => {
 ```typescript
 // OLD VERSION (creates Plots after Tiles)
 async function generateRegionTiles(region: Region): Promise<void> {
-  const tiles = await createTiles(region);
-  
-  // Create plots for each tile
-  for (const tile of tiles) {
-    await createPlotsForTile(tile);
-  }
+	const tiles = await createTiles(region);
+
+	// Create plots for each tile
+	for (const tile of tiles) {
+		await createPlotsForTile(tile);
+	}
 }
 
 // ✅ NEW VERSION (only creates Tiles with quality ratings)
 async function generateRegionTiles(region: Region): Promise<void> {
-  const tiles = await createTiles(region);
-  
-  // Tiles are ready to use immediately
-  // Quality ratings are set during tile creation:
-  // - foodQuality, woodQuality, stoneQuality, oreQuality (0-100 scale)
-  // - plotSlots (default 5, can vary by biome)
-  // No Plot creation needed!
+	const tiles = await createTiles(region);
+
+	// Tiles are ready to use immediately
+	// Quality ratings are set during tile creation:
+	// - foodQuality, woodQuality, stoneQuality, oreQuality (0-100 scale)
+	// - plotSlots (default 5, can vary by biome)
+	// No Plot creation needed!
 }
 
 function createTileData(/* ... */): TileInsertData {
-  return {
-    id: createId(),
-    biomeId: biome.id,
-    regionId: region.id,
-    xCoord,
-    yCoord,
-    elevation,
-    temperature,
-    precipitation,
-    type: elevation > 0 ? 'LAND' : 'OCEAN',
-    
-    // ✅ NEW: Resource quality ratings (0-100 scale)
-    foodQuality: calculateQuality(biome, 'food', precipitation, temperature),
-    woodQuality: calculateQuality(biome, 'wood', precipitation, temperature),
-    stoneQuality: calculateQuality(biome, 'stone', elevation),
-    oreQuality: calculateQuality(biome, 'ore', elevation),
-    
-    specialResource: rollSpecialResource(biome),
-    settlementId: null,  // Unclaimed
-    plotSlots: calculatePlotSlots(biome),  // 3-7 based on biome
-    baseProductionModifier: 1.0,
-  };
+	return {
+		id: createId(),
+		biomeId: biome.id,
+		regionId: region.id,
+		xCoord,
+		yCoord,
+		elevation,
+		temperature,
+		precipitation,
+		type: elevation > 0 ? 'LAND' : 'OCEAN',
+
+		// ✅ NEW: Resource quality ratings (0-100 scale)
+		foodQuality: calculateQuality(biome, 'food', precipitation, temperature),
+		woodQuality: calculateQuality(biome, 'wood', precipitation, temperature),
+		stoneQuality: calculateQuality(biome, 'stone', elevation),
+		oreQuality: calculateQuality(biome, 'ore', elevation),
+
+		specialResource: rollSpecialResource(biome),
+		settlementId: null, // Unclaimed
+		plotSlots: calculatePlotSlots(biome), // 3-7 based on biome
+		baseProductionModifier: 1.0
+	};
 }
 
-function calculateQuality(
-  biome: Biome,
-  resourceType: string,
-  ...factors: number[]
-): number {
-  // Calculate quality 0-100 based on biome modifiers and environmental factors
-  // Example: Forest has +50% wood quality
-  const baseQuality = 50;
-  const biomeModifier = biome[`${resourceType}Modifier`] ?? 1;
-  const environmentalBonus = factors.reduce((sum, f) => sum + f, 0) / factors.length;
-  
-  const quality = Math.round(
-    baseQuality * biomeModifier + environmentalBonus
-  );
-  
-  return Math.max(0, Math.min(100, quality));  // Clamp to 0-100
+function calculateQuality(biome: Biome, resourceType: string, ...factors: number[]): number {
+	// Calculate quality 0-100 based on biome modifiers and environmental factors
+	// Example: Forest has +50% wood quality
+	const baseQuality = 50;
+	const biomeModifier = biome[`${resourceType}Modifier`] ?? 1;
+	const environmentalBonus = factors.reduce((sum, f) => sum + f, 0) / factors.length;
+
+	const quality = Math.round(baseQuality * biomeModifier + environmentalBonus);
+
+	return Math.max(0, Math.min(100, quality)); // Clamp to 0-100
 }
 
 function calculatePlotSlots(biome: Biome): number {
-  // Different biomes have different extractor capacity
-  const slotsByBiome = {
-    GRASSLAND: 7,  // Flat, easy to build
-    FOREST: 5,     // Trees block space
-    DESERT: 6,     // Open but harsh
-    MOUNTAIN: 3,   // Very limited space
-    TUNDRA: 4,     // Cold limits construction
-    SWAMP: 4,      // Unstable ground
-    COASTAL: 6,    // Good access
-    OCEAN: 0,      // Can't build extractors
-  };
-  
-  return slotsByBiome[biome.name] ?? 5;
+	// Different biomes have different extractor capacity
+	const slotsByBiome = {
+		GRASSLAND: 7, // Flat, easy to build
+		FOREST: 5, // Trees block space
+		DESERT: 6, // Open but harsh
+		MOUNTAIN: 3, // Very limited space
+		TUNDRA: 4, // Cold limits construction
+		SWAMP: 4, // Unstable ground
+		COASTAL: 6, // Good access
+		OCEAN: 0 // Can't build extractors
+	};
+
+	return slotsByBiome[biome.name] ?? 5;
 }
 ```
 
 **Key Changes**:
+
 - Removed `createPlotsForTile` function entirely
 - Tiles now have quality ratings directly (`foodQuality`, etc.)
 - Tiles have `plotSlots` to control extractor capacity
@@ -805,11 +799,21 @@ function calculatePlotSlots(biome: Biome): number {
 
 ```typescript
 // ❌ DELETE THESE FUNCTIONS
-export async function getPlotById(plotId: string) { /* ... */ }
-export async function getPlotsForTile(tileId: string) { /* ... */ }
-export async function createPlot(plotData: PlotInsert) { /* ... */ }
-export async function updatePlot(plotId: string, updates: Partial<PlotInsert>) { /* ... */ }
-export async function deletePlot(plotId: string) { /* ... */ }
+export async function getPlotById(plotId: string) {
+	/* ... */
+}
+export async function getPlotsForTile(tileId: string) {
+	/* ... */
+}
+export async function createPlot(plotData: PlotInsert) {
+	/* ... */
+}
+export async function updatePlot(plotId: string, updates: Partial<PlotInsert>) {
+	/* ... */
+}
+export async function deletePlot(plotId: string) {
+	/* ... */
+}
 ```
 
 **Update Settlement queries**:
@@ -817,35 +821,37 @@ export async function deletePlot(plotId: string) { /* ... */ }
 ```typescript
 // OLD VERSION
 export async function getSettlementWithDetails(settlementId: string) {
-  return db.query.settlements.findFirst({
-    where: eq(settlements.id, settlementId),
-    with: {
-      plot: {  // ❌ OLD
-        with: {
-          tile: true,
-        },
-      },
-      structures: true,
-      storage: true,
-    },
-  });
+	return db.query.settlements.findFirst({
+		where: eq(settlements.id, settlementId),
+		with: {
+			plot: {
+				// ❌ OLD
+				with: {
+					tile: true
+				}
+			},
+			structures: true,
+			storage: true
+		}
+	});
 }
 
 // ✅ NEW VERSION
 export async function getSettlementWithDetails(settlementId: string) {
-  return db.query.settlements.findFirst({
-    where: eq(settlements.id, settlementId),
-    with: {
-      tile: {  // ✅ NEW - direct relationship
-        with: {
-          biome: true,
-          region: true,
-        },
-      },
-      structures: true,
-      storage: true,
-    },
-  });
+	return db.query.settlements.findFirst({
+		where: eq(settlements.id, settlementId),
+		with: {
+			tile: {
+				// ✅ NEW - direct relationship
+				with: {
+					biome: true,
+					region: true
+				}
+			},
+			structures: true,
+			storage: true
+		}
+	});
 }
 ```
 
@@ -859,47 +865,48 @@ export async function getSettlementWithDetails(settlementId: string) {
 
 ```svelte
 <div class="grid grid-cols-5 gap-2">
-  <div class="stat">
-    <span class="stat-label">🌾</span>
-    <span class="stat-value">{data.settlement.plot.food}/10</span>
-  </div>
-  <div class="stat">
-    <span class="stat-label">🪵</span>
-    <span class="stat-value">{data.settlement.plot.wood}/10</span>
-  </div>
-  <!-- ... -->
+	<div class="stat">
+		<span class="stat-label">🌾</span>
+		<span class="stat-value">{data.settlement.plot.food}/10</span>
+	</div>
+	<div class="stat">
+		<span class="stat-label">🪵</span>
+		<span class="stat-value">{data.settlement.plot.wood}/10</span>
+	</div>
+	<!-- ... -->
 </div>
 ```
 
 **✅ NEW VERSION** (displays Tile quality):
 
 ```svelte
-<div class="grid grid-cols-5 gap-2">
-  <div class="stat">
-    <span class="stat-label">🌾 Food Quality</span>
-    <span class="stat-value">{Math.round(data.settlement.tile.foodQuality)}/100</span>
-    <span class="stat-sublabel">{getQualityRating(data.settlement.tile.foodQuality)}</span>
-  </div>
-  <div class="stat">
-    <span class="stat-label">🪵 Wood Quality</span>
-    <span class="stat-value">{Math.round(data.settlement.tile.woodQuality)}/100</span>
-    <span class="stat-sublabel">{getQualityRating(data.settlement.tile.woodQuality)}</span>
-  </div>
-  <!-- ... stone, ore ... -->
-</div>
-
 <script>
-  function getQualityRating(quality: number): string {
-    if (quality >= 81) return 'Excellent';
-    if (quality >= 61) return 'Good';
-    if (quality >= 41) return 'Average';
-    if (quality >= 21) return 'Poor';
-    return 'Very Poor';
-  }
+	function getQualityRating(quality: number): string {
+		if (quality >= 81) return 'Excellent';
+		if (quality >= 61) return 'Good';
+		if (quality >= 41) return 'Average';
+		if (quality >= 21) return 'Poor';
+		return 'Very Poor';
+	}
 </script>
+
+<div class="grid grid-cols-5 gap-2">
+	<div class="stat">
+		<span class="stat-label">🌾 Food Quality</span>
+		<span class="stat-value">{Math.round(data.settlement.tile.foodQuality)}/100</span>
+		<span class="stat-sublabel">{getQualityRating(data.settlement.tile.foodQuality)}</span>
+	</div>
+	<div class="stat">
+		<span class="stat-label">🪵 Wood Quality</span>
+		<span class="stat-value">{Math.round(data.settlement.tile.woodQuality)}/100</span>
+		<span class="stat-sublabel">{getQualityRating(data.settlement.tile.woodQuality)}</span>
+	</div>
+	<!-- ... stone, ore ... -->
+</div>
 ```
 
 **Key Changes**:
+
 - Access `data.settlement.tile` instead of `data.settlement.plot`
 - Display quality as 0-100 scale instead of 1-10
 - Add quality rating labels (Excellent, Good, Average, Poor, Very Poor)
@@ -912,39 +919,39 @@ export async function getSettlementWithDetails(settlementId: string) {
 
 ```svelte
 {#each settlements as settlement}
-  <div class="settlement-card">
-    <h3>{settlement.name}</h3>
-    <p>Plot: {settlement.plotId.slice(0, 8)}...</p>
-    <!-- ... -->
-  </div>
+	<div class="settlement-card">
+		<h3>{settlement.name}</h3>
+		<p>Plot: {settlement.plotId.slice(0, 8)}...</p>
+		<!-- ... -->
+	</div>
 {/each}
 ```
 
 **✅ NEW VERSION**:
 
 ```svelte
-{#each settlements as settlement}
-  <div class="settlement-card">
-    <h3>{settlement.name}</h3>
-    <p>Tile: {settlement.tileId.slice(0, 8)}...</p>
-    <p>Biome: {settlement.tile?.biome?.name ?? 'Unknown'}</p>
-    <p>Quality: {getAverageQuality(settlement.tile)}/100</p>
-    <!-- ... -->
-  </div>
-{/each}
-
 <script>
-  function getAverageQuality(tile: Tile | undefined): number {
-    if (!tile) return 0;
-    const avg = (
-      (tile.foodQuality ?? 0) +
-      (tile.woodQuality ?? 0) +
-      (tile.stoneQuality ?? 0) +
-      (tile.oreQuality ?? 0)
-    ) / 4;
-    return Math.round(avg);
-  }
+	function getAverageQuality(tile: Tile | undefined): number {
+		if (!tile) return 0;
+		const avg =
+			((tile.foodQuality ?? 0) +
+				(tile.woodQuality ?? 0) +
+				(tile.stoneQuality ?? 0) +
+				(tile.oreQuality ?? 0)) /
+			4;
+		return Math.round(avg);
+	}
 </script>
+
+{#each settlements as settlement}
+	<div class="settlement-card">
+		<h3>{settlement.name}</h3>
+		<p>Tile: {settlement.tileId.slice(0, 8)}...</p>
+		<p>Biome: {settlement.tile?.biome?.name ?? 'Unknown'}</p>
+		<p>Quality: {getAverageQuality(settlement.tile)}/100</p>
+		<!-- ... -->
+	</div>
+{/each}
 ```
 
 ---
@@ -956,88 +963,88 @@ export async function getSettlementWithDetails(settlementId: string) {
 ```typescript
 // ❌ REMOVE Plot type
 export interface Plot {
-  id: string;
-  tileId: string;
-  area: number;
-  solar: number;
-  wind: number;
-  food: number;
-  water: number;
-  wood: number;
-  stone: number;
-  ore: number;
-  // ...
+	id: string;
+	tileId: string;
+	area: number;
+	solar: number;
+	wind: number;
+	food: number;
+	water: number;
+	wood: number;
+	stone: number;
+	ore: number;
+	// ...
 }
 
 // ✅ UPDATE Tile type
 export interface Tile {
-  id: string;
-  biomeId: string;
-  regionId: string;
-  xCoord: number;
-  yCoord: number;
-  elevation: number;
-  temperature: number;
-  precipitation: number;
-  type: 'OCEAN' | 'LAND';
-  
-  // ✅ NEW: Resource quality ratings
-  foodQuality: number;
-  woodQuality: number;
-  stoneQuality: number;
-  oreQuality: number;
-  
-  specialResource?: string;
-  
-  // ✅ NEW: Settlement ownership
-  settlementId: string | null;
-  
-  // ✅ NEW: Extractor capacity
-  plotSlots: number;
-  
-  baseProductionModifier: number;
+	id: string;
+	biomeId: string;
+	regionId: string;
+	xCoord: number;
+	yCoord: number;
+	elevation: number;
+	temperature: number;
+	precipitation: number;
+	type: 'OCEAN' | 'LAND';
+
+	// ✅ NEW: Resource quality ratings
+	foodQuality: number;
+	woodQuality: number;
+	stoneQuality: number;
+	oreQuality: number;
+
+	specialResource?: string;
+
+	// ✅ NEW: Settlement ownership
+	settlementId: string | null;
+
+	// ✅ NEW: Extractor capacity
+	plotSlots: number;
+
+	baseProductionModifier: number;
 }
 
 // ✅ UPDATE Settlement type
 export interface Settlement {
-  id: string;
-  name: string;
-  playerProfileId: string;
-  worldId: string;
-  
-  // ✅ CHANGED: tileId replaces plotId
-  tileId: string;
-  
-  area: number;
-  solar: number;
-  wind: number;
-  resilience: number;
-  createdAt: Date;
-  updatedAt: Date;
-  
-  // Relations
-  tile?: Tile;
-  structures?: SettlementStructure[];
-  storage?: SettlementStorage;
+	id: string;
+	name: string;
+	playerProfileId: string;
+	worldId: string;
+
+	// ✅ CHANGED: tileId replaces plotId
+	tileId: string;
+
+	area: number;
+	solar: number;
+	wind: number;
+	resilience: number;
+	createdAt: Date;
+	updatedAt: Date;
+
+	// Relations
+	tile?: Tile;
+	structures?: SettlementStructure[];
+	storage?: SettlementStorage;
 }
 
 // ✅ UPDATE SettlementStructure type
 export interface SettlementStructure {
-  id: string;
-  settlementId: string;
-  
-  // ✅ CHANGED: tileId and slotPosition replace plotId
-  tileId: string | null;
-  slotPosition: number | null;
-  
-  category: 'EXTRACTOR' | 'BUILDING';
-  extractorType?: string;
-  buildingType?: string;
-  name: string;
-  level: number;
-  health: number;
-  createdAt: Date;
-  updatedAt: Date;
+	id: string;
+	settlementId: string;
+
+	// ✅ CHANGED: tileId and slotPosition replace plotId
+	tileId: string | null;
+	slotPosition: number | null;
+
+	category: 'EXTRACTOR' | 'BUILDING';
+	extractorType?: string;
+	buildingType?: string;
+	name: string;
+	level: number;
+	health: number;
+	createdAt: Date;
+	updatedAt: Date;
 }
 ```
 
@@ -1052,50 +1059,50 @@ export interface SettlementStructure {
 ```typescript
 // OLD VERSION (uses Plot)
 describe('calculateProduction', () => {
-  it('should calculate production from plot quality', () => {
-    const plot: Plot = {
-      id: 'plot-1',
-      tileId: 'tile-1',
-      food: 8,  // 1-10 scale
-      wood: 6,
-      stone: 5,
-      ore: 3,
-      // ...
-    };
-    
-    const production = calculateProduction(plot, [], 1);
-    // ...
-  });
+	it('should calculate production from plot quality', () => {
+		const plot: Plot = {
+			id: 'plot-1',
+			tileId: 'tile-1',
+			food: 8, // 1-10 scale
+			wood: 6,
+			stone: 5,
+			ore: 3
+			// ...
+		};
+
+		const production = calculateProduction(plot, [], 1);
+		// ...
+	});
 });
 
 // ✅ NEW VERSION (uses Tile)
 describe('calculateProduction', () => {
-  it('should calculate production from tile quality', () => {
-    const tile: Tile = {
-      id: 'tile-1',
-      biomeId: 'biome-1',
-      regionId: 'region-1',
-      xCoord: 0,
-      yCoord: 0,
-      elevation: 50,
-      temperature: 20,
-      precipitation: 60,
-      type: 'LAND',
-      foodQuality: 80,  // 0-100 scale
-      woodQuality: 60,
-      stoneQuality: 50,
-      oreQuality: 30,
-      settlementId: null,
-      plotSlots: 5,
-      baseProductionModifier: 1,
-    };
-    
-    const production = calculateProduction(tile, [], 1);
-    
-    // With 80 quality food → 1.5× quality multiplier
-    // Base 0.2 × 1.5 = 0.3 food/tick
-    expect(production.food).toBeCloseTo(0.3, 2);
-  });
+	it('should calculate production from tile quality', () => {
+		const tile: Tile = {
+			id: 'tile-1',
+			biomeId: 'biome-1',
+			regionId: 'region-1',
+			xCoord: 0,
+			yCoord: 0,
+			elevation: 50,
+			temperature: 20,
+			precipitation: 60,
+			type: 'LAND',
+			foodQuality: 80, // 0-100 scale
+			woodQuality: 60,
+			stoneQuality: 50,
+			oreQuality: 30,
+			settlementId: null,
+			plotSlots: 5,
+			baseProductionModifier: 1
+		};
+
+		const production = calculateProduction(tile, [], 1);
+
+		// With 80 quality food → 1.5× quality multiplier
+		// Base 0.2 × 1.5 = 0.3 food/tick
+		expect(production.food).toBeCloseTo(0.3, 2);
+	});
 });
 ```
 
@@ -1106,37 +1113,37 @@ describe('calculateProduction', () => {
 ```typescript
 // OLD VERSION
 describe('POST /api/settlements', () => {
-  it('should create settlement with plot', async () => {
-    const res = await request(app)
-      .post('/api/settlements')
-      .send({ /* ... */ });
-    
-    expect(res.body).toHaveProperty('plotId');
-    
-    // Verify plot exists
-    const plot = await db.query.plots.findFirst({
-      where: eq(plots.id, res.body.plotId),
-    });
-    expect(plot).toBeDefined();
-  });
+	it('should create settlement with plot', async () => {
+		const res = await request(app).post('/api/settlements').send({
+			/* ... */
+		});
+
+		expect(res.body).toHaveProperty('plotId');
+
+		// Verify plot exists
+		const plot = await db.query.plots.findFirst({
+			where: eq(plots.id, res.body.plotId)
+		});
+		expect(plot).toBeDefined();
+	});
 });
 
 // ✅ NEW VERSION
 describe('POST /api/settlements', () => {
-  it('should create settlement and claim tile', async () => {
-    const res = await request(app)
-      .post('/api/settlements')
-      .send({ /* ... */ });
-    
-    expect(res.body).toHaveProperty('tileId');
-    
-    // Verify tile is claimed
-    const tile = await db.query.tiles.findFirst({
-      where: eq(tiles.id, res.body.tileId),
-    });
-    expect(tile).toBeDefined();
-    expect(tile.settlementId).toBe(res.body.id);
-  });
+	it('should create settlement and claim tile', async () => {
+		const res = await request(app).post('/api/settlements').send({
+			/* ... */
+		});
+
+		expect(res.body).toHaveProperty('tileId');
+
+		// Verify tile is claimed
+		const tile = await db.query.tiles.findFirst({
+			where: eq(tiles.id, res.body.tileId)
+		});
+		expect(tile).toBeDefined();
+		expect(tile.settlementId).toBe(res.body.id);
+	});
 });
 ```
 
@@ -1239,7 +1246,7 @@ ADD COLUMN "plotId" text REFERENCES "Plot"(id) ON DELETE CASCADE;
 
 -- Recreate plots from tiles
 INSERT INTO "Plot" (id, "tileId", food, wood, stone, ore, "settlementId")
-SELECT 
+SELECT
   'plot-' || id AS id,
   id AS "tileId",
   CAST("foodQuality" / 10 AS integer) AS food,

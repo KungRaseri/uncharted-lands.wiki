@@ -19,6 +19,7 @@ Successfully removed the `Plot` table and migrated to a direct `Tile` → `Settl
 **File**: `server/src/db/schema.ts`
 
 **Changes**:
+
 - ❌ Removed `Plot` table definition (~40 lines)
 - ✅ Updated `SettlementStructure` table:
   - `plotId` → `tileId` (references `Tile.id`)
@@ -36,6 +37,7 @@ Successfully removed the `Plot` table and migrated to a direct `Tile` → `Settl
 **Approach**: Fresh start (dropped all tables)
 
 **Result**:
+
 ```
 [✓] Changes applied
 All tables created successfully
@@ -45,6 +47,7 @@ NO Plot table exists
 ```
 
 **New Structure**:
+
 ```typescript
 // Before (OLD - with Plot table)
 Settlement → Plot → Tile
@@ -58,6 +61,7 @@ SettlementStructure → Tile (with slotPosition)
 ### 3. ✅ Migration Documentation Created
 
 **Files**:
+
 - `SCHEMA-REFACTOR-COMPLETE.md` (380 lines) - Implementation guide
 - `server/drizzle/0016_amused_kitty_pryde.sql` (158 lines) - Migration SQL (not used due to fresh start)
 
@@ -68,6 +72,7 @@ SettlementStructure → Tile (with slotPosition)
 ### Tables Created
 
 ✅ **All core tables**:
+
 - `Account`, `Profile`, `ProfileServerData`
 - `Server`, `World`, `Region`, `Tile`
 - `Settlement`, `SettlementStorage`, `SettlementPopulation`
@@ -77,11 +82,13 @@ SettlementStructure → Tile (with slotPosition)
 - `ConstructionQueue`, `DisasterEvent`, `DisasterHistory`
 
 ❌ **Removed**:
+
 - `Plot` table (no longer exists)
 
 ### Key Schema Details
 
 **SettlementStructure**:
+
 ```sql
 CREATE TABLE "SettlementStructure" (
   "id" text PRIMARY KEY NOT NULL,
@@ -99,13 +106,14 @@ CREATE TABLE "SettlementStructure" (
 );
 
 -- Foreign key
-ALTER TABLE "SettlementStructure" 
-ADD CONSTRAINT "SettlementStructure_tileId_Tile_id_fk" 
-FOREIGN KEY ("tileId") REFERENCES "public"."Tile"("id") 
+ALTER TABLE "SettlementStructure"
+ADD CONSTRAINT "SettlementStructure_tileId_Tile_id_fk"
+FOREIGN KEY ("tileId") REFERENCES "public"."Tile"("id")
 ON DELETE cascade ON UPDATE no action;
 ```
 
 **Tile** (enhanced with settlement ownership):
+
 ```sql
 CREATE TABLE "Tile" (
   -- ... other columns ...
@@ -130,6 +138,7 @@ CREATE TABLE "Tile" (
 ### 🔍 Visual Verification (Drizzle Studio)
 
 You can verify:
+
 - ✅ `SettlementStructure` table has `tileId` and `slotPosition` columns
 - ✅ `Tile` table has `settlementId` and `plotSlots` columns
 - ❌ `Plot` table does NOT exist
@@ -222,6 +231,7 @@ If issues arise:
 ### Recommendations
 
 1. **Add db:reset script**:
+
    ```json
    "db:reset": "drizzle-kit drop && npm run db:push && npm run db:seed"
    ```

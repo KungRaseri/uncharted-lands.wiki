@@ -11,10 +11,12 @@
 **File**: `client/src/lib/components/game/DraggablePanelList.svelte`  
 **Lines**: 147-165  
 **Errors**:
+
 - ❌ Non-interactive element with `tabindex="0"`
 - ❌ Non-interactive element with mouse/keyboard event listeners
 
 ### Current Code (Line 147):
+
 ```svelte
 <div
   class="panel-item"
@@ -36,6 +38,7 @@
 ```
 
 ### Fix Option 1 (Recommended): Add Interactive Role
+
 ```svelte
 <div
   class="panel-item"
@@ -59,6 +62,7 @@
 **Why**: `role="button"` makes the element interactive, so `tabindex` and event listeners are valid.
 
 ### Fix Option 2: Use `<button>` Element
+
 ```svelte
 <button
   type="button"        <!-- ✅ Interactive by default -->
@@ -89,10 +93,12 @@
 **File**: `client/src/lib/components/game/modals/SettingsModal.svelte`  
 **Line**: 147  
 **Errors**:
+
 - ❌ Dialog role missing `tabindex`
 - ❌ Click event without keyboard handler
 
 ### Current Code (Line 147):
+
 ```svelte
 <div
   class="modal-container"
@@ -104,6 +110,7 @@
 ```
 
 ### Fix:
+
 ```svelte
 <div
   class="modal-container"
@@ -117,10 +124,12 @@
 ```
 
 **Why**:
+
 1. `tabindex="-1"` allows programmatic focus (for screen readers)
 2. The `onclick` stopPropagation is unnecessary - the backdrop is a separate element
 
 **Alternative** (if you want to keep stopPropagation):
+
 ```svelte
 <div
   class="modal-container"
@@ -148,6 +157,7 @@
 **Error**: Type mismatch - `mockSuggestions` doesn't match `ActionSuggestion` type
 
 ### Current Code (Line 453):
+
 ```svelte
 <NextActionSuggestion
   {settlementId}
@@ -157,39 +167,43 @@
 ```
 
 ### Problem:
+
 The `mockSuggestions` data structure doesn't match the expected `ActionSuggestion` type.
 
 **Expected type** (from `NextActionSuggestion.svelte`):
+
 ```typescript
 interface ActionSuggestion {
-  id: string;
-  priority: 'critical' | 'high' | 'medium' | 'low';
-  category: string;
-  title: string;
-  reasoning: string;
-  actionLabel: string;      // ❌ MISSING in mock data
-  actionHref?: string;      // ❌ MISSING in mock data
-  estimatedTime: string;
-  impact: string;
+	id: string;
+	priority: 'critical' | 'high' | 'medium' | 'low';
+	category: string;
+	title: string;
+	reasoning: string;
+	actionLabel: string; // ❌ MISSING in mock data
+	actionHref?: string; // ❌ MISSING in mock data
+	estimatedTime: string;
+	impact: string;
 }
 ```
 
 **Actual mock data** (line ~360-440):
+
 ```typescript
 const mockSuggestions = [
-  {
-    id: '...',
-    priority: 'critical',
-    category: 'resources',
-    title: '...',
-    reasoning: '...',
-    action: {              // ❌ ERROR: Nested object instead of flat properties
-      label: '...',
-      href: '...'
-    },
-    estimatedTime: '...',
-    impact: '...'
-  }
+	{
+		id: '...',
+		priority: 'critical',
+		category: 'resources',
+		title: '...',
+		reasoning: '...',
+		action: {
+			// ❌ ERROR: Nested object instead of flat properties
+			label: '...',
+			href: '...'
+		},
+		estimatedTime: '...',
+		impact: '...'
+	}
 ];
 ```
 
@@ -210,20 +224,21 @@ actionHref: '/game/settlements/' + settlementId + '/build?type=farm'
 ```
 
 **Full example of one suggestion**:
+
 ```typescript
 const mockSuggestions: ActionSuggestion[] = [
-  {
-    id: 'food-critical-1',
-    priority: 'critical' as const,
-    category: 'resources',
-    title: 'Food shortage imminent',
-    reasoning: 'Current food reserves will be depleted in 2 hours at current consumption rate.',
-    actionLabel: 'Build More Farms',     // ✅ CHANGED from action.label
-    actionHref: `/game/settlements/${settlementId}/build?type=farm`,  // ✅ CHANGED from action.href
-    estimatedTime: '~3 minutes',
-    impact: 'Prevents starvation, adds +50 food/hour production'
-  },
-  // ... repeat for all suggestions
+	{
+		id: 'food-critical-1',
+		priority: 'critical' as const,
+		category: 'resources',
+		title: 'Food shortage imminent',
+		reasoning: 'Current food reserves will be depleted in 2 hours at current consumption rate.',
+		actionLabel: 'Build More Farms', // ✅ CHANGED from action.label
+		actionHref: `/game/settlements/${settlementId}/build?type=farm`, // ✅ CHANGED from action.href
+		estimatedTime: '~3 minutes',
+		impact: 'Prevents starvation, adds +50 food/hour production'
+	}
+	// ... repeat for all suggestions
 ];
 ```
 
@@ -236,16 +251,20 @@ const mockSuggestions: ActionSuggestion[] = [
 After applying fixes:
 
 1. **Run linting**:
+
    ```powershell
    cd c:\code\uncharted-lands\client
    npm run lint
    ```
+
    Expected: ✅ **No errors**
 
 2. **Run dev server**:
+
    ```powershell
    npm run dev
    ```
+
    Expected: ✅ **Compiles successfully**
 
 3. **Check in browser**:

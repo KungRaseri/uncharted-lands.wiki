@@ -28,6 +28,7 @@
 13. **ConstructionQueuePanel.svelte** (419 lines) - Active/queued projects, progress tracking
 
 **Comprehensive Features Across All Components**:
+
 - ✅ WCAG 2.1 AA accessibility (ARIA, keyboard nav, screen readers)
 - ✅ Responsive design (5 breakpoints: <480px, 480-767px, 768-1023px, 1024-1919px, 1920px+)
 - ✅ High contrast mode support
@@ -67,6 +68,7 @@ interface Props {
 ```
 
 **Fix**:
+
 ```typescript
 <DashboardHeader
   settlementName={mockSettlement.name}
@@ -83,18 +85,21 @@ interface Props {
 ### 2. Investigate Build Failures ⚠️ **BLOCKING**
 
 **Issue**: Terminal shows exit code 1 for both commands:
+
 - `npm run dev` failed
 - `npm run lint` failed
 
 **Action**: Check terminal output to identify errors
 
 **Possible Causes**:
+
 - TypeScript errors in unread files
 - ESLint rule violations
 - Missing dependencies
 - Configuration issues
 
 **Next Steps**:
+
 1. Run `npm run dev` in terminal, capture output
 2. Run `npm run lint` in terminal, capture output
 3. Fix identified errors
@@ -107,6 +112,7 @@ interface Props {
 **Goal**: Verify UI renders correctly with mock data
 
 **Test Scenarios**:
+
 1. **Desktop viewport (≥1024px)**:
    - [ ] All 3 columns render
    - [ ] Panels positioned correctly (left: 0-2, center: 3-4, right: 5+)
@@ -133,7 +139,8 @@ interface Props {
    - [ ] StructureGridPanel shows 2D grid
    - [ ] NextActionSuggestion shows featured card
 
-**How to Test**: 
+**How to Test**:
+
 1. Fix type issues (Task 1)
 2. Fix build failures (Task 2)
 3. Run `npm run dev`
@@ -156,15 +163,15 @@ interface Props {
 
 ```typescript
 // BEFORE (Placeholders):
-const canBuild = $derived(true);  // ❌ Mock
+const canBuild = $derived(true); // ❌ Mock
 const canCollect = $derived(true);
 const canUpgrade = $derived(true);
 const canRepair = $derived(true);
 const canSendAid = $derived(true);
 
 function handleBuild() {
-  // TODO: Implement build action with store
-  console.log('Build clicked');
+	// TODO: Implement build action with store
+	console.log('Build clicked');
 }
 
 // AFTER (Real Stores):
@@ -174,23 +181,21 @@ import { structureStore } from '$lib/stores/game/structures.svelte';
 const settlement = $derived(settlementStore.getById(settlementId));
 
 const canBuild = $derived(
-  settlement && 
-  settlement.resources.wood >= 10 && 
-  settlement.resources.stone >= 10
+	settlement && settlement.resources.wood >= 10 && settlement.resources.stone >= 10
 );
 
 const canCollect = $derived(
-  settlement && 
-  Object.values(settlement.resources).some(r => r.current > 0)
+	settlement && Object.values(settlement.resources).some((r) => r.current > 0)
 );
 
 function handleBuild() {
-  // Open build menu modal
-  buildMenuStore.open(settlementId);
+	// Open build menu modal
+	buildMenuStore.open(settlementId);
 }
 ```
 
 **Required Store Methods**:
+
 - `settlementStore.getById(id)` - Get settlement data
 - `buildMenuStore.open(settlementId)` - Open build menu
 - `resourceStore.collectAll(settlementId)` - Collect resources
@@ -199,6 +204,7 @@ function handleBuild() {
 - `aidStore.sendEmergency(settlementId)` - Send aid to allies
 
 **Verification**:
+
 - [ ] Read existing store files to understand API
 - [ ] Replace all 6 action handlers
 - [ ] Replace all 5 `canX` derivations
@@ -218,25 +224,27 @@ function handleBuild() {
 ```typescript
 // BEFORE (Placeholder):
 function dismissAlert(alertId: string) {
-  console.log('Dismiss alert:', alertId);
-  // TODO: Implement dismiss API call
+	console.log('Dismiss alert:', alertId);
+	// TODO: Implement dismiss API call
 }
 
 // AFTER (Real API):
 import { alertStore } from '$lib/stores/game/alerts.svelte';
 
 function dismissAlert(alertId: string) {
-  alertStore.dismiss(settlementId, alertId);
+	alertStore.dismiss(settlementId, alertId);
 }
 ```
 
 **Required Store Methods**:
+
 - `alertStore.getBySettlement(settlementId)` - Get alerts
 - `alertStore.dismiss(settlementId, alertId)` - Dismiss alert
 - Socket listener: `'alert-created'` - Add new alert
 - Socket listener: `'alert-dismissed'` - Remove alert
 
 **Verification**:
+
 - [ ] Alerts load from store
 - [ ] Dismiss updates store
 - [ ] Real-time alerts appear via Socket.IO
@@ -259,16 +267,16 @@ let { resources = [] }: Props = $props();
 // AFTER (Real Store):
 import { resourceStore } from '$lib/stores/game/resources.svelte';
 
-const resources = $derived(
-  resourceStore.getBySettlement(settlementId)
-);
+const resources = $derived(resourceStore.getBySettlement(settlementId));
 ```
 
 **Required Store Methods**:
+
 - `resourceStore.getBySettlement(settlementId)` - Get resources
 - Socket listener: `'resource-tick'` - Update resource levels
 
 **Verification**:
+
 - [ ] Resources load from store
 - [ ] Progress bars reflect actual levels
 - [ ] Production/consumption rates accurate
@@ -292,18 +300,18 @@ let { population = defaultPopulation }: Props = $props();
 // AFTER (Real Store):
 import { populationStore } from '$lib/stores/game/population.svelte';
 
-const population = $derived(
-  populationStore.getBySettlement(settlementId)
-);
+const population = $derived(populationStore.getBySettlement(settlementId));
 ```
 
 **Required Store Methods**:
+
 - `populationStore.getBySettlement(settlementId)` - Get population data
 - Socket listener: `'population-growth'` - Update population
 - Socket listener: `'settler-arrived'` - Immigration event
 - Socket listener: `'settler-left'` - Emigration event
 
 **Verification**:
+
 - [ ] Population data loads correctly
 - [ ] Happiness updates in real-time
 - [ ] Capacity warnings trigger correctly
@@ -327,18 +335,18 @@ let { constructionQueue = [] }: Props = $props();
 // AFTER (Real Store):
 import { constructionStore } from '$lib/stores/game/construction.svelte';
 
-const constructionQueue = $derived(
-  constructionStore.getBySettlement(settlementId)
-);
+const constructionQueue = $derived(constructionStore.getBySettlement(settlementId));
 ```
 
 **Required Store Methods**:
+
 - `constructionStore.getBySettlement(settlementId)` - Get queue
 - Socket listener: `'construction-started'` - New project
 - Socket listener: `'construction-progress'` - Progress update
 - Socket listener: `'construction-complete'` - Project done
 
 **Verification**:
+
 - [ ] Queue loads correctly
 - [ ] Progress bars update in real-time
 - [ ] Time remaining counts down
@@ -368,12 +376,14 @@ const gridSize = $derived(settlement?.gridSize || { rows: 10, cols: 10 });
 ```
 
 **Required Store Methods**:
+
 - `structureStore.getBySettlement(settlementId)` - Get structures
 - Socket listener: `'structure-built'` - New structure
 - Socket listener: `'structure-damaged'` - Disaster damage
 - Socket listener: `'structure-destroyed'` - Structure lost
 
 **Verification**:
+
 - [ ] Grid renders with correct size
 - [ ] Structures positioned correctly
 - [ ] Health indicators accurate
@@ -397,17 +407,17 @@ let { suggestions = [] }: Props = $props();
 // AFTER (Real AI/Logic):
 import { suggestionStore } from '$lib/stores/game/suggestions.svelte';
 
-const suggestions = $derived(
-  suggestionStore.getBySettlement(settlementId)
-);
+const suggestions = $derived(suggestionStore.getBySettlement(settlementId));
 ```
 
 **Required Store Methods**:
+
 - `suggestionStore.getBySettlement(settlementId)` - Get suggestions
 - `suggestionStore.dismiss(suggestionId)` - Dismiss suggestion
 - `suggestionStore.refresh(settlementId)` - Generate new suggestions
 
 **Verification**:
+
 - [ ] Suggestions relevant to settlement state
 - [ ] Priority ordering correct
 - [ ] Dismissal works
@@ -425,6 +435,7 @@ const suggestions = $derived(
 **Files**: `client/src/lib/stores/ui/dashboard-layout.svelte.ts`
 
 **Current Pattern**:
+
 ```typescript
 // Plain variables
 let currentLayout = 'default';
@@ -439,6 +450,7 @@ export const layoutStore = {
 ```
 
 **Desired Pattern**:
+
 ```typescript
 // Svelte 5 runes
 let currentLayout = $state('default');
@@ -453,11 +465,13 @@ export const layoutStore = {
 ```
 
 **Benefits**:
+
 - Proper reactivity throughout app
 - Automatic updates when state changes
 - Better integration with Svelte 5 ecosystem
 
 **Verification**:
+
 - [ ] Layout changes trigger re-renders
 - [ ] Panel visibility updates correctly
 - [ ] Viewport changes detected
@@ -474,6 +488,7 @@ export const layoutStore = {
 **Specification Reference**: Feature spec section 4.2.3
 
 **Requirements**:
+
 - Swipe-up to open, swipe-down to close
 - Backdrop overlay with tap-to-close
 - Smooth slide-in animation (300ms ease)
@@ -484,23 +499,26 @@ export const layoutStore = {
 **File**: `client/src/lib/components/game/BottomSheet.svelte`
 
 **Props**:
+
 ```typescript
 interface Props {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: Snippet;
+	open: boolean;
+	onClose: () => void;
+	title: string;
+	children: Snippet;
 }
 ```
 
 **Usage**:
+
 ```svelte
-<BottomSheet open={showBuildMenu} onClose={() => showBuildMenu = false} title="Build Structure">
-  {@render buildMenuContent()}
+<BottomSheet open={showBuildMenu} onClose={() => (showBuildMenu = false)} title="Build Structure">
+	{@render buildMenuContent()}
 </BottomSheet>
 ```
 
 **Verification**:
+
 - [ ] Opens/closes smoothly
 - [ ] Touch gestures work
 - [ ] Backdrop dismisses
@@ -517,6 +535,7 @@ interface Props {
 **Specification Reference**: Feature spec section 4.2.4
 
 **Requirements**:
+
 - Grid layout with large touch targets (64px min)
 - Category filtering (Housing, Production, Defense, etc.)
 - Resource cost preview
@@ -527,14 +546,16 @@ interface Props {
 **File**: `client/src/lib/components/game/MobileBuildMenu.svelte`
 
 **Props**:
+
 ```typescript
 interface Props {
-  settlementId: string;
-  onSelect: (structureId: string) => void;
+	settlementId: string;
+	onSelect: (structureId: string) => void;
 }
 ```
 
 **Features**:
+
 - Category tabs at top
 - Search bar
 - Structure cards with:
@@ -546,6 +567,7 @@ interface Props {
 - Empty state per category
 
 **Verification**:
+
 - [ ] Categories filter correctly
 - [ ] Search works
 - [ ] Affordability checks work
@@ -562,18 +584,21 @@ interface Props {
 **Specification Reference**: Feature spec section 5.2
 
 **Requirements**:
+
 - Only render visible cells + buffer
 - Handle scroll events efficiently
 - Maintain keyboard navigation
 - Support grids up to 50×50
 
 **Implementation Strategy**:
+
 - Use `svelte-virtual-list` or custom implementation
 - Calculate visible range based on scroll position
 - Render buffer (5 rows above/below visible area)
 - Update on scroll with requestAnimationFrame throttling
 
 **Changes to StructureGridPanel.svelte**:
+
 ```typescript
 // BEFORE: Render all cells
 {#each Array(gridSize.rows) as _, row}
@@ -589,6 +614,7 @@ interface Props {
 ```
 
 **Verification**:
+
 - [ ] Large grids (30×30+) scroll smoothly
 - [ ] Keyboard navigation still works
 - [ ] No visual glitches during scroll
@@ -604,6 +630,7 @@ interface Props {
 **Goal**: Reduce initial bundle size
 
 **Implementation**:
+
 ```typescript
 // BEFORE: Static imports
 import StructureGridPanel from './StructureGridPanel.svelte';
@@ -615,11 +642,13 @@ const NextActionSuggestion = lazy(() => import('./NextActionSuggestion.svelte'))
 ```
 
 **Files to Split** (largest components):
+
 - StructureGridPanel.svelte (685 lines)
 - NextActionSuggestion.svelte (524 lines)
 - ResourcePanel.svelte (498 lines)
 
 **Verification**:
+
 - [ ] Initial load faster
 - [ ] Lighthouse score improved
 - [ ] No visual flash when loading
@@ -632,6 +661,7 @@ const NextActionSuggestion = lazy(() => import('./NextActionSuggestion.svelte'))
 **Goal**: Load panels on-demand when visible
 
 **Implementation**:
+
 ```typescript
 // In SettlementDashboard.svelte
 import { Intersection } from 'svelte-intersection';
@@ -646,11 +676,13 @@ import { Intersection } from 'svelte-intersection';
 ```
 
 **Benefits**:
+
 - Faster initial render
 - Reduced memory for hidden panels
 - Better mobile performance
 
 **Verification**:
+
 - [ ] Panels load when scrolled into view
 - [ ] No jank during scroll
 - [ ] Placeholders show correctly
@@ -661,6 +693,7 @@ import { Intersection } from 'svelte-intersection';
 **13c. Bundle Optimization** (Estimated: 1 hour)
 
 **Actions**:
+
 1. Configure tree shaking in Vite
 2. Analyze bundle with `vite-bundle-visualizer`
 3. Remove unused dependencies
@@ -668,34 +701,34 @@ import { Intersection } from 'svelte-intersection';
 5. Enable compression (gzip/brotli)
 
 **Configuration Changes**:
+
 ```javascript
 // vite.config.js
 export default {
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'game-ui': [
-            './src/lib/components/game/SettlementDashboard.svelte',
-            './src/lib/components/game/layouts/*.svelte'
-          ],
-          'game-panels': [
-            './src/lib/components/game/panels/*.svelte'
-          ]
-        }
-      }
-    },
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true
-      }
-    }
-  }
+	build: {
+		rollupOptions: {
+			output: {
+				manualChunks: {
+					'game-ui': [
+						'./src/lib/components/game/SettlementDashboard.svelte',
+						'./src/lib/components/game/layouts/*.svelte'
+					],
+					'game-panels': ['./src/lib/components/game/panels/*.svelte']
+				}
+			}
+		},
+		minify: 'terser',
+		terserOptions: {
+			compress: {
+				drop_console: true
+			}
+		}
+	}
 };
 ```
 
 **Verification**:
+
 - [ ] Bundle size reduced by 20%+
 - [ ] Lighthouse performance score ≥90
 - [ ] No runtime errors
@@ -710,30 +743,33 @@ export default {
 **14a. Unit Tests** (Estimated: 4 hours)
 
 **Files to Test**:
+
 - `dashboard-layout.svelte.ts` - Store logic
 - Utility functions in panels (formatNumber, formatTime, etc.)
 
 **Example Test**:
+
 ```typescript
 // dashboard-layout.test.ts
 import { describe, test, expect } from 'vitest';
 import { layoutStore } from './dashboard-layout.svelte';
 
 describe('layoutStore', () => {
-  test('switches layout correctly', () => {
-    layoutStore.setLayout('planning');
-    expect(layoutStore.currentLayout).toBe('planning');
-  });
+	test('switches layout correctly', () => {
+		layoutStore.setLayout('planning');
+		expect(layoutStore.currentLayout).toBe('planning');
+	});
 
-  test('persists to localStorage', () => {
-    layoutStore.setLayout('combat');
-    const saved = localStorage.getItem('dashboard-layout');
-    expect(JSON.parse(saved).currentLayout).toBe('combat');
-  });
+	test('persists to localStorage', () => {
+		layoutStore.setLayout('combat');
+		const saved = localStorage.getItem('dashboard-layout');
+		expect(JSON.parse(saved).currentLayout).toBe('combat');
+	});
 });
 ```
 
 **Coverage Goals**:
+
 - [ ] 80%+ coverage for stores
 - [ ] 60%+ coverage for utility functions
 
@@ -742,6 +778,7 @@ describe('layoutStore', () => {
 **14b. Integration Tests** (Estimated: 3 hours)
 
 **Test Scenarios**:
+
 1. **Layout Switching**:
    - Desktop → Tablet → Mobile transitions
    - Panel reordering works
@@ -758,19 +795,20 @@ describe('layoutStore', () => {
    - Construction progress updates
 
 **Example Test**:
+
 ```typescript
 // settlement-dashboard.test.ts
 import { render, fireEvent } from '@testing-library/svelte';
 import SettlementDashboard from './SettlementDashboard.svelte';
 
 test('keyboard shortcuts work', async () => {
-  const { container } = render(SettlementDashboard, { props: { settlementId: '123' } });
-  
-  // Press 'B' key
-  await fireEvent.keyDown(document, { key: 'b' });
-  
-  // Expect build menu to open
-  expect(container.querySelector('.build-menu')).toBeInTheDocument();
+	const { container } = render(SettlementDashboard, { props: { settlementId: '123' } });
+
+	// Press 'B' key
+	await fireEvent.keyDown(document, { key: 'b' });
+
+	// Expect build menu to open
+	expect(container.querySelector('.build-menu')).toBeInTheDocument();
 });
 ```
 
@@ -779,11 +817,13 @@ test('keyboard shortcuts work', async () => {
 **14c. Accessibility Testing** (Estimated: 2 hours)
 
 **Tools**:
+
 - Axe DevTools
 - NVDA/JAWS screen readers
 - Keyboard-only navigation
 
 **Test Checklist**:
+
 - [ ] All interactive elements focusable
 - [ ] Focus order logical
 - [ ] ARIA labels correct
@@ -794,6 +834,7 @@ test('keyboard shortcuts work', async () => {
 - [ ] Form validation accessible
 
 **Verification**:
+
 - [ ] Zero Axe violations
 - [ ] Screen reader test passes
 - [ ] Keyboard-only test passes
@@ -804,12 +845,14 @@ test('keyboard shortcuts work', async () => {
 **14e. Real Device Testing** (Estimated: 2 hours)
 
 **Devices to Test**:
+
 - iPhone (iOS Safari)
 - Android phone (Chrome)
 - iPad (Safari)
 - Android tablet (Chrome)
 
 **Test Scenarios**:
+
 - [ ] Touch gestures work
 - [ ] Swipe-to-dismiss works
 - [ ] Responsive breakpoints correct
@@ -826,6 +869,7 @@ test('keyboard shortcuts work', async () => {
 **File**: `client/docs/features/settlement-ui-improvements.md`
 
 **Add Sections**:
+
 - Implementation status (complete vs remaining)
 - Known issues
 - Testing results
@@ -839,30 +883,31 @@ test('keyboard shortcuts work', async () => {
 **Format**: JSDoc comments in each component
 
 **Example**:
-```typescript
+
+````typescript
 /**
  * Population Panel Component
- * 
+ *
  * Displays population status with happiness, capacity, and migration stats.
- * 
+ *
  * @component
  * @example
  * ```svelte
  * <PopulationPanel settlementId="abc123" />
  * ```
- * 
+ *
  * @props
  * - settlementId: string - ID of settlement to display
  * - population?: PopulationData - Optional mock data for testing
- * 
+ *
  * @accessibility
  * - WCAG 2.1 AA compliant
  * - Keyboard navigation supported
  * - Screen reader optimized with ARIA labels
- * 
+ *
  * @see {@link https://example.com/docs/population}
  */
-```
+````
 
 ---
 
@@ -871,6 +916,7 @@ test('keyboard shortcuts work', async () => {
 **File**: `client/docs/game-design/GDD-Implementation-Tracker.md`
 
 **Mark Complete**:
+
 - [x] Settlement UI/UX Improvements (Section X)
 - [x] All 13 core components
 - [x] Responsive layouts
@@ -881,11 +927,13 @@ test('keyboard shortcuts work', async () => {
 ## 📊 Completion Checklist
 
 ### Critical Path (Day 1)
+
 - [ ] Fix type mismatches in SettlementDashboard
 - [ ] Investigate and fix build failures
 - [ ] Test core UI functionality (no integration)
 
 ### High Priority (Day 2)
+
 - [ ] Integrate QuickActionsBar stores
 - [ ] Integrate AlertsPanel store
 - [ ] Integrate ResourcePanel store
@@ -895,6 +943,7 @@ test('keyboard shortcuts work', async () => {
 - [ ] Integrate NextActionSuggestion store
 
 ### Medium Priority (Day 3)
+
 - [ ] Convert layoutStore to Svelte 5 runes
 - [ ] Create BottomSheet component
 - [ ] Create MobileBuildMenu component
@@ -904,6 +953,7 @@ test('keyboard shortcuts work', async () => {
 - [ ] Optimize bundle size
 
 ### Low Priority (Days 4-5)
+
 - [ ] Write unit tests (80%+ coverage)
 - [ ] Write integration tests
 - [ ] Accessibility testing (Axe, screen reader)
@@ -916,6 +966,7 @@ test('keyboard shortcuts work', async () => {
 ## 🎯 Success Criteria
 
 **Definition of Done**:
+
 1. ✅ All type errors resolved
 2. ✅ Build succeeds (`npm run dev`, `npm run lint`)
 3. ✅ All panels load data from real stores
@@ -952,6 +1003,7 @@ test('keyboard shortcuts work', async () => {
 ## 📈 Progress Tracking
 
 **Current State**: 85-90% complete
+
 - ✅ All core UI components (13/13) - 100%
 - ✅ Responsive layouts (3/3) - 100%
 - ✅ Accessibility foundations - 100%
@@ -961,22 +1013,26 @@ test('keyboard shortcuts work', async () => {
 - 🚧 Testing - 0%
 
 **After Day 1** (Critical Path):
+
 - ✅ Type fixes - 100%
 - ✅ Build working - 100%
 - ✅ Core functionality tested - 100%
 - Progress: 90%
 
 **After Day 2** (High Priority):
+
 - ✅ All stores integrated - 100%
 - ✅ Real-time updates working - 100%
 - Progress: 95%
 
 **After Day 3** (Medium Priority):
+
 - ✅ Missing components created - 100%
 - ✅ Performance optimized - 100%
 - Progress: 98%
 
 **After Days 4-5** (Low Priority):
+
 - ✅ Testing complete - 100%
 - ✅ Documentation updated - 100%
 - **Progress: 100%** ✅
@@ -988,6 +1044,7 @@ test('keyboard shortcuts work', async () => {
 **Immediate Actions** (Start Now):
 
 1. **Fix Type Issues** (15 minutes):
+
    ```bash
    # Open file
    code client/src/lib/components/game/SettlementDashboard.svelte
@@ -996,6 +1053,7 @@ test('keyboard shortcuts work', async () => {
    ```
 
 2. **Check Build Failures** (10 minutes):
+
    ```bash
    cd client
    npm run dev 2>&1 | tee build-output.txt
@@ -1004,6 +1062,7 @@ test('keyboard shortcuts work', async () => {
    ```
 
 3. **Verify Store Files Exist** (10 minutes):
+
    ```bash
    # Check if required stores exist
    ls -la client/src/lib/stores/game/
