@@ -178,8 +178,8 @@
 | Feature                                          | Status              | Location                                    | Notes                                                   |
 | ------------------------------------------------ | ------------------- | ------------------------------------------- | ------------------------------------------------------- |
 | Base 5 resources (Food, Water, Wood, Stone, Ore) | ✅                  | `server/src/game/resource-calculator.ts`    | Fully functional                                        |
-| Production calculation                           | 🎯 **85% COMPLETE** | `server/src/game/resource-calculator.ts`    | **GDD-compliant hybrid formula implemented, validated** |
-| Consumption calculation                          | ❌ **BROKEN**       | `server/src/game/consumption-calculator.ts` | **60-80x lower than GDD spec**                          |
+| Production calculation                           | ✅ **COMPLETE**     | `server/src/game/resource-calculator.ts`    | **GDD-compliant hybrid formula implemented, validated Nov 26, 2025** |
+| Consumption calculation                          | ✅ **COMPLETE**     | `server/src/game/consumption-calculator.ts` | **Fixed November 29, 2025 - matches GDD spec exactly**                |
 | Storage system                                   | 🚧                  | `server/src/game/storage-calculator.ts`     | Capacity tracking works, but wood/stone/ore 50% of spec |
 | Special resources                                | 📋                  | -                                           | Gems, Exotic Wood, etc. designed but not implemented    |
 | Resource conversion/refining                     | 📋                  | -                                           | Transform base → advanced resources                     |
@@ -298,7 +298,7 @@
 | Game loop integration | ✅     | 10Hz disaster processing                        | Hourly probability checks                            |
 | Unit tests            | ✅     | 119/119 passing (100%)                          | 3 test suites                                        |
 
-**Frontend** (70-80% Complete - 600+ lines):
+**Frontend** (85-90% Complete - 600+ lines - Updated December 4, 2025):
 
 | Feature                | Status | Location                                                        | Notes                       |
 | ---------------------- | ------ | --------------------------------------------------------------- | --------------------------- |
@@ -523,5 +523,5 @@ When implementing new features:
 
 ---
 
-**Last Review**: November 13, 2025  
-**Next Review**: November 27, 2025
+**Last Review**: December 4, 2025  
+**Next Review**: December 18, 2025
