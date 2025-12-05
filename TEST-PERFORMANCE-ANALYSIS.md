@@ -13,6 +13,7 @@
 **Good News**: Your test execution is fast (6.5s for 863 tests = **7.5ms per test average**). The bulk of the time is in setup and transformation.
 
 **Bottlenecks Identified**:
+
 1. **Transform Time**: 66.42s (compilation/transpilation) - This is likely TypeScript + Svelte compilation
 2. **Environment Setup**: 50.36s (jsdom initialization)
 3. **Test Collection**: 98.04s (test file discovery and parsing)
@@ -24,13 +25,13 @@
 
 ## Slowest Test Files
 
-| Test File | Duration | Tests | Notes |
-|-----------|----------|-------|-------|
-| `ExtractorBuildModal.test.ts` | 1274ms | 45 | Heavy DOM manipulation, async operations |
-| `SettingsModal.test.ts` | 1312ms | 17 | Mock setup overhead, viewport changes |
-| `ResourceProductionPanel.test.ts` | 1236ms | 33 | Many async `waitFor` calls |
-| `StructureCard.test.ts` | 696ms | 27 | DOM rendering complexity |
-| `TileResourceInfo.test.ts` | 867ms | 37 | Resource utility mocks |
+| Test File                         | Duration | Tests | Notes                                    |
+| --------------------------------- | -------- | ----- | ---------------------------------------- |
+| `ExtractorBuildModal.test.ts`     | 1274ms   | 45    | Heavy DOM manipulation, async operations |
+| `SettingsModal.test.ts`           | 1312ms   | 17    | Mock setup overhead, viewport changes    |
+| `ResourceProductionPanel.test.ts` | 1236ms   | 33    | Many async `waitFor` calls               |
+| `StructureCard.test.ts`           | 696ms    | 27    | DOM rendering complexity                 |
+| `TileResourceInfo.test.ts`        | 867ms    | 37    | Resource utility mocks                   |
 
 **Combined "Slow" Tests**: 5.385s out of 6.5s total test execution (82.8%)
 
@@ -51,25 +52,25 @@ import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
-  plugins: [
-    svelte({
-      hot: !process.env.VITEST, // Disable HMR in tests
-    })
-  ],
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    
-    // Add SWC for faster TypeScript compilation
-    transformMode: {
-      web: [/\.[jt]sx?$/]
-    },
-    
-    // Use esbuild for faster transforms
-    esbuild: {
-      target: 'node20' // Match your Node version
-    }
-  }
+	plugins: [
+		svelte({
+			hot: !process.env.VITEST // Disable HMR in tests
+		})
+	],
+	test: {
+		globals: true,
+		environment: 'jsdom',
+
+		// Add SWC for faster TypeScript compilation
+		transformMode: {
+			web: [/\.[jt]sx?$/]
+		},
+
+		// Use esbuild for faster transforms
+		esbuild: {
+			target: 'node20' // Match your Node version
+		}
+	}
 });
 ```
 
@@ -85,22 +86,22 @@ export default defineConfig({
 ```javascript
 // vitest.config.js
 export default defineConfig({
-  test: {
-    // ... existing config
-    
-    // Run tests in parallel (default is true, verify it's enabled)
-    pool: 'threads', // or 'forks' for better isolation
-    poolOptions: {
-      threads: {
-        singleThread: false, // Enable multi-threading
-        isolate: false // Keep this for speed
-      }
-    },
-    
-    // Max concurrent workers (default is # of CPUs - 1)
-    maxWorkers: 4, // Adjust based on your CPU cores
-    minWorkers: 1
-  }
+	test: {
+		// ... existing config
+
+		// Run tests in parallel (default is true, verify it's enabled)
+		pool: 'threads', // or 'forks' for better isolation
+		poolOptions: {
+			threads: {
+				singleThread: false, // Enable multi-threading
+				isolate: false // Keep this for speed
+			}
+		},
+
+		// Max concurrent workers (default is # of CPUs - 1)
+		maxWorkers: 4, // Adjust based on your CPU cores
+		minWorkers: 1
+	}
 });
 ```
 
@@ -116,18 +117,13 @@ export default defineConfig({
 ```javascript
 // vitest.config.js
 export default defineConfig({
-  test: {
-    // Simplify glob patterns (you only use .test.ts files)
-    include: ['tests/unit/**/*.test.ts'],
-    
-    // Explicitly exclude unnecessary files
-    exclude: [
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/.svelte-kit/**',
-      '**/build/**'
-    ]
-  }
+	test: {
+		// Simplify glob patterns (you only use .test.ts files)
+		include: ['tests/unit/**/*.test.ts'],
+
+		// Explicitly exclude unnecessary files
+		exclude: ['**/node_modules/**', '**/dist/**', '**/.svelte-kit/**', '**/build/**']
+	}
 });
 ```
 
@@ -145,19 +141,23 @@ export default defineConfig({
 ```typescript
 // BEFORE (slow - waits up to 1000ms)
 await waitFor(() => {
-  expect(screen.getByText('Test Settlement Production')).toBeDefined();
+	expect(screen.getByText('Test Settlement Production')).toBeDefined();
 });
 
 // AFTER (fast - immediate assertion)
 expect(screen.getByText('Test Settlement Production')).toBeDefined();
 
 // Only use waitFor for truly async operations
-await waitFor(() => {
-  expect(mockOnHarvestAll).toHaveBeenCalled();
-}, { timeout: 100 }); // Reduce timeout from default 1000ms
+await waitFor(
+	() => {
+		expect(mockOnHarvestAll).toHaveBeenCalled();
+	},
+	{ timeout: 100 }
+); // Reduce timeout from default 1000ms
 ```
 
 **Files to Update**:
+
 - `ResourceProductionPanel.test.ts` (33 tests, 1236ms → ~800ms)
 - `TileResourceInfo.test.ts` (37 tests, 867ms → ~600ms)
 
@@ -175,50 +175,51 @@ await waitFor(() => {
 import { vi } from 'vitest';
 
 export function createSettingsModalMocks() {
-  const mockLayoutStore = {
-    getCurrentLayout: vi.fn(() => ({
-      layoutName: 'default',
-      panels: [
-        { id: 'alerts', visible: true, order: 0 },
-        { id: 'resources', visible: true, order: 1 },
-        { id: 'population', visible: false, order: 2 },
-        { id: 'construction', visible: true, order: 3 }
-      ]
-    })),
-    loadLayout: vi.fn(),
-    showPanel: vi.fn(),
-    hidePanel: vi.fn(),
-    reorderPanels: vi.fn(),
-    resetLayout: vi.fn()
-  };
+	const mockLayoutStore = {
+		getCurrentLayout: vi.fn(() => ({
+			layoutName: 'default',
+			panels: [
+				{ id: 'alerts', visible: true, order: 0 },
+				{ id: 'resources', visible: true, order: 1 },
+				{ id: 'population', visible: false, order: 2 },
+				{ id: 'construction', visible: true, order: 3 }
+			]
+		})),
+		loadLayout: vi.fn(),
+		showPanel: vi.fn(),
+		hidePanel: vi.fn(),
+		reorderPanels: vi.fn(),
+		resetLayout: vi.fn()
+	};
 
-  return { mockLayoutStore };
+	return { mockLayoutStore };
 }
 
 export function setViewport(width: number) {
-  Object.defineProperty(globalThis, 'innerWidth', {
-    writable: true,
-    configurable: true,
-    value: width
-  });
+	Object.defineProperty(globalThis, 'innerWidth', {
+		writable: true,
+		configurable: true,
+		value: width
+	});
 }
 ```
 
 **Usage**:
+
 ```typescript
 // SettingsModal.test.ts
 import { createSettingsModalMocks, setViewport } from '../../helpers/modal-mocks';
 
 describe('SettingsModal', () => {
-  beforeEach(() => {
-    const { mockLayoutStore } = createSettingsModalMocks();
-    // Use mocks...
-  });
-  
-  describe('Desktop', () => {
-    beforeEach(() => setViewport(1024));
-    // Tests...
-  });
+	beforeEach(() => {
+		const { mockLayoutStore } = createSettingsModalMocks();
+		// Use mocks...
+	});
+
+	describe('Desktop', () => {
+		beforeEach(() => setViewport(1024));
+		// Tests...
+	});
 });
 ```
 
@@ -234,34 +235,34 @@ describe('SettingsModal', () => {
 ```typescript
 // BEFORE (slow - 3 separate tests)
 it('should show FOOD extractor option', () => {
-  render(ExtractorBuildModal, { props: { tile: foodTile } });
-  expect(screen.getByText('Farm')).toBeDefined();
+	render(ExtractorBuildModal, { props: { tile: foodTile } });
+	expect(screen.getByText('Farm')).toBeDefined();
 });
 
 it('should show WATER extractor option', () => {
-  render(ExtractorBuildModal, { props: { tile: waterTile } });
-  expect(screen.getByText('Well')).toBeDefined();
+	render(ExtractorBuildModal, { props: { tile: waterTile } });
+	expect(screen.getByText('Well')).toBeDefined();
 });
 
 it('should show WOOD extractor option', () => {
-  render(ExtractorBuildModal, { props: { tile: woodTile } });
-  expect(screen.getByText('Lumber Mill')).toBeDefined();
+	render(ExtractorBuildModal, { props: { tile: woodTile } });
+	expect(screen.getByText('Lumber Mill')).toBeDefined();
 });
 
 // AFTER (fast - 1 test with multiple assertions)
 it('should show extractor options for all resource types', () => {
-  const allResourcesTile = {
-    ...baseTile,
-    foodQuality: 50,
-    waterQuality: 50,
-    woodQuality: 50
-  };
-  
-  render(ExtractorBuildModal, { props: { tile: allResourcesTile } });
-  
-  expect(screen.getByText('Farm')).toBeDefined();
-  expect(screen.getByText('Well')).toBeDefined();
-  expect(screen.getByText('Lumber Mill')).toBeDefined();
+	const allResourcesTile = {
+		...baseTile,
+		foodQuality: 50,
+		waterQuality: 50,
+		woodQuality: 50
+	};
+
+	render(ExtractorBuildModal, { props: { tile: allResourcesTile } });
+
+	expect(screen.getByText('Farm')).toBeDefined();
+	expect(screen.getByText('Well')).toBeDefined();
+	expect(screen.getByText('Lumber Mill')).toBeDefined();
 });
 ```
 
@@ -279,18 +280,19 @@ it('should show extractor options for all resource types', () => {
 ```javascript
 // vitest.config.js (future)
 export default defineConfig({
-  test: {
-    browser: {
-      enabled: true,
-      name: 'chromium',
-      provider: 'playwright',
-      headless: true
-    }
-  }
+	test: {
+		browser: {
+			enabled: true,
+			name: 'chromium',
+			provider: 'playwright',
+			headless: true
+		}
+	}
 });
 ```
 
 **Benefits**:
+
 - Faster startup (no jsdom initialization)
 - More accurate DOM testing
 - Better error messages
@@ -356,6 +358,7 @@ jobs:
 **Start with the immediate actions** - they're low-effort, high-impact, and require minimal refactoring.
 
 **Priority Order**:
+
 1. ✅ Enable SWC (5 min, 20% speedup)
 2. ✅ Enable parallelization (5 min, 10-15% speedup)
 3. ✅ Simplify glob patterns (2 min, 5% speedup)
@@ -369,13 +372,13 @@ jobs:
 
 ### By Category
 
-| Category | Count | Total Time | Avg Time |
-|----------|-------|------------|----------|
-| Component Tests | 261 | 4.8s | 18.4ms |
-| Utils Tests | 428 | 0.9s | 2.1ms |
-| Store Tests | 45 | 0.015s | 0.3ms |
-| Route Tests | 17 | 0.003s | 0.2ms |
-| Game Logic Tests | 112 | 0.8s | 7.1ms |
+| Category         | Count | Total Time | Avg Time |
+| ---------------- | ----- | ---------- | -------- |
+| Component Tests  | 261   | 4.8s       | 18.4ms   |
+| Utils Tests      | 428   | 0.9s       | 2.1ms    |
+| Store Tests      | 45    | 0.015s     | 0.3ms    |
+| Route Tests      | 17    | 0.003s     | 0.2ms    |
+| Game Logic Tests | 112   | 0.8s       | 7.1ms    |
 
 **Insight**: Component tests are 9x slower than utils tests. This is expected (DOM rendering), but can be optimized.
 

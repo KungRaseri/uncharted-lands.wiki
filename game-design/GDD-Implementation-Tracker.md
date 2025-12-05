@@ -175,14 +175,14 @@
 
 ### 1. Resource System
 
-| Feature                                          | Status              | Location                                    | Notes                                                   |
-| ------------------------------------------------ | ------------------- | ------------------------------------------- | ------------------------------------------------------- |
-| Base 5 resources (Food, Water, Wood, Stone, Ore) | ✅                  | `server/src/game/resource-calculator.ts`    | Fully functional                                        |
-| Production calculation                           | ✅ **COMPLETE**     | `server/src/game/resource-calculator.ts`    | **GDD-compliant hybrid formula implemented, validated Nov 26, 2025** |
-| Consumption calculation                          | ✅ **COMPLETE**     | `server/src/game/consumption-calculator.ts` | **Fixed November 29, 2025 - matches GDD spec exactly**                |
-| Storage system                                   | 🚧                  | `server/src/game/storage-calculator.ts`     | Capacity tracking works, but wood/stone/ore 50% of spec |
-| Special resources                                | 📋                  | -                                           | Gems, Exotic Wood, etc. designed but not implemented    |
-| Resource conversion/refining                     | 📋                  | -                                           | Transform base → advanced resources                     |
+| Feature                                          | Status          | Location                                    | Notes                                                                |
+| ------------------------------------------------ | --------------- | ------------------------------------------- | -------------------------------------------------------------------- |
+| Base 5 resources (Food, Water, Wood, Stone, Ore) | ✅              | `server/src/game/resource-calculator.ts`    | Fully functional                                                     |
+| Production calculation                           | ✅ **COMPLETE** | `server/src/game/resource-calculator.ts`    | **GDD-compliant hybrid formula implemented, validated Nov 26, 2025** |
+| Consumption calculation                          | ✅ **COMPLETE** | `server/src/game/consumption-calculator.ts` | **Fixed November 29, 2025 - matches GDD spec exactly**               |
+| Storage system                                   | 🚧              | `server/src/game/storage-calculator.ts`     | Capacity tracking works, but wood/stone/ore 50% of spec              |
+| Special resources                                | 📋              | -                                           | Gems, Exotic Wood, etc. designed but not implemented                 |
+| Resource conversion/refining                     | 📋              | -                                           | Transform base → advanced resources                                  |
 
 **✅ BLOCKER 2 PROGRESS** (Production System):
 
