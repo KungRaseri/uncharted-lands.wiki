@@ -35,11 +35,11 @@ This document tracks the conversion of all components from custom CSS to Tailwin
 
 ## Completion Status
 
-**✅ Completed**: 7/25 components (28%)  
-**🚧 Needs Assessment**: 18/25 components (72%)
+**✅ Completed**: 11/25 components (44%)  
+**🚧 Needs Assessment**: 14/25 components (56%)
 
-**Total CSS Removed**: 1,701 lines  
-**Estimated Remaining**: ~1,100+ lines
+**Total CSS Removed**: 1,880 lines  
+**Estimated Remaining**: ~750+ lines
 
 ---
 
@@ -120,6 +120,61 @@ This document tracks the conversion of all components from custom CSS to Tailwin
 - **Pattern**: Grid layout with responsive sizing (mobile to desktop), hover/focus tooltips, health indicators
 - **Note**: Already fully converted to Tailwind with dark mode, no CSS block present
 
+#### 8. SettlementDashboard.svelte
+
+- **Status**: ✅ COMPLETE (Quick Win)
+- **CSS Removed**: 14 lines
+- **Conversion Date**: December 6, 2025
+- **Features**: Main dashboard orchestrator, imports all panels/layouts, keyboard shortcuts, responsive layout switching
+- **Dark Mode**: Markup already uses Tailwind with dark: variants throughout
+- **Pattern**: Orchestrates Desktop/Tablet/Mobile layouts based on viewport, renders all panel components
+- **Note**: Removed duplicate `.sr-only` style block (Tailwind provides this utility), markup already fully converted
+
+#### 9. QuickActionsBar.svelte
+
+- **Status**: ✅ COMPLETE
+- **CSS Removed**: 0 lines (already Tailwind)
+- **Conversion Date**: December 6, 2025
+- **Features**: Quick action buttons with badge counts (Build, Collect, Upgrade, Repair, Alerts), keyboard shortcuts
+- **Dark Mode**: Comprehensive dark: variants for all buttons and badges (20+ instances)
+- **Complex Patterns**: Conditional styling for critical alerts with `animate-pulse-critical`, dynamic badge colors
+- **Accessibility**: Min-h-11 touch targets, focus-visible states, aria-labels, keyboard shortcuts (B, C, U, R, A)
+- **Pattern**: Responsive button bar with real-time badge updates from stores (alertsStore, constructionStore)
+- **Note**: Already fully converted to Tailwind with dark mode, no CSS block present
+
+#### 10. ResilienceDisplay.svelte
+
+- **Status**: ✅ COMPLETE
+- **CSS Removed**: 0 lines (already Tailwind)
+- **Conversion Date**: December 6, 2025
+- **Features**: Settlement resilience score display (0-100) with tier labels, color-coded progress bar, tooltip with contributing factors
+- **Dark Mode**: Dark variants on all text and interactive elements (6 instances)
+- **Complex Patterns**: Tier-based color system (Fortress/Resilient/Prepared/Unprepared/Vulnerable) with gradient progress bars, dynamic tooltip generation
+- **Accessibility**: Native HTML title tooltips, semantic tier labels, focus-visible states on info button
+- **Pattern**: Progress bar with gradient bg, tier calculation using $derived, conditional tooltip generation
+- **Note**: Already fully converted to Tailwind with dark mode, no CSS block present
+
+#### 11. MobileBuildMenu.svelte
+
+- **Status**: ✅ COMPLETE
+- **CSS Removed**: 165 lines
+- **Conversion Date**: December 6, 2025
+- **Features**: Mobile-optimized build menu with category tabs, structure grid, touch-friendly layout
+- **Dark Mode**: Comprehensive dark variants for tabs, cards, icons, badges (20+ instances)
+- **Complex Patterns**: 
+  - Horizontal scrolling tab bar with scrollbar hiding (`scrollbar-hide`)
+  - Conditional tab styling based on active state
+  - Card hover effects with transform and shadow
+  - Grid layout with single column for mobile
+- **Accessibility**: Min-h-11 touch targets, focus-visible states, ARIA tablist/tabpanel roles
+- **Pattern**: Bottom sheet modal with categorized structure list, cost badges with flex wrapping
+- **Conversion Details**:
+  - Removed `:global(.dark)` selectors, replaced with inline dark: variants
+  - Converted flex/grid CSS to Tailwind utilities
+  - Replaced rgb(var(--color-X)) with surface-X/primary-X color scales
+  - Added transition-all duration-200 for hover effects
+  - Used conditional class binding for active tab state
+
 ---
 
 ### 🚧 NEEDS ASSESSMENT (Requires reading before conversion)
@@ -128,44 +183,43 @@ This document tracks the conversion of all components from custom CSS to Tailwin
 
 **All settlement panel components fully converted with Tailwind + dark mode support!**
 
-#### Game Components (9 files)
+#### Game Components (5 files - Phase 3)
 
-1. **SettlementDashboard.svelte** - Line 426
-2. **QuickActionsBar.svelte** - Line 166
-3. **ResilienceDisplay.svelte** - Line 240
-4. **MobileBuildMenu.svelte** - Line 110
-5. **DraggablePanelList.svelte** - Line 205
-6. **DisasterHistoryPanel.svelte** - Line 534
-7. **DamageFeed.svelte** - Line 43
-8. **DisasterAftermathModal.svelte** - Line 306
-9. **LayoutPresetSelector.svelte** - Line 81
+1. **QuickActionsBar.svelte** - Line 166
+2. **ResilienceDisplay.svelte** - Line 240
+3. **MobileBuildMenu.svelte** - Line 110
+4. **DraggablePanelList.svelte** - Line 205
+5. **DisasterHistoryPanel.svelte** - Line 534
+6. **DamageFeed.svelte** - Line 43
+7. **DisasterAftermathModal.svelte** - Line 306
+8. **LayoutPresetSelector.svelte** - Line 81
 
 #### Responsive Layouts (3 files) - CRITICAL
 
-10. **DesktopLayout.svelte** - Line 82
-11. **TabletLayout.svelte** - Line 64
-12. **MobileLayout.svelte** - Line 77
+1. **DesktopLayout.svelte** - Line 82
+2. **TabletLayout.svelte** - Line 64
+3. **MobileLayout.svelte** - Line 77
 
 #### Resource Components (4 files)
 
-13. **TileResourceInfo.svelte** - Line 155
-14. **ResourceProductionPanel.svelte** - Line 290
-15. **ExtractorBuildModal.svelte** - Line 328
-16. **StructureCard.svelte** - Line 126
+1. **TileResourceInfo.svelte** - Line 155
+2. **ResourceProductionPanel.svelte** - Line 290
+3. **ExtractorBuildModal.svelte** - Line 328
+4. **StructureCard.svelte** - Line 126
 
 #### Modals (1 file)
 
-17. **SettingsModal.svelte** - Line 230
+1. **SettingsModal.svelte** - Line 230
 
 #### UI Components (1 file)
 
-18. **BottomSheet.svelte** - Line 131
+1. **BottomSheet.svelte** - Line 131
 
 #### Admin Pages (3 files)
 
-19. **admin/players/+page.svelte** - Line 521
-20. **admin/settings/structures/+page.svelte** - Line 318
-21. **admin/settings/roles/+page.svelte** - Line 250
+1. **admin/players/+page.svelte** - Line 521
+2. **admin/settings/structures/+page.svelte** - Line 318
+3. **admin/settings/roles/+page.svelte** - Line 250
 
 ---
 
