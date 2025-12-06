@@ -38,6 +38,7 @@
 ```
 
 **Files Changed**:
+
 - `client/tests/e2e/resources.spec.ts` (lines 121-164)
 
 ---
@@ -53,12 +54,14 @@ Error: Failed to create world: 403 {"error":"Forbidden","code":"NOT_ADMIN"}
 ```
 
 **Root Cause**:
+
 1. `POST /api/worlds` requires `authenticateAdmin` middleware (line 211 in worlds.ts)
 2. E2E tests register users with `MEMBER` role (default)
 3. No API endpoint exists to create `ADMINISTRATOR` accounts
 4. E2E tests MUST use API (cannot bypass like integration tests)
 
 **Impact**:
+
 - **33/33 tests failing** (9 test cases × 3 browsers + 6 additional)
 - 100% failure rate at world creation step
 - All tests fail at same line: `resources.spec.ts:139`
@@ -74,12 +77,14 @@ Error: Failed to create world: 403 {"error":"Forbidden","code":"NOT_ADMIN"}
 **Steps**:
 
 1. Generate password hash:
+
 ```powershell
 # Use server's hash utility or Node REPL:
 npm run hash-password "AdminPassword123!"
 ```
 
 2. Run SQL setup script:
+
 ```sql
 -- File: client/scripts/setup-e2e-db.sql (created)
 INSERT INTO "Account" (id, email, passwordHash, role)
@@ -95,6 +100,7 @@ VALUES ('e2e-server', 'E2E Test Server', 'localhost', 3001, 'ONLINE');
 3. Update E2E test helpers to support admin login
 
 4. Modify `beforeEach` in resources.spec.ts:
+
 ```typescript
 // 1. Login as admin for infrastructure
 await loginUser(page, 'admin.e2e@test.com', 'AdminPassword123!');
@@ -110,11 +116,13 @@ await registerUser(page, testUserEmail, TEST_USERS.VALID.password);
 ```
 
 **Pros**:
+
 - ✅ No code changes to production backend
 - ✅ One-time setup
 - ✅ Tests full auth stack
 
 **Cons**:
+
 - ⚠️ Requires manual database step
 - ⚠️ Needs documentation for new developers
 
@@ -123,20 +131,23 @@ await registerUser(page, testUserEmail, TEST_USERS.VALID.password);
 **Approach**: Add backend endpoint that creates admins only when `NODE_ENV=test`
 
 **Code**:
+
 ```typescript
 // server/src/api/routes/test.ts
 if (process.env.NODE_ENV === 'test') {
-  router.post('/admin', async (req, res) => {
-    // Create admin account
-  });
+	router.post('/admin', async (req, res) => {
+		// Create admin account
+	});
 }
 ```
 
 **Pros**:
+
 - ✅ Fully automated
 - ✅ No manual steps
 
 **Cons**:
+
 - ❌ Adds test code to production
 - ❌ Security risk if exposed
 - ❌ Requires backend changes
@@ -146,15 +157,18 @@ if (process.env.NODE_ENV === 'test') {
 **Approach**: Bypass API with direct database insertion
 
 **Code**:
+
 ```typescript
 import { db } from '../../../server/src/db';
 const world = await db.insert(worlds).values({...});
 ```
 
 **Pros**:
+
 - ✅ Works immediately
 
 **Cons**:
+
 - ❌ NOT true E2E (bypasses API layer)
 - ❌ Doesn't test authentication
 - ❌ Defeats purpose of E2E tests
@@ -170,15 +184,17 @@ const world = await db.insert(worlds).values({...});
    - Update `setup-e2e-db.sql` with real hash
 
 2. **Execute SQL setup script**
+
    ```powershell
    psql -U postgres -d uncharted_lands_dev -f client/scripts/setup-e2e-db.sql
    ```
 
 3. **Create admin login helper**
+
    ```typescript
    // client/tests/e2e/auth/auth.helpers.ts
    export async function loginAsAdmin(page: Page) {
-     await loginUser(page, 'admin.e2e@test.com', 'AdminPassword123!');
+   	await loginUser(page, 'admin.e2e@test.com', 'AdminPassword123!');
    }
    ```
 
@@ -213,17 +229,20 @@ const world = await db.insert(worlds).values({...});
 ## 📝 Files Created/Modified
 
 ### Modified
+
 - ✅ `client/tests/e2e/resources.spec.ts` (lines 83-164)
   - Updated world creation with proper parameters
   - Added world status validation
   - Switched to using existing servers
 
 ### Created (Documentation)
+
 - ✅ `client/docs/E2E-ADMIN-ACCESS.md` - Detailed problem analysis
 - ✅ `client/docs/E2E-ADMIN-ACCESS-BLOCKER.md` - Blocker status
 - ✅ `client/docs/E2E-FIX-SUMMARY.md` - This file
 
 ### Created (Setup Scripts)
+
 - ✅ `client/scripts/setup-e2e-db.sql` - SQL for manual setup (needs hash)
 - ✅ `client/scripts/setup-e2e-server.ps1` - PowerShell automation (incomplete)
 - ✅ `client/tests/e2e/setup-test-server.ts` - Playwright setup (requires manual step)
@@ -233,24 +252,30 @@ const world = await db.insert(worlds).values({...});
 ## 🔍 Test Results
 
 ### Before Fix
+
 ```
 Error: 404 NO_SUITABLE_TILES
 ```
+
 - 5/9 tests failing
 - World created but empty (no tiles)
 
 ### After Parameter Fix (Current State)
+
 ```
 Error: Failed to create world: 403 NOT_ADMIN
 ```
+
 - 33/33 tests failing
 - Parameters correct but authorization blocked
 - **Needs admin account to proceed**
 
 ### Expected After Admin Fix
+
 ```
 ✓ 9 passed (33 total across 3 browsers)
 ```
+
 - All tests should pass
 - Settlements created successfully
 - Resource/population/disaster tests run

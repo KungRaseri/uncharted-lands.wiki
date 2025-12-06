@@ -21,14 +21,14 @@
 **Location**: `client/src/lib/components/game/SocketStatus.svelte`
 
 **Problem**:
+
 ```svelte
 <!-- Socket only connects when user manually clicks "Connect" button -->
-<button onclick={() => socketStore.connect(undefined, sessionToken || undefined)}>
-  Connect
-</button>
+<button onclick={() => socketStore.connect(undefined, sessionToken || undefined)}> Connect </button>
 ```
 
 **Why This Breaks E2E Tests**:
+
 - Tests navigate to settlement page
 - Socket never auto-connects
 - No `resource-tick` events received
@@ -44,29 +44,32 @@
 **Location**: `client/src/lib/stores/game/resources.svelte.ts`
 
 **Problem**:
+
 ```typescript
 // Store listens for Socket.IO events but NEVER fetches initial data from REST API
 socket.on('resources-data', (data: ResourcesState) => {
-  // This event is NEVER emitted by backend on initial load
-  state.resources.set(data.settlementId, data);
+	// This event is NEVER emitted by backend on initial load
+	state.resources.set(data.settlementId, data);
 });
 ```
 
 **Backend Reality** (`server/src/game/game-loop.ts`):
+
 ```typescript
 // Backend only emits 'resource-update' for CHANGES, not initial state
 io.to(`world:${settlement.worldId}`).emit('resource-update', {
-  settlementId: settlement.id,
-  type: resourceType,
-  current: newAmount,
+	settlementId: settlement.id,
+	type: resourceType,
+	current: newAmount
 });
 ```
 
 **Why This Breaks**:
+
 1. Page loads settlement data via `+page.server.ts` (REST API) ✅
 2. Settlement data has `storage` with resources ✅
 3. But data is passed to `<SettlementDashboard>` component
-4. Component calls `resourcesStore.getResources(settlementId)` 
+4. Component calls `resourcesStore.getResources(settlementId)`
 5. Store returns `undefined` (Map is empty, never initialized)
 6. Component falls back to `mockResources` (all zeros)
 
@@ -77,6 +80,7 @@ io.to(`world:${settlement.worldId}`).emit('resource-update', {
 ### Issue #3: Store Initialization Pattern Missing ❌
 
 **Current Flow**:
+
 ```
 1. +page.server.ts fetches settlement (has storage.food: 50) ✅
 2. Data passed to +page.svelte ✅
@@ -88,6 +92,7 @@ io.to(`world:${settlement.worldId}`).emit('resource-update', {
 ```
 
 **Expected Flow**:
+
 ```
 1. +page.server.ts fetches settlement ✅
 2. +page.svelte initializes stores with server data ✅
@@ -104,25 +109,26 @@ io.to(`world:${settlement.worldId}`).emit('resource-update', {
 **File**: `client/src/routes/(protected)/game/+layout.svelte`
 
 **Add**:
+
 ```svelte
 <script lang="ts">
-  import { socketStore } from '$lib/stores/game/socket';
-  import { onMount } from 'svelte';
-  
-  let { data, children } = $props();
-  
-  onMount(() => {
-    // Auto-connect Socket.IO when entering game section
-    if (data.sessionToken) {
-      console.log('[GAME LAYOUT] Auto-connecting Socket.IO...');
-      socketStore.connect(undefined, data.sessionToken);
-    }
-    
-    return () => {
-      // Cleanup on unmount
-      socketStore.disconnect();
-    };
-  });
+	import { socketStore } from '$lib/stores/game/socket';
+	import { onMount } from 'svelte';
+
+	let { data, children } = $props();
+
+	onMount(() => {
+		// Auto-connect Socket.IO when entering game section
+		if (data.sessionToken) {
+			console.log('[GAME LAYOUT] Auto-connecting Socket.IO...');
+			socketStore.connect(undefined, data.sessionToken);
+		}
+
+		return () => {
+			// Cleanup on unmount
+			socketStore.disconnect();
+		};
+	});
 </script>
 ```
 
@@ -135,34 +141,35 @@ io.to(`world:${settlement.worldId}`).emit('resource-update', {
 **File**: `client/src/routes/(protected)/game/settlements/[id]/+page.svelte`
 
 **Add**:
+
 ```svelte
 <script lang="ts">
-  import { resourcesStore } from '$lib/stores/game/resources.svelte';
-  import { populationStore } from '$lib/stores/game/population.svelte';
-  import { onMount } from 'svelte';
-  
-  let { data } = $props();
-  
-  onMount(() => {
-    if (data.settlement && data.settlement.storage) {
-      // Initialize resources store from server data
-      resourcesStore.initializeFromServerData(data.settlement.id, {
-        food: { 
-          current: data.settlement.storage.food, 
-          capacity: data.settlement.storage.capacity || 1000,
-          productionRate: 0, // Will be updated by Socket.IO
-          consumptionRate: 0 
-        },
-        water: { 
-          current: data.settlement.storage.water, 
-          capacity: data.settlement.storage.capacity || 1000,
-          productionRate: 0,
-          consumptionRate: 0 
-        },
-        // ... etc
-      });
-    }
-  });
+	import { resourcesStore } from '$lib/stores/game/resources.svelte';
+	import { populationStore } from '$lib/stores/game/population.svelte';
+	import { onMount } from 'svelte';
+
+	let { data } = $props();
+
+	onMount(() => {
+		if (data.settlement && data.settlement.storage) {
+			// Initialize resources store from server data
+			resourcesStore.initializeFromServerData(data.settlement.id, {
+				food: {
+					current: data.settlement.storage.food,
+					capacity: data.settlement.storage.capacity || 1000,
+					productionRate: 0, // Will be updated by Socket.IO
+					consumptionRate: 0
+				},
+				water: {
+					current: data.settlement.storage.water,
+					capacity: data.settlement.storage.capacity || 1000,
+					productionRate: 0,
+					consumptionRate: 0
+				}
+				// ... etc
+			});
+		}
+	});
 </script>
 ```
 
@@ -171,33 +178,37 @@ io.to(`world:${settlement.worldId}`).emit('resource-update', {
 **File**: `client/src/lib/stores/game/resources.svelte.ts`
 
 **Add**:
+
 ```typescript
 export const resourcesStore = {
-  // ... existing methods
-  
-  /**
-   * Initialize store from server-side loaded data
-   * Call this in +page.svelte onMount with data from +page.server.ts
-   */
-  initializeFromServerData(settlementId: string, serverData: {
-    storage: { food: number; water: number; wood: number; stone: number; ore: number };
-    capacity?: number;
-  }) {
-    const capacity = serverData.capacity || 1000;
-    
-    state.resources.set(settlementId, {
-      settlementId,
-      food: { current: serverData.storage.food, capacity, productionRate: 0, consumptionRate: 0 },
-      water: { current: serverData.storage.water, capacity, productionRate: 0, consumptionRate: 0 },
-      wood: { current: serverData.storage.wood, capacity, productionRate: 0, consumptionRate: 0 },
-      stone: { current: serverData.storage.stone, capacity, productionRate: 0, consumptionRate: 0 },
-      ore: { current: serverData.storage.ore, capacity, productionRate: 0, consumptionRate: 0 },
-      lastUpdate: Date.now()
-    });
-    
-    // Trigger reactivity
-    state.resources = new Map(state.resources);
-  }
+	// ... existing methods
+
+	/**
+	 * Initialize store from server-side loaded data
+	 * Call this in +page.svelte onMount with data from +page.server.ts
+	 */
+	initializeFromServerData(
+		settlementId: string,
+		serverData: {
+			storage: { food: number; water: number; wood: number; stone: number; ore: number };
+			capacity?: number;
+		}
+	) {
+		const capacity = serverData.capacity || 1000;
+
+		state.resources.set(settlementId, {
+			settlementId,
+			food: { current: serverData.storage.food, capacity, productionRate: 0, consumptionRate: 0 },
+			water: { current: serverData.storage.water, capacity, productionRate: 0, consumptionRate: 0 },
+			wood: { current: serverData.storage.wood, capacity, productionRate: 0, consumptionRate: 0 },
+			stone: { current: serverData.storage.stone, capacity, productionRate: 0, consumptionRate: 0 },
+			ore: { current: serverData.storage.ore, capacity, productionRate: 0, consumptionRate: 0 },
+			lastUpdate: Date.now()
+		});
+
+		// Trigger reactivity
+		state.resources = new Map(state.resources);
+	}
 };
 ```
 
@@ -208,13 +219,14 @@ export const resourcesStore = {
 **File**: `server/src/events/handlers.ts`
 
 **Add to `join-world` event**:
+
 ```typescript
 socket.on('join-world', async ({ worldId, playerId }) => {
   // ... existing join logic
-  
+
   // Emit initial game state for all player settlements in this world
   const settlements = await getPlayerSettlements(playerId, worldId);
-  
+
   for (const settlement of settlements) {
     // Emit initial resources
     socket.emit('resources-data', {
@@ -223,7 +235,7 @@ socket.on('join-world', async ({ worldId, playerId }) => {
       water: { current: settlement.storage.water, capacity: 1000, ... },
       // ... etc
     });
-    
+
     // Emit initial population
     socket.emit('population-data', {
       settlementId: settlement.id,

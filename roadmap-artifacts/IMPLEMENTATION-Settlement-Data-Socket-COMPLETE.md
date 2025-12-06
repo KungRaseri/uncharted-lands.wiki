@@ -55,13 +55,13 @@ export const settlementsRelations = relations(settlements, ({ one, many }) => ({
 
 ```typescript
 const settlement = await db.query.settlements.findFirst({
-  where: eq(settlements.id, id),
-  with: {
-    tile: { with: { biome: true, region: true } },
-    structures: { with: { modifiers: true } },
-    storage: true,
-    population: true,  // ← NEW
-  },
+	where: eq(settlements.id, id),
+	with: {
+		tile: { with: { biome: true, region: true } },
+		structures: { with: { modifiers: true } },
+		storage: true,
+		population: true // ← NEW
+	}
 });
 ```
 
@@ -83,25 +83,26 @@ import { resourcesStore } from '$lib/stores/game/resources.svelte';
 import { populationStore } from '$lib/stores/game/population.svelte';
 
 onMount(() => {
-  if (data.sessionToken) {
-    console.log('[GAME LAYOUT] Auto-connecting Socket.IO with session token');
-    socketStore.connect(undefined, data.sessionToken);
-    
-    // Initialize Socket.IO event listeners
-    resourcesStore.initializeListeners();
-    populationStore.initializeListeners();
-    
-    console.log('[GAME LAYOUT] Socket.IO auto-connect triggered');
-  }
-  
-  return () => {
-    console.log('[GAME LAYOUT] Disconnecting Socket.IO on unmount');
-    socketStore.disconnect();
-  };
+	if (data.sessionToken) {
+		console.log('[GAME LAYOUT] Auto-connecting Socket.IO with session token');
+		socketStore.connect(undefined, data.sessionToken);
+
+		// Initialize Socket.IO event listeners
+		resourcesStore.initializeListeners();
+		populationStore.initializeListeners();
+
+		console.log('[GAME LAYOUT] Socket.IO auto-connect triggered');
+	}
+
+	return () => {
+		console.log('[GAME LAYOUT] Disconnecting Socket.IO on unmount');
+		socketStore.disconnect();
+	};
 });
 ```
 
-**Impact**: 
+**Impact**:
+
 - Socket.IO connects automatically when entering game section
 - Event listeners attached immediately
 - Cleanup on navigation away from game
@@ -178,6 +179,7 @@ initializeFromServerData(
 ```
 
 **Impact**:
+
 - Store populates from REST API data immediately
 - `resourcesStore.getResources(settlementId)` returns real values
 - Components display actual resource amounts (not zeros)
@@ -252,6 +254,7 @@ initializeFromServerData(
 ```
 
 **Impact**:
+
 - Store populates from REST API data
 - `populationStore.getSettlement(settlementId)` returns real data
 - Components show actual population count and happiness
@@ -271,47 +274,51 @@ import { resourcesStore } from '$lib/stores/game/resources.svelte';
 import { populationStore } from '$lib/stores/game/population.svelte';
 
 onMount(() => {
-  console.log('[SETTLEMENT PAGE] Initializing stores from server data...');
-  console.log('[SETTLEMENT PAGE] Settlement data:', data.settlement);
+	console.log('[SETTLEMENT PAGE] Initializing stores from server data...');
+	console.log('[SETTLEMENT PAGE] Settlement data:', data.settlement);
 
-  if (data.settlement) {
-    // Initialize resources store from storage data
-    if (data.settlement.storage) {
-      console.log('[SETTLEMENT PAGE] Initializing resources from storage:', data.settlement.storage);
-      resourcesStore.initializeFromServerData(data.settlement.id, {
-        storage: data.settlement.storage,
-        capacity: data.settlement.storage.capacity || 1000
-      });
-    } else {
-      console.warn('[SETTLEMENT PAGE] No storage data available in settlement');
-    }
+	if (data.settlement) {
+		// Initialize resources store from storage data
+		if (data.settlement.storage) {
+			console.log(
+				'[SETTLEMENT PAGE] Initializing resources from storage:',
+				data.settlement.storage
+			);
+			resourcesStore.initializeFromServerData(data.settlement.id, {
+				storage: data.settlement.storage,
+				capacity: data.settlement.storage.capacity || 1000
+			});
+		} else {
+			console.warn('[SETTLEMENT PAGE] No storage data available in settlement');
+		}
 
-    // Initialize population store from population data
-    if (data.settlement.population) {
-      console.log('[SETTLEMENT PAGE] Initializing population:', data.settlement.population);
-      populationStore.initializeFromServerData(data.settlement.id, {
-        current: data.settlement.population.currentPopulation || 0,
-        capacity: 100, // TODO: Calculate from houses
-        happiness: data.settlement.population.happiness || 50,
-        growthRate: 0,
-        immigrationChance: 0,
-        emigrationChance: 0,
-        lastGrowthTick: Date.now()
-      });
-    } else {
-      console.warn('[SETTLEMENT PAGE] No population data available in settlement');
-    }
-  } else {
-    console.error('[SETTLEMENT PAGE] No settlement data available!');
-  }
-  
-  // Auto-refresh fallback
-  const cleanup = createGameRefreshInterval('game:settlement');
-  return cleanup;
+		// Initialize population store from population data
+		if (data.settlement.population) {
+			console.log('[SETTLEMENT PAGE] Initializing population:', data.settlement.population);
+			populationStore.initializeFromServerData(data.settlement.id, {
+				current: data.settlement.population.currentPopulation || 0,
+				capacity: 100, // TODO: Calculate from houses
+				happiness: data.settlement.population.happiness || 50,
+				growthRate: 0,
+				immigrationChance: 0,
+				emigrationChance: 0,
+				lastGrowthTick: Date.now()
+			});
+		} else {
+			console.warn('[SETTLEMENT PAGE] No population data available in settlement');
+		}
+	} else {
+		console.error('[SETTLEMENT PAGE] No settlement data available!');
+	}
+
+	// Auto-refresh fallback
+	const cleanup = createGameRefreshInterval('game:settlement');
+	return cleanup;
 });
 ```
 
 **Impact**:
+
 - Stores initialize immediately on page load
 - Debug logging shows data flow
 - Graceful fallback if data missing
@@ -383,6 +390,7 @@ onMount(() => {
 ### Phase 1: Manual Browser Testing
 
 **Start Development Server**:
+
 ```powershell
 # Terminal 1: Server
 cd server
@@ -434,22 +442,26 @@ npm run dev
 ### Phase 2: E2E Test Validation
 
 **Run Tests**:
+
 ```powershell
 cd client
 npm run test:e2e -- resources.spec.ts
 ```
 
 **Expected Results**:
+
 - [ ] ✅ "displays resources with real values" passes
 - [ ] ✅ "shows resource production in real-time" passes
 - [ ] ✅ "updates resources via Socket.IO" passes
 
 **Run Full Suite**:
+
 ```powershell
 npm run test:e2e
 ```
 
 **Monitor for**:
+
 - [ ] Disaster tests pass (now that Socket.IO connects)
 - [ ] Settlement tests pass (now that data loads)
 - [ ] No new failures introduced
@@ -461,11 +473,12 @@ npm run test:e2e
 ### BEFORE Fixes
 
 **Settlement Page Load**:
+
 ```
 Resources:
   Food: 0 / 1000        ← Wrong (should be 50)
   Water: 0 / 1000       ← Wrong (should be 45)
-  
+
 Population:
   Current: 0 / 0        ← Wrong (should be 10 / 100)
   Happiness: 0%         ← Wrong (should be 50%)
@@ -478,11 +491,12 @@ Data Source: Mock data fallbacks
 ### AFTER Fixes
 
 **Settlement Page Load**:
+
 ```
 Resources:
   Food: 50 / 1000       ← Correct (from REST API)
   Water: 45 / 1000      ← Correct (from REST API)
-  
+
 Population:
   Current: 10 / 100     ← Correct (from REST API)
   Happiness: 50%        ← Correct (from REST API)
@@ -493,6 +507,7 @@ Data Source: Real database data via REST API + Socket.IO
 ```
 
 **Real-Time Updates**:
+
 ```
 After 1 second:
   Food: 50 → 51        ← Socket.IO 'resource-update' event
@@ -580,6 +595,7 @@ After 2 seconds:
 ### Risk Assessment: **LOW**
 
 **Why?**
+
 - Changes are additive (no deletions)
 - Backend changes are safe (adding relations, not changing queries)
 - Frontend changes follow existing patterns
@@ -587,6 +603,7 @@ After 2 seconds:
 - Fallbacks in place (createGameRefreshInterval)
 
 **Rollback Plan**:
+
 - Revert schema relation (non-breaking)
 - Revert API query (non-breaking)
 - Remove initializeFromServerData() methods

@@ -320,7 +320,7 @@ npm run test:e2e
 
 ---
 
-**Testing Started**: _____________  
-**Testing Completed**: _____________  
+**Testing Started**: ******\_******  
+**Testing Completed**: ******\_******  
 **Result**: ✅ Pass / ❌ Fail  
-**Notes**: ___________________________________________
+**Notes**: ********************\_\_\_********************

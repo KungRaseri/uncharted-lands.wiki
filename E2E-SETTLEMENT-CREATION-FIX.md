@@ -10,24 +10,27 @@
 ## Problem Summary
 
 **What's Failing**:
+
 - 5 out of 9 E2E tests in `resources.spec.ts` failing
 - All failures at settlement creation step
 - Error: `404 NO_SUITABLE_TILES`
 
 **Why It Fails**:
+
 ```typescript
 // E2E test INCORRECTLY creates world like this:
 const createResponse = await request.post(`${apiUrl}/worlds`, {
-  data: {
-    name: 'E2E Test World',
-    size: 'SMALL',        // ❌ API doesn't recognize 'size'
-    seed: 'test-seed-123' // ❌ API uses 'elevationSeed' not 'seed'
-  }
+	data: {
+		name: 'E2E Test World',
+		size: 'SMALL', // ❌ API doesn't recognize 'size'
+		seed: 'test-seed-123' // ❌ API uses 'elevationSeed' not 'seed'
+	}
 });
 // This creates a "legacy mode" world with NO tiles!
 ```
 
 **What the API Actually Expects** (for server-side generation with tiles):
+
 ```typescript
 {
   name: string,         // ✅ World name
@@ -46,26 +49,28 @@ const createResponse = await request.post(`${apiUrl}/worlds`, {
 ### 1. World Creation API (server/src/api/routes/worlds.ts)
 
 **Line 267**: Server-side generation mode check
+
 ```typescript
 // Server-side generation mode (FULL world with tiles and plots)
 if (generate && width && height) {
-  // Creates world with status 'generating'
-  // Calls createWorld() function
-  // Generates regions, tiles, biomes
-  // Updates status to 'ready'
-  return res.status(201).json(createdWorld);
+	// Creates world with status 'generating'
+	// Calls createWorld() function
+	// Generates regions, tiles, biomes
+	// Updates status to 'ready'
+	return res.status(201).json(createdWorld);
 }
 ```
 
 **Line 389**: Legacy mode fallback (NO tile generation)
+
 ```typescript
 // Legacy mode: Manual world creation (regions only, no tiles/plots)
 const [newWorld] = await db.insert(worlds).values({
-  id: createId(),
-  name,
-  serverId,
-  elevationSettings: elevationSettings || {},
-  // ... NO tile generation!
+	id: createId(),
+	name,
+	serverId,
+	elevationSettings: elevationSettings || {}
+	// ... NO tile generation!
 });
 ```
 
@@ -74,6 +79,7 @@ const [newWorld] = await db.insert(worlds).values({
 **File**: `server/tests/helpers/integration-test-factory.ts`
 
 **Line 182**: How integration tests create worlds
+
 ```typescript
 // Integration tests MANUALLY create world + region + tiles + biome
 const [world] = await db.insert(worlds).values({
@@ -100,25 +106,25 @@ const [tile] = await db.insert(tiles).values({ regionId, biomeId, ... });
 ```typescript
 // Settlement creation queries for unclaimed tiles
 const suitableTiles = await db.query.tiles.findMany({
-  where: and(
-    inArray(tiles.regionId, regionIds), // From world's regions
-    isNull(tiles.settlementId)          // Not already claimed
-  ),
-  limit: 1000
+	where: and(
+		inArray(tiles.regionId, regionIds), // From world's regions
+		isNull(tiles.settlementId) // Not already claimed
+	),
+	limit: 1000
 });
 
 // Filters tiles by elevation, precipitation, temperature
 let viableTiles = suitableTiles.filter(
-  (tile) => tile.elevation > 0 && tile.elevation < 80 &&
-            tile.precipitation >= 20 && tile.temperature > -20
+	(tile) =>
+		tile.elevation > 0 && tile.elevation < 80 && tile.precipitation >= 20 && tile.temperature > -20
 );
 
 // Returns 404 if no tiles found
 if (viableTiles.length === 0) {
-  return res.status(404).json({
-    error: 'No viable tiles for settlement found',
-    code: 'NO_SUITABLE_TILES'
-  });
+	return res.status(404).json({
+		error: 'No viable tiles for settlement found',
+		code: 'NO_SUITABLE_TILES'
+	});
 }
 ```
 
@@ -131,63 +137,67 @@ if (viableTiles.length === 0) {
 ### Option A: Fix E2E World Creation (Use Server-Side Generation) ✅ **RECOMMENDED**
 
 **Pros**:
+
 - Tests real world generation flow
 - More realistic E2E test
 - Tests actual production behavior
 - One-time setup per test suite
 
 **Cons**:
+
 - Slower test execution (world generation takes ~2-5 seconds for 100x100)
 - Need to wait for generation to complete
 
 **Implementation**:
+
 ```typescript
 // In resources.spec.ts beforeEach:
 
 // Get or create test server first
 const serversResponse = await request.get(`${apiUrl}/servers`, {
-  headers: { Cookie: `session=${sessionCookie.value}` }
+	headers: { Cookie: `session=${sessionCookie.value}` }
 });
 const servers = await serversResponse.json();
-let testServer = servers.find(s => s.name === 'E2E Test Server');
+let testServer = servers.find((s) => s.name === 'E2E Test Server');
 
 if (!testServer) {
-  const createServerResponse = await request.post(`${apiUrl}/servers`, {
-    headers: { Cookie: `session=${sessionCookie.value}` },
-    data: {
-      name: 'E2E Test Server',
-      hostname: 'localhost',
-      port: 3001
-    }
-  });
-  testServer = await createServerResponse.json();
+	const createServerResponse = await request.post(`${apiUrl}/servers`, {
+		headers: { Cookie: `session=${sessionCookie.value}` },
+		data: {
+			name: 'E2E Test Server',
+			hostname: 'localhost',
+			port: 3001
+		}
+	});
+	testServer = await createServerResponse.json();
 }
 
 // Create world with server-side generation
 const createWorldResponse = await request.post(`${apiUrl}/worlds`, {
-  headers: { Cookie: `session=${sessionCookie.value}` },
-  data: {
-    name: 'E2E Test World',
-    serverId: testServer.id,    // ✅ REQUIRED
-    generate: true,              // ✅ REQUIRED for tile generation
-    width: 100,                  // ✅ SMALL world = 100x100
-    height: 100,                 // ✅ SMALL world = 100x100
-    elevationSeed: 123456789,   // ⚠️ Consistent seed for reproducibility
-    worldTemplateType: 'STANDARD' // ⚠️ Optional, defaults to STANDARD
-  }
+	headers: { Cookie: `session=${sessionCookie.value}` },
+	data: {
+		name: 'E2E Test World',
+		serverId: testServer.id, // ✅ REQUIRED
+		generate: true, // ✅ REQUIRED for tile generation
+		width: 100, // ✅ SMALL world = 100x100
+		height: 100, // ✅ SMALL world = 100x100
+		elevationSeed: 123456789, // ⚠️ Consistent seed for reproducibility
+		worldTemplateType: 'STANDARD' // ⚠️ Optional, defaults to STANDARD
+	}
 });
 
 const world = await createWorldResponse.json();
 
 // World generation is SYNCHRONOUS - status should be 'ready'
 if (world.status !== 'ready') {
-  throw new Error(`World generation failed, status: ${world.status}`);
+	throw new Error(`World generation failed, status: ${world.status}`);
 }
 
 // Now settlement creation will work because tiles exist!
 ```
 
 **Test Execution Time Impact**:
+
 - World generation: ~2-5 seconds (100x100 = 10,000 tiles)
 - Only done ONCE per test suite (cached in `beforeEach` if world exists)
 - Total test suite time: +2-5 seconds initial, then fast
@@ -197,10 +207,12 @@ if (world.status !== 'ready') {
 ### Option B: Use Integration Test Factory Pattern ⚠️ **NOT RECOMMENDED FOR E2E**
 
 **Pros**:
+
 - Faster test execution (no world generation)
 - Follows proven pattern from integration tests
 
 **Cons**:
+
 - Not true E2E test (bypasses world generation API)
 - Requires importing server-side test helpers into client tests
 - More complex setup (create world, region, biome, tiles manually)
@@ -213,15 +225,18 @@ if (world.status !== 'ready') {
 ### Option C: Use Pre-Seeded Test World 🟡 **ALTERNATIVE**
 
 **Pros**:
+
 - Fastest test execution (no generation per test)
 - One-time setup (seed test database once)
 
 **Cons**:
+
 - Requires test database seeding script
 - Need to prevent test cleanup from deleting shared world
 - More complex test isolation
 
 **Implementation**:
+
 ```typescript
 // In test setup (once):
 // 1. Create persistent test world with tiles
@@ -250,88 +265,90 @@ const world = await worldResponse.json();
 ```typescript
 // OLD CODE (BROKEN):
 const createResponse = await request.post(`${apiUrl}/worlds`, {
-  headers: { Cookie: `session=${sessionCookie.value}` },
-  data: {
-    name: 'E2E Test World',
-    size: 'SMALL',        // ❌ Doesn't work
-    seed: 'test-seed-123' // ❌ Wrong parameter name
-  }
+	headers: { Cookie: `session=${sessionCookie.value}` },
+	data: {
+		name: 'E2E Test World',
+		size: 'SMALL', // ❌ Doesn't work
+		seed: 'test-seed-123' // ❌ Wrong parameter name
+	}
 });
 
 // NEW CODE (WORKING):
 // 4a. Get or create test server
 const serversResponse = await request.get(`${apiUrl}/servers`, {
-  headers: { Cookie: `session=${sessionCookie.value}` }
+	headers: { Cookie: `session=${sessionCookie.value}` }
 });
 
 if (!serversResponse.ok()) {
-  throw new Error(`Failed to get servers: ${serversResponse.status()}`);
+	throw new Error(`Failed to get servers: ${serversResponse.status()}`);
 }
 
 const servers = await serversResponse.json();
-let testServer = servers.find(s => s.name === 'E2E Test Server');
+let testServer = servers.find((s) => s.name === 'E2E Test Server');
 
 if (!testServer) {
-  const createServerResponse = await request.post(`${apiUrl}/servers`, {
-    headers: { Cookie: `session=${sessionCookie.value}` },
-    data: {
-      name: 'E2E Test Server',
-      hostname: 'localhost',
-      port: 3001,
-      status: 'ONLINE'
-    }
-  });
+	const createServerResponse = await request.post(`${apiUrl}/servers`, {
+		headers: { Cookie: `session=${sessionCookie.value}` },
+		data: {
+			name: 'E2E Test Server',
+			hostname: 'localhost',
+			port: 3001,
+			status: 'ONLINE'
+		}
+	});
 
-  if (!createServerResponse.ok()) {
-    throw new Error(
-      `Failed to create server: ${createServerResponse.status()} ${await createServerResponse.text()}`
-    );
-  }
+	if (!createServerResponse.ok()) {
+		throw new Error(
+			`Failed to create server: ${createServerResponse.status()} ${await createServerResponse.text()}`
+		);
+	}
 
-  testServer = await createServerResponse.json();
+	testServer = await createServerResponse.json();
 }
 
 // 4b. Get or create test world (with server-side generation)
 const worldsResponse = await request.get(`${apiUrl}/worlds`, {
-  headers: { Cookie: `session=${sessionCookie.value}` }
+	headers: { Cookie: `session=${sessionCookie.value}` }
 });
 
 if (!worldsResponse.ok()) {
-  throw new Error(`Failed to get worlds: ${worldsResponse.status()}`);
+	throw new Error(`Failed to get worlds: ${worldsResponse.status()}`);
 }
 
 const worlds = await worldsResponse.json();
-let world = worlds.find(w => w.name === 'E2E Test World');
+let world = worlds.find((w) => w.name === 'E2E Test World');
 
 if (!world) {
-  console.log('[E2E] Creating test world with server-side generation...');
-  const createWorldResponse = await request.post(`${apiUrl}/worlds`, {
-    headers: { Cookie: `session=${sessionCookie.value}` },
-    data: {
-      name: 'E2E Test World',
-      serverId: testServer.id,       // ✅ REQUIRED
-      generate: true,                 // ✅ REQUIRED for tile generation
-      width: 100,                     // ✅ SMALL world = 100x100
-      height: 100,                    // ✅ SMALL world = 100x100
-      elevationSeed: 123456789,      // Consistent seed for reproducibility
-      worldTemplateType: 'STANDARD'  // Optional
-    }
-  });
+	console.log('[E2E] Creating test world with server-side generation...');
+	const createWorldResponse = await request.post(`${apiUrl}/worlds`, {
+		headers: { Cookie: `session=${sessionCookie.value}` },
+		data: {
+			name: 'E2E Test World',
+			serverId: testServer.id, // ✅ REQUIRED
+			generate: true, // ✅ REQUIRED for tile generation
+			width: 100, // ✅ SMALL world = 100x100
+			height: 100, // ✅ SMALL world = 100x100
+			elevationSeed: 123456789, // Consistent seed for reproducibility
+			worldTemplateType: 'STANDARD' // Optional
+		}
+	});
 
-  if (!createWorldResponse.ok()) {
-    throw new Error(
-      `Failed to create world: ${createWorldResponse.status()} ${await createWorldResponse.text()}`
-    );
-  }
+	if (!createWorldResponse.ok()) {
+		throw new Error(
+			`Failed to create world: ${createWorldResponse.status()} ${await createWorldResponse.text()}`
+		);
+	}
 
-  world = await createWorldResponse.json();
-  
-  // Verify world is ready
-  if (world.status !== 'ready') {
-    throw new Error(`World generation failed, status: ${world.status}`);
-  }
-  
-  console.log(`[E2E] Test world created with ${world.regionCount || 'unknown'} regions and ${world.tileCount || 'unknown'} tiles`);
+	world = await createWorldResponse.json();
+
+	// Verify world is ready
+	if (world.status !== 'ready') {
+		throw new Error(`World generation failed, status: ${world.status}`);
+	}
+
+	console.log(
+		`[E2E] Test world created with ${world.regionCount || 'unknown'} regions and ${world.tileCount || 'unknown'} tiles`
+	);
 }
 
 testWorldId = world.id;
@@ -343,9 +360,9 @@ testWorldId = world.id;
 // In afterEach, add server cleanup:
 // Delete test server (will cascade delete worlds/settlements)
 if (testServer?.id) {
-  await request.delete(`${apiUrl}/servers/${testServer.id}`, {
-    headers: { Cookie: `session=${sessionCookie.value}` }
-  });
+	await request.delete(`${apiUrl}/servers/${testServer.id}`, {
+		headers: { Cookie: `session=${sessionCookie.value}` }
+	});
 }
 ```
 
@@ -354,9 +371,9 @@ if (testServer?.id) {
 ```typescript
 // In afterEach, only delete settlements (keep world):
 if (testSettlementId) {
-  await request.delete(`${apiUrl}/settlements/${testSettlementId}`, {
-    headers: { Cookie: `session=${sessionCookie.value}` }
-  });
+	await request.delete(`${apiUrl}/settlements/${testSettlementId}`, {
+		headers: { Cookie: `session=${sessionCookie.value}` }
+	});
 }
 // DON'T delete world - reuse in next test
 ```
@@ -366,6 +383,7 @@ if (testSettlementId) {
 ## Validation
 
 ### Before Fix
+
 ```bash
 # Run E2E tests - expect 5 failures
 npm run test:e2e -- resources.spec.ts --workers=1
@@ -376,6 +394,7 @@ npm run test:e2e -- resources.spec.ts --workers=1
 ```
 
 ### After Fix
+
 ```bash
 # Run E2E tests - expect all passing
 npm run test:e2e -- resources.spec.ts --workers=1
@@ -389,10 +408,11 @@ npm run test:e2e -- resources.spec.ts --workers=1
 ### Debug Logging
 
 Add this to verify tile creation:
+
 ```typescript
 // After world creation:
 const tilesResponse = await request.get(`${apiUrl}/worlds/${world.id}/tiles`, {
-  headers: { Cookie: `session=${sessionCookie.value}` }
+	headers: { Cookie: `session=${sessionCookie.value}` }
 });
 const tiles = await tilesResponse.json();
 console.log(`[E2E DEBUG] World has ${tiles.length} tiles`);
@@ -418,14 +438,17 @@ console.log(`[E2E DEBUG] Sample tiles:`, tiles.slice(0, 3));
 ## Related Files
 
 **To Update**:
+
 - `client/tests/e2e/resources.spec.ts` (lines 84-122 + afterEach)
 
 **Reference**:
+
 - `server/src/api/routes/worlds.ts` (world creation API)
 - `server/src/api/routes/settlements.ts` (settlement creation + tile query)
 - `server/tests/helpers/integration-test-factory.ts` (integration test pattern)
 
 **Documentation**:
+
 - `client/docs/Testing-Guide.md` (add E2E world creation best practices)
 - `client/docs/game-design/GDD-Implementation-Tracker.md` (update after fix)
 
@@ -434,6 +457,7 @@ console.log(`[E2E DEBUG] Sample tiles:`, tiles.slice(0, 3));
 ## Timeline
 
 **Estimated Time**: 30-60 minutes
+
 1. Update world creation logic (20 min)
 2. Add server creation logic (10 min)
 3. Update cleanup logic (5 min)
