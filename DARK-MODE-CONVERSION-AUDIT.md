@@ -161,7 +161,7 @@ This document tracks the conversion of all components from custom CSS to Tailwin
 - **Conversion Date**: December 6, 2025
 - **Features**: Mobile-optimized build menu with category tabs, structure grid, touch-friendly layout
 - **Dark Mode**: Comprehensive dark variants for tabs, cards, icons, badges (20+ instances)
-- **Complex Patterns**: 
+- **Complex Patterns**:
   - Horizontal scrolling tab bar with scrollbar hiding (`scrollbar-hide`)
   - Conditional tab styling based on active state
   - Card hover effects with transform and shadow
