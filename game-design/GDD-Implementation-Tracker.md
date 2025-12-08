@@ -1,11 +1,27 @@
 # GDD Implementation Tracker
 
 > **Purpose**: Track which features from the Game Design Document are implemented vs. planned  
-> **Last Updated**: November 29, 2025 (Comprehensive Audit Complete - Documentation Updated)
+> **Last Updated**: December 8, 2025 (UI Redesign Progress + Feature Spec Archival)
 
 ---
 
 ## 🎉 RECENT ACHIEVEMENTS
+
+**UI REDESIGN - RESOURCEPANEL** ✅ (December 7-8, 2025):
+
+- ✅ **ResourcePanel.svelte Redesigned**: Two-mode system (compact/expanded) with toggle
+- ✅ **Tooltip System Added**: Hover tooltips show production/consumption breakdown
+- ✅ **Tile Production Removed**: Confusing tile-by-tile display replaced with clean tooltips
+- ✅ **Accessibility Maintained**: WCAG 2.1 AA compliance preserved
+- ✅ **Component Renamed**: UnifiedResourcePanel.svelte → ResourcePanel.svelte
+- ✅ **Status**: Production-ready
+
+**FEATURE SPEC ARCHIVAL** ✅ (December 8, 2025):
+
+- ✅ **consumption-system-fix.md** moved to `completed/` (Nov 29 completion verified)
+- ✅ **disaster-ui-polish.md** moved to `completed/` (Nov 29 completion verified)
+- ✅ **Created** `docs/features/completed/` directory for archived specs
+- ✅ **Active Features**: 5 remaining (settlement-ui-ux, testing-qa, multiplayer, npc-relations, performance)
 
 **COMPREHENSIVE AUDIT COMPLETE** ✅ (November 29, 2025):
 
@@ -175,14 +191,18 @@
 
 ### 1. Resource System
 
-| Feature                                          | Status          | Location                                    | Notes                                                                |
-| ------------------------------------------------ | --------------- | ------------------------------------------- | -------------------------------------------------------------------- |
-| Base 5 resources (Food, Water, Wood, Stone, Ore) | ✅              | `server/src/game/resource-calculator.ts`    | Fully functional                                                     |
-| Production calculation                           | ✅ **COMPLETE** | `server/src/game/resource-calculator.ts`    | **GDD-compliant hybrid formula implemented, validated Nov 26, 2025** |
-| Consumption calculation                          | ✅ **COMPLETE** | `server/src/game/consumption-calculator.ts` | **Fixed November 29, 2025 - matches GDD spec exactly**               |
-| Storage system                                   | 🚧              | `server/src/game/storage-calculator.ts`     | Capacity tracking works, but wood/stone/ore 50% of spec              |
-| Special resources                                | 📋              | -                                           | Gems, Exotic Wood, etc. designed but not implemented                 |
-| Resource conversion/refining                     | 📋              | -                                           | Transform base → advanced resources                                  |
+| Feature                                          | Status          | Location                                    | Notes                                                                                 |
+| ------------------------------------------------ | --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Base 5 resources (Food, Water, Wood, Stone, Ore) | ✅              | `server/src/game/resource-calculator.ts`    | Fully functional                                                                      |
+| Production calculation                           | ✅ **COMPLETE** | `server/src/game/resource-calculator.ts`    | **GDD-compliant hybrid formula implemented, validated Nov 26, 2025**                  |
+| Consumption calculation                          | ✅ **COMPLETE** | `server/src/game/consumption-calculator.ts` | **Fixed November 29, 2025 - matches GDD spec exactly** (archived to completed/)       |
+| Storage system                                   | 🚧              | `server/src/game/storage-calculator.ts`     | Capacity tracking works, but wood/stone/ore 50% of spec                               |
+| Special resources                                | 📋              | -                                           | Gems, Exotic Wood, etc. designed but not implemented                                  |
+| Resource conversion/refining                     | 📋              | -                                           | Transform base → advanced resources                                                   |
+
+**✅ Completed Feature Specs** (Archived to `docs/features/completed/`):
+- `consumption-system-fix.md` - Completed November 29, 2025
+- See archived specs for implementation details
 
 **✅ BLOCKER 2 PROGRESS** (Production System):
 
@@ -317,6 +337,10 @@
 - ⚠️ Polish aftermath modal UI
 - ⚠️ Add resilience score display
 - ⚠️ Add disaster history panel
+
+**✅ Completed Feature Specs** (Archived to `docs/features/completed/`):
+- `disaster-ui-polish.md` - Completed November 29, 2025
+- See archived spec for complete implementation details
 
 **Priority Actions**:
 
