@@ -1106,16 +1106,29 @@ No unit tests needed for E2E helpers (they're tested by E2E tests themselves)
 - Socket.IO game state events implemented
 - E2E rate limiting exemption configured
 
-### ⚠️ Current Blocker (December 9, 2025 11:59 PM)
+### ✅ Progress Update (December 10, 2025 12:07 AM)
 
-**World Name Collision Fixed** ✅:
+**World Name Collision - FIXED** ✅:
 - **Previous Issue**: Test was using hardcoded world name `'E2E Test World'`
-- **Root Cause**: Multiple test runs tried to create worlds with same name, causing conflicts
 - **Solution Applied**:
   1. ✅ Use unique world name: `E2E Test World ${Date.now()}`
-  2. ✅ Clean up old test worlds before creating new ones
+  2. ✅ Clean up old test worlds before creating new ones  
   3. ✅ Use unique seed: `Date.now()` instead of hardcoded `123456789`
-- **Status**: 🔍 Testing fix - running tests now
+- **Status**: ✅ **RESOLVED** - World creation working
+
+**Test Results** (Firefox - December 10, 2025):
+- ✅ **2 tests PASSING**:
+  1. ✅ "should verify starting resources match expected values" (13.4s)
+  2. ✅ "should detect resource production over time" (20.1s)
+- ❌ **1 test FAILING**:
+  - ❌ "should calculate correct production rate" - Structure build fails
+- ⏭️ **8 tests SKIPPED** (dependent on fix)
+
+**Current Blocker** ⚠️:
+- **Issue**: Structure creation fails via `POST /api/structures/create`
+- **Symptom**: `[MobileBuildMenu] Failed to create structure: JSHandle@object`
+- **Impact**: Cannot test production rates, structure management, or integration flows
+- **Root Cause**: Unknown - need to investigate API error response
 
 **Docker Environment** ✅:
 - ✅ Docker containers running (checked Dec 9 11:59 PM)
