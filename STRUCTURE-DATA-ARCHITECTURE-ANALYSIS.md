@@ -2164,6 +2164,158 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 
 ---
 
+#### ✅ Phase 2 Implementation Complete - December 11, 2025
+
+**Status**: ✅ **COMPLETE**  
+**Completion Date**: December 11, 2025  
+**Actual Time**: ~2.5 hours  
+**Test Results**: ✅ 13/13 structure tests passing (100%)
+
+##### Files Created (2):
+
+1. ✅ **`server/src/data/structure-prerequisites.ts`** (69 lines)
+   - **Interface**: `StructurePrerequisiteDefinition` with `structureName`, `requiredStructureName`, `requiredLevel`
+   - **Data**: 2 prerequisites defined (Workshop→Town Hall, Marketplace→Town Hall)
+   - **Helpers**: `getStructurePrerequisites()`, `hasPrerequisites()`
+   - **Pattern**: Uses structure NAMES as lookup keys (not IDs)
+   - **Seeding**: Resolves names to CUIDs during seed script execution
+
+2. ✅ **`server/src/data/structure-base-bonuses.ts`** (174 lines)
+   - **Interface**: `StructureBaseBonusDefinition` with `structureName`, `modifierType`, `baseValue`, `scalingFormula`, `scalingFactor`
+   - **Scaling Formulas**: `LINEAR`, `EXPONENTIAL`, `DIMINISHING`
+   - **Modifiers Defined**: 10 modifiers across 9 structures
+   - **Calculator**: `calculateModifierValue()` function implements all 3 formula types
+   - **Helpers**: `getStructureBonuses()`, `hasBaseBonuses()`
+   - **Pattern**: Config-based (NOT seeded to database)
+
+##### Files Modified (1):
+
+1. ✅ **`server/src/db/seed.ts`** (Lines 10, 30, 256-338, 770, 804-808)
+   - **Import**: Added `structurePrerequisites` from schema
+   - **Import**: Added `STRUCTURE_PREREQUISITES` from data file
+   - **Function**: Created `seedStructurePrerequisites()` (83 lines)
+   - **Execution**: Added to main seeding flow (after structure requirements)
+   - **Logging**: Added prerequisites to completion summary
+   - **Bug Fix**: Fixed ID field handling for resources (no `id` field)
+   - **Bug Fix**: Changed resource lookup from `r.id === resourceKey` to `r.name === resourceKey`
+
+##### Modifiers Configured:
+
+**Extractor Modifiers** (7):
+- ✅ Farm → foodModifier (LINEAR, base: 1.0, factor: 0.1)
+- ✅ Well → waterModifier (LINEAR, base: 1.0, factor: 0.1)
+- ✅ Lumber Mill → woodModifier (LINEAR, base: 1.0, factor: 0.1)
+- ✅ Quarry → stoneModifier (LINEAR, base: 1.0, factor: 0.1)
+- ✅ Mine → oreModifier (LINEAR, base: 1.0, factor: 0.1)
+- ✅ Fishing Dock → foodModifier (LINEAR, base: 0.8, factor: 0.08)
+- ✅ Herb Garden → foodModifier (LINEAR, base: 0.5, factor: 0.05)
+
+**Building Modifiers** (3):
+- ✅ Town Hall → administrativeEfficiency (DIMINISHING, base: 1.0, factor: 0.2)
+- ✅ Workshop → constructionSpeed (DIMINISHING, base: 1.0, factor: 0.15)
+- ✅ Marketplace → tradeEfficiency (LINEAR, base: 1.0, factor: 0.1)
+
+##### Prerequisites Configured:
+
+**Current Prerequisites** (2):
+- ✅ Workshop → requires Town Hall (level 1)
+- ✅ Marketplace → requires Town Hall (level 1)
+
+**Structures with No Prerequisites** (11):
+- Tent, House, Warehouse, Farm, Quarry, Mine, Lumber Mill, Fishing Dock, Hunter's Lodge, Well, Herb Garden
+
+##### Seed Results:
+
+```
+[SEED] Starting structure prerequisites seeding...
+[SEED] ✓ Created 2 prerequisites
+[SEED] structurePrerequisites: { created: 2, updated: 0, total: 2 }
+```
+
+**Database Verification**:
+```sql
+SELECT 
+  s1.name as structure,
+  s2.name as requires,
+  sp.requiredLevel
+FROM StructurePrerequisite sp
+JOIN Structure s1 ON sp.structureId = s1.id
+JOIN Structure s2 ON sp.requiredStructureId = s2.id;
+
+-- Result:
+-- Workshop  | Town Hall | 1
+-- Marketplace | Town Hall | 1
+```
+
+##### ID Field Pattern Fixes:
+
+**Issue Discovered**: Seed script was destructuring non-existent `id` fields
+- Resources don't have `id` field (use `name` for lookups)
+- Structures don't have `id` field (use `name` for lookups)
+- Biomes HAVE `id` field (stripped during seeding, generates CUIDs)
+- Structure-costs HAVE `id` field (logical identifiers for in-memory lookups, NOT database IDs)
+
+**Fixes Applied**:
+1. ✅ Resources: Removed `id` destructuring, use spread directly
+2. ✅ Structures: Keep `requirements` destructuring (valid field to remove)
+3. ✅ Resource lookups: Changed from `r.id === resourceKey` to `r.name === resourceKey`
+
+##### Formula Examples:
+
+**LINEAR Scaling** (Farm food production):
+```typescript
+// Farm Level 1: 1.0 + (1-1) × 0.1 = 1.0
+// Farm Level 2: 1.0 + (2-1) × 0.1 = 1.1 (+10%)
+// Farm Level 5: 1.0 + (5-1) × 0.1 = 1.4 (+40%)
+// Farm Level 10: 1.0 + (10-1) × 0.1 = 1.9 (+90%)
+```
+
+**DIMINISHING Scaling** (Town Hall admin efficiency):
+```typescript
+// Town Hall Level 1: 1.0 × (1 + log(1 + 1×0.2)) = 1.19 (+19%)
+// Town Hall Level 2: 1.0 × (1 + log(1 + 2×0.2)) = 1.34 (+34%)
+// Town Hall Level 5: 1.0 × (1 + log(1 + 5×0.2)) = 1.69 (+69%)
+// Town Hall Level 10: 1.0 × (1 + log(1 + 10×0.2)) = 2.13 (+113%)
+```
+
+##### Architectural Pattern Confirmed:
+
+✅ **Prerequisites**: Seed to database (StructurePrerequisite table)
+- Enforced at build time
+- Checked in game logic
+- Stored as foreign keys
+
+✅ **Base Bonuses**: Config file ONLY (NOT in database)
+- Calculated dynamically from config
+- No template table exists
+- Actual modifiers created when structure is built (StructureModifier table)
+
+✅ **Scaling Formulas**: Pure functions in config file
+- THREE formula types: LINEAR, EXPONENTIAL, DIMINISHING
+- Applied to base values to calculate level-based modifiers
+- No database storage needed
+
+##### Validation Results:
+
+- [x] `structure-prerequisites.ts` file created with correct pattern
+- [x] `structure-base-bonuses.ts` config file created
+- [x] `calculateModifierValue()` function implements all 3 formulas
+- [x] Seed script updated and runs successfully
+- [x] Prerequisites seeded correctly (2 created)
+- [x] NO modifier templates in database (confirmed correct) ✅
+- [x] All 13 structure tests passing (100%)
+- [x] ID field issues fixed in seed script
+
+##### Next Steps:
+
+**Ready to proceed to Phase 3**: ✅ All Phase 2 validation criteria met
+
+**Prerequisite for Phase 3**: None (Phase 2 complete and validated)
+
+**Phase 3 Focus**: Refactor API endpoints to use config-based modifier calculation (2-3 hours estimated)
+
+---
+
 ### Phase 3: API Endpoint Refactoring (2-3 hours)
 
 **Context**: NO MODIFIER TEMPLATES - calculate dynamically from config
