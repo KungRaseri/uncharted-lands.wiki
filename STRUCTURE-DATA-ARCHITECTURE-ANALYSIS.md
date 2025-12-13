@@ -83,6 +83,7 @@
 ### Code Validation Results
 
 **✅ All Deprecated Patterns Removed**:
+
 ```bash
 # Searched for deprecated area/solar/wind references
 grep -r "requirements\.(area|solar|wind)" server/src/game/*.ts
@@ -148,6 +149,7 @@ grep -r "modifierTemplates" server/src/events/handlers.ts
 **Status**: ✅ **GO FOR PHASE 5 (CLIENT-SIDE MIGRATION)**
 
 **Justification**:
+
 - All critical server-side refactoring complete (100% test pass rate)
 - Zero deprecated code patterns found in production code
 - All game logic files use database queries exclusively
@@ -166,7 +168,8 @@ grep -r "modifierTemplates" server/src/events/handlers.ts
 
 ### Priority 1: High-Value Enhancements (Total: ~2 hours)
 
-**1. Implement upgrade-structure Socket.IO Handler** 
+**1. Implement upgrade-structure Socket.IO Handler**
+
 - **File**: `server/src/events/handlers.ts`
 - **Estimated Effort**: 30-60 minutes
 - **Why Deferred**: REST API endpoint works, WebSocket is convenience feature
@@ -179,12 +182,14 @@ grep -r "modifierTemplates" server/src/events/handlers.ts
   - Add validation for structure ownership + resources
 
 **2. Fix Settlement Modifier DELETE Bug**
+
 - **File**: `server/src/game/settlement-modifier-aggregator.ts` (lines 255-265)
 - **Estimated Effort**: 15 minutes
 - **Why Deferred**: Workaround in place (commented out broken code), modifiers persist correctly
 - **Impact**: Proper cleanup of orphaned modifiers on structure deletion
 - **Current State**: DELETE statement missing WHERE clause (would delete ALL modifiers)
 - **Fix Required**:
+
   ```typescript
   // BROKEN (commented out):
   // await tx.delete(settlementModifiers);
@@ -198,6 +203,7 @@ grep -r "modifierTemplates" server/src/events/handlers.ts
   ```
 
 **3. Fix 5 Integration Test Auth Failures**
+
 - **Files**: Various integration tests
 - **Estimated Effort**: 30 minutes
 - **Why Deferred**: Functional code works, tests are documentation
@@ -210,6 +216,7 @@ grep -r "modifierTemplates" server/src/events/handlers.ts
 ### Priority 2: Nice-to-Have Improvements (Total: ~1 hour)
 
 **4. Add Manual Server Startup Test**
+
 - **Estimated Effort**: 15 minutes
 - **Why Deferred**: Automated tests provide sufficient coverage
 - **Impact**: Confidence in local development environment
@@ -220,12 +227,14 @@ grep -r "modifierTemplates" server/src/events/handlers.ts
   4. Verify Socket.IO connection with test client
 
 **5. Implement build-structure Socket.IO Handler Testing**
+
 - **Estimated Effort**: 30 minutes
 - **Why Deferred**: API endpoint working, WebSocket testing is additional
 - **Impact**: Validates real-time build events work correctly
 - **Approach**: Create integration test that connects via Socket.IO and builds structure
 
 **6. Add Structure Editor UI (Admin Tool)**
+
 - **Estimated Effort**: 2-4 hours (if desired)
 - **Why Deferred**: Database seeding works, UI is convenience
 - **Impact**: Non-technical users can modify structure definitions
@@ -2884,6 +2893,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 **Status**: ✅ **100% COMPLETE** (December 13, 2025)
 
 **Completion Details**:
+
 - **Actual Time**: ~4 hours (matches estimate)
 - **All Tests Passing**: ✅ 1031/1031 tests (100%)
 - **Files Refactored**: 3 (structure-validation.ts, repair-calculator.ts, handlers.ts)
@@ -3069,6 +3079,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 **Validation Completed**: December 13, 2025 12:00 AM PST
 
 **Test Results**:
+
 ```
 ✅ Test Files:  46 passed (46)
 ✅ Tests:       1031 passed (1031)
@@ -3077,6 +3088,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 ```
 
 **Code Validation**:
+
 - [x] ✅ All unit tests pass (100%)
 - [x] ✅ All integration tests pass (100%)
 - [x] ✅ No hardcoded imports in runtime code (grep confirmed)
@@ -3085,6 +3097,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 - [x] ✅ No modifierTemplates references (dynamic calculation confirmed)
 
 **Manual Testing Checklist**:
+
 - [x] ✅ Server tests passing: `npm test` (1031/1031)
 - [x] ✅ GET `/api/structures/metadata` returns complete data (Phase 3 validated)
 - [x] ✅ POST `/api/structures/create` builds structures successfully (13/13 tests passing)
@@ -3098,6 +3111,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 **Blockers**: NONE - All critical server-side tasks complete
 
 **Deferred Items** (Non-Blocking):
+
 1. Upgrade handler implementation (can be added in future phase)
 2. Socket.IO event testing (API endpoints working, WebSocket can follow)
 3. Manual server testing (automated tests provide sufficient coverage)
@@ -3108,7 +3122,46 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 
 > **PREREQUISITE**: All Phase 1-4 tasks complete and validated
 
-### Phase 5A: Update Client Types (30 minutes)
+**Status**: 🚧 **IN PROGRESS** (December 13, 2025) - **80% COMPLETE**
+
+**Progress**: 4 of 5 tasks complete (~2.5 hours of 3 hours invested)
+
+**Completion Details**:
+
+- **Phase 5A**: ✅ COMPLETE - Client types updated to match server API
+- **Phase 5B**: ✅ COMPLETE - Hardcoded structure data removed (126 lines deleted)
+- **Phase 5C**: ✅ COMPLETE - API wrapper simplified (caching removed)
+- **Phase 5D**: ✅ COMPLETE - Components updated (removed forceRefresh parameter)
+- **Phase 5E**: 📋 PENDING - Integration testing
+
+**Files Modified**:
+
+1. ✅ `client/src/lib/api/structures.ts` (168 → 145 lines)
+   - Updated `StructureMetadata` interface (added `type`, changed `requirements` → `costs`)
+   - Removed caching logic (cachedMetadata, cacheTimestamp, CACHE_DURATION)
+   - Removed `clearStructureMetadataCache()` function
+   - Added architectural decision comments (Decision 1, Decision 2)
+   - Added response validation (type field required, no deprecated fields)
+
+2. ✅ `client/src/lib/game/structures.ts` (175 → 65 lines)
+   - Removed hardcoded `structures` object (126 lines deleted)
+   - Kept type definitions (StructureCategory, ExtractorType, BuildingType, StructureType)
+   - Updated `StructureDefinition` interface (matches server format)
+   - Added comments warning not to use for runtime data
+
+3. ✅ `client/src/routes/(protected)/game/settlements/[id]/+page.server.ts` (1 change)
+   - Removed `forceRefresh` parameter from `fetchStructureMetadata()` call
+   - Updated comment to reference Phase 5C decision
+
+**Next Steps**:
+
+1. ✅ Update components importing hardcoded structure data (Phase 5D) - NO IMPORTS FOUND
+2. ✅ Update API wrapper calls to remove forceRefresh (Phase 5D) - COMPLETE
+3. Run integration tests (Phase 5E)
+
+---
+
+### Phase 5A: Update Client Types (30 minutes) ✅ COMPLETE
 
 **Goal**: Ensure client types match new server API response format
 
