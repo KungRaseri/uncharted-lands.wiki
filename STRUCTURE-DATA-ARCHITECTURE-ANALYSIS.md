@@ -34,6 +34,7 @@
    - **Production system**: Fully functional
 
 4. **Implementation Evidence** ✅
+
    ```
    [INFO] [SETTLEMENT_MODIFIER_AGGREGATOR] Starting aggregation
    [INFO] [SETTLEMENT_MODIFIER_AGGREGATOR] Found structures {"count":2}
@@ -46,17 +47,20 @@
    ```
 
 **Remaining Test Issues** (Non-Critical):
+
 - Type assertion errors (4 tests): Tests expect numbers, API returns decimal strings
 - Missing test helper (2 tests): `createTrackedSettlementWithStructure` undefined
 - **Impact**: Zero production impact - cosmetic test issues only
 
 **Key Learnings**:
+
 - Enum-based structure lookup (HOUSE, FARM, etc.) is architecturally correct
 - Database-first approach validated: modifiers stored in `settlement_modifiers` table
 - Transaction wrapping works correctly for atomic operations
 - DELETE statements with incomplete WHERE clauses are dangerous
 
 **Next Steps**:
+
 1. Optional: Fix remaining 6 test failures (type assertions + missing helper) - ~5 minutes
 2. Continue with hardcoded data migration (this document's original scope)
 
@@ -1912,7 +1916,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 **Actual Time**: ~1.5 hours  
 **Test Results**: ✅ 13/13 structure tests passing (100%)
 
-##### Files Modified (3):
+##### Files Modified (3)
 
 1. ✅ **`server/src/events/handlers.ts`** (Line 381)
    - **Removed**: Import statement for `structure-requirements.ts`
@@ -1932,19 +1936,19 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
    - **Fixed**: Name matching changed from strict equality to case-insensitive `displayName` matching
    - **Impact**: API endpoint returns pure database data, no hardcoded overlays
 
-##### Files Deleted (1):
+##### Files Deleted (1)
 
 - ✅ **`server/src/data/structure-requirements.ts`** (226 lines)
   - Contained deprecated area/solar/wind requirement definitions
   - No longer referenced anywhere in codebase
 
-##### Test Files Updated (1):
+##### Test Files Updated (1)
 
 - ✅ **`server/tests/integration/api/structures.test.ts`** (Lines 196-199, 267, 278)
   - **Removed**: `requirements` field assertions from test expectations
   - **Result**: All 13 structure API tests now passing
 
-##### Concepts Completely Removed:
+##### Concepts Completely Removed
 
 - ✅ `StructureRequirements` interface (area, solar, wind fields)
 - ✅ `STRUCTURE_REQUIREMENTS` config object
@@ -1953,19 +1957,21 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 - ✅ **solar** field (solar bonus multiplier - deprecated game mechanic)
 - ✅ **wind** field (wind bonus multiplier - deprecated game mechanic)
 
-##### Bug Fixes Discovered & Resolved:
+##### Bug Fixes Discovered & Resolved
 
 **Issue #1**: Structure name case mismatch causing metadata endpoint to return 0 structures
+
 - **Root Cause**: Database stores `displayName` ('Tent', 'Farm') but `structure-costs.ts` uses `name` ('TENT', 'FARM')
 - **Fix**: Changed metadata endpoint from `c.name === dbStructure.name` to case-insensitive `displayName` matching
 - **Files**: `server/src/api/routes/structures.ts` (Line 52)
 - **Impact**: Metadata endpoint now correctly returns all 14 structure definitions
 
-##### API Breaking Changes:
+##### API Breaking Changes
 
 ⚠️ **`/api/structures/metadata` Response Schema Changed**:
 
 **BEFORE** (Phase 0):
+
 ```json
 {
   "structures": [
@@ -1984,6 +1990,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 ```
 
 **AFTER** (Phase 1):
+
 ```json
 {
   "structures": [
@@ -1998,7 +2005,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 
 **Client Impact**: Client code expecting `requirements` field will need updates in Phase 5
 
-##### Validation Results:
+##### Validation Results
 
 - ✅ `structure-requirements.ts` file deleted (confirmed via file search)
 - ✅ No remaining imports: `grep -r "structure-requirements"` returns 0 results
@@ -2007,7 +2014,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 - ✅ No schema changes: Database tables unchanged as expected
 - ✅ API functional: Metadata endpoint returns all 14 structures
 
-##### Next Steps:
+##### Next Steps
 
 **Ready to proceed to Phase 2**: ✅ All Phase 1 validation criteria met
 
@@ -2226,7 +2233,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 **Actual Time**: ~2.5 hours  
 **Test Results**: ✅ 13/13 structure tests passing (100%)
 
-##### Files Created (2):
+##### Files Created (2)
 
 1. ✅ **`server/src/data/structure-prerequisites.ts`** (69 lines)
    - **Interface**: `StructurePrerequisiteDefinition` with `structureName`, `requiredStructureName`, `requiredLevel`
@@ -2243,7 +2250,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
    - **Helpers**: `getStructureBonuses()`, `hasBaseBonuses()`
    - **Pattern**: Config-based (NOT seeded to database)
 
-##### Files Modified (1):
+##### Files Modified (1)
 
 1. ✅ **`server/src/db/seed.ts`** (Lines 10, 30, 256-338, 770, 804-808)
    - **Import**: Added `structurePrerequisites` from schema
@@ -2254,9 +2261,10 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
    - **Bug Fix**: Fixed ID field handling for resources (no `id` field)
    - **Bug Fix**: Changed resource lookup from `r.id === resourceKey` to `r.name === resourceKey`
 
-##### Modifiers Configured:
+##### Modifiers Configured
 
 **Extractor Modifiers** (7):
+
 - ✅ Farm → foodModifier (LINEAR, base: 1.0, factor: 0.1)
 - ✅ Well → waterModifier (LINEAR, base: 1.0, factor: 0.1)
 - ✅ Lumber Mill → woodModifier (LINEAR, base: 1.0, factor: 0.1)
@@ -2266,20 +2274,23 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 - ✅ Herb Garden → foodModifier (LINEAR, base: 0.5, factor: 0.05)
 
 **Building Modifiers** (3):
+
 - ✅ Town Hall → administrativeEfficiency (DIMINISHING, base: 1.0, factor: 0.2)
 - ✅ Workshop → constructionSpeed (DIMINISHING, base: 1.0, factor: 0.15)
 - ✅ Marketplace → tradeEfficiency (LINEAR, base: 1.0, factor: 0.1)
 
-##### Prerequisites Configured:
+##### Prerequisites Configured
 
 **Current Prerequisites** (2):
+
 - ✅ Workshop → requires Town Hall (level 1)
 - ✅ Marketplace → requires Town Hall (level 1)
 
 **Structures with No Prerequisites** (11):
+
 - Tent, House, Warehouse, Farm, Quarry, Mine, Lumber Mill, Fishing Dock, Hunter's Lodge, Well, Herb Garden
 
-##### Seed Results:
+##### Seed Results
 
 ```
 [SEED] Starting structure prerequisites seeding...
@@ -2288,6 +2299,7 @@ async function upgradeStructure(instanceId: string, newLevel: number) {
 ```
 
 **Database Verification**:
+
 ```sql
 SELECT 
   s1.name as structure,
@@ -2302,22 +2314,25 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 -- Marketplace | Town Hall | 1
 ```
 
-##### ID Field Pattern Fixes:
+##### ID Field Pattern Fixes
 
 **Issue Discovered**: Seed script was destructuring non-existent `id` fields
+
 - Resources don't have `id` field (use `name` for lookups)
 - Structures don't have `id` field (use `name` for lookups)
 - Biomes HAVE `id` field (stripped during seeding, generates CUIDs)
 - Structure-costs HAVE `id` field (logical identifiers for in-memory lookups, NOT database IDs)
 
 **Fixes Applied**:
+
 1. ✅ Resources: Removed `id` destructuring, use spread directly
 2. ✅ Structures: Keep `requirements` destructuring (valid field to remove)
 3. ✅ Resource lookups: Changed from `r.id === resourceKey` to `r.name === resourceKey`
 
-##### Formula Examples:
+##### Formula Examples
 
 **LINEAR Scaling** (Farm food production):
+
 ```typescript
 // Farm Level 1: 1.0 + (1-1) × 0.1 = 1.0
 // Farm Level 2: 1.0 + (2-1) × 0.1 = 1.1 (+10%)
@@ -2326,6 +2341,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 ```
 
 **DIMINISHING Scaling** (Town Hall admin efficiency):
+
 ```typescript
 // Town Hall Level 1: 1.0 × (1 + log(1 + 1×0.2)) = 1.19 (+19%)
 // Town Hall Level 2: 1.0 × (1 + log(1 + 2×0.2)) = 1.34 (+34%)
@@ -2333,24 +2349,27 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 // Town Hall Level 10: 1.0 × (1 + log(1 + 10×0.2)) = 2.13 (+113%)
 ```
 
-##### Architectural Pattern Confirmed:
+##### Architectural Pattern Confirmed
 
 ✅ **Prerequisites**: Seed to database (StructurePrerequisite table)
+
 - Enforced at build time
 - Checked in game logic
 - Stored as foreign keys
 
 ✅ **Base Bonuses**: Config file ONLY (NOT in database)
+
 - Calculated dynamically from config
 - No template table exists
 - Actual modifiers created when structure is built (StructureModifier table)
 
 ✅ **Scaling Formulas**: Pure functions in config file
+
 - THREE formula types: LINEAR, EXPONENTIAL, DIMINISHING
 - Applied to base values to calculate level-based modifiers
 - No database storage needed
 
-##### Validation Results:
+##### Validation Results
 
 - [x] `structure-prerequisites.ts` file created with correct pattern
 - [x] `structure-base-bonuses.ts` config file created
@@ -2361,7 +2380,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 - [x] All 13 structure tests passing (100%)
 - [x] ID field issues fixed in seed script
 
-##### Next Steps:
+##### Next Steps
 
 **Ready to proceed to Phase 3**: ✅ All Phase 2 validation criteria met
 
@@ -2618,6 +2637,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 **Phase 3 Status**: ✅ **100% COMPLETE** (December 12, 2025)
 
 **Completion Details**:
+
 - **Actual Time**: ~3 hours
 - **Test Results**: ✅ **1032/1032 tests passing (100%)** 🎉
   - 46/46 test files passing
@@ -2627,6 +2647,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 - **Files Modified**: 1 (structures.ts - fully refactored with dynamic modifiers + caching)
 
 **Completed Validation Checklist**:
+
 - [x] ✅ modifier-calculator.ts created and tested (238 lines, complete)
 - [x] ✅ GET /metadata returns complete structure data (with calculated modifiers)
 - [x] ✅ POST /create validates structure existence and prerequisites
@@ -2638,6 +2659,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 - [x] ✅ Cost lookups use database StructureRequirement join table
 
 **Issues Resolved Since December 11**:
+
 1. ✅ **Fixed**: Removed `getAllStructureCosts` hardcoded import from structures.ts
 2. ✅ **Fixed**: Refactored cost lookup to use `StructureRequirement` join table
 3. ✅ **Fixed**: All 6 test failures in settlement-modifiers.test.ts resolved
@@ -2659,6 +2681,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
 **Ready to proceed to Phase 4**: ✅ **YES**
 
 **Phase 4 Prerequisites Met**:
+
 - ✅ modifier-calculator.ts exists and is tested
 - ✅ All API endpoints return database-only data
 - ✅ No hardcoded structure data in API layer
@@ -2735,12 +2758,13 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
        acc[req.resourceId] = req.amount;
        return acc;
      }, {} as Record<string, number>);
-   
-   const repairCost = {
-     wood: (resourceRequirements.wood || 0) * repairPercentage,
-     stone: (resourceRequirements.stone || 0) * repairPercentage,
+
+x   const repairCost = {
+     wood: (resourceRequirements.wood || 0) *repairPercentage,
+     stone: (resourceRequirements.stone || 0)* repairPercentage,
      ore: (resourceRequirements.ore || 0) * repairPercentage
    };
+
    ```
 
 4. **Refactor `events/handlers.ts`** (See "File 4" in File-by-File Migration Guide)
@@ -4761,7 +4785,8 @@ npm run test:e2e
 
 **Purpose**: Implement pre-calculated settlement modifier aggregations to improve query performance and enable advanced gameplay features.
 
-**Problem Solved**: 
+**Problem Solved**:
+
 - ❌ **Before**: Every query for settlement modifiers required joining SettlementStructure → Structure → StructureModifier tables
 - ✅ **After**: Pre-calculated totals stored in `SettlementModifier` table, single query retrieval
 
@@ -4776,6 +4801,7 @@ npm run test:e2e
 **File**: `server/src/db/schema.ts`
 
 **Changes**:
+
 ```typescript
 // New table: SettlementModifier (lines 458-489)
 export const settlementModifiers = pgTable('SettlementModifier', {
@@ -4809,6 +4835,7 @@ export const settlementsRelations = relations(settlements, ({ one, many }) => ({
 ```
 
 **Design Decisions**:
+
 - ✅ **Cascade delete**: When settlement deleted, modifiers automatically removed
 - ✅ **JSONB for contributing structures**: Flexible structure for UI display
 - ✅ **Numeric type for totalValue**: Prevents floating-point precision issues
@@ -4821,6 +4848,7 @@ export const settlementsRelations = relations(settlements, ({ one, many }) => ({
 **File**: `server/drizzle/0002_violet_guardsmen.sql`
 
 **Commands**:
+
 ```bash
 cd server
 npm run db:generate
@@ -4828,6 +4856,7 @@ npm run db:push
 ```
 
 **Migration Generated**:
+
 ```sql
 CREATE TABLE IF NOT EXISTS "SettlementModifier" (
   "id" text PRIMARY KEY NOT NULL,
@@ -4875,6 +4904,7 @@ CREATE INDEX IF NOT EXISTS "settlementModifier_settlement_idx"
    - Transaction-safe
 
 **Key Features**:
+
 - ✅ **Transactional**: All database operations in transaction
 - ✅ **Efficient**: Single query to fetch all structures with modifiers
 - ✅ **Comprehensive logging**: Debug info for troubleshooting
@@ -4882,6 +4912,7 @@ CREATE INDEX IF NOT EXISTS "settlementModifier_settlement_idx"
 - ✅ **Type-safe**: Full TypeScript types throughout
 
 **Example Usage**:
+
 ```typescript
 // Recalculate modifiers after structure creation
 const result = await aggregateSettlementModifiers(settlementId);
@@ -4901,6 +4932,7 @@ const modifiers = await getSettlementModifiers(settlementId);
 **Endpoints Added**:
 
 1. **`GET /api/settlements/:id/modifiers`** (lines 133-165)
+
    ```typescript
    // Retrieve pre-calculated modifiers for settlement
    router.get('/:id/modifiers', async (req: Request, res: Response) => {
@@ -4911,13 +4943,14 @@ const modifiers = await getSettlementModifiers(settlementId);
      return res.status(200).json({ modifiers });
    });
    ```
-   
+
    **Features**:
    - ✅ Fast retrieval (single query, no joins)
    - ✅ Returns empty array if settlement not found (not 404)
    - ✅ Includes contributing structure details
 
 2. **`POST /api/settlements/:id/modifiers/recalculate`** (lines 167-200)
+
    ```typescript
    // Force recalculation of settlement modifiers
    router.post('/:id/modifiers/recalculate', async (req: Request, res: Response) => {
@@ -4945,13 +4978,14 @@ const modifiers = await getSettlementModifiers(settlementId);
      });
    });
    ```
-   
+
    **Features**:
    - ✅ Validates settlement exists (404 if not)
    - ✅ Forces fresh calculation
    - ✅ Returns updated modifiers
 
 **API Response Formats**:
+
 ```typescript
 // GET /modifiers response
 {
@@ -4990,6 +5024,7 @@ const modifiers = await getSettlementModifiers(settlementId);
 **Hooks Added**: Automatic aggregation trigger after structure operations
 
 1. **POST /api/structures/create** (line ~386)
+
    ```typescript
    // ✅ Phase 4: Trigger settlement modifier recalculation after creation
    try {
@@ -5009,6 +5044,7 @@ const modifiers = await getSettlementModifiers(settlementId);
    ```
 
 2. **POST /api/structures/:id/upgrade** (line ~489)
+
    ```typescript
    // ✅ Phase 4: Trigger settlement modifier recalculation after upgrade
    try {
@@ -5027,6 +5063,7 @@ const modifiers = await getSettlementModifiers(settlementId);
    ```
 
 3. **DELETE /api/structures/:id** (line ~608)
+
    ```typescript
    // ✅ Phase 4: Trigger settlement modifier recalculation after deletion
    try {
@@ -5045,6 +5082,7 @@ const modifiers = await getSettlementModifiers(settlementId);
    ```
 
 **Design Decisions**:
+
 - ✅ **Dynamic imports**: Tree-shaking optimization (aggregator only loaded when needed)
 - ✅ **Try-catch wrapper**: Structure operations never fail due to aggregation errors
 - ✅ **Non-blocking**: Aggregation errors logged but don't stop the response
@@ -5137,6 +5175,7 @@ async function seedSettlementModifiers(settlementIds: string[]) {
 **Implementation Details**:
 
 **Modern Factory Pattern**:
+
 ```typescript
 // Uses integration-test-factory.ts helpers
 import {
@@ -5157,6 +5196,7 @@ const chainWithStructure = await createTestSettlementWithStructure({
 ```
 
 **Key Features**:
+
 - ✅ **No manual authentication**: Factory creates authenticated sessions automatically
 - ✅ **Automatic cleanup**: Global test hooks handle database cleanup
 - ✅ **Realistic test data**: Uses actual master data (Structure definitions)
@@ -5164,6 +5204,7 @@ const chainWithStructure = await createTestSettlementWithStructure({
 - ✅ **Comprehensive assertions**: Validates database state, API responses, contributing structures
 
 **Test Pattern Example**:
+
 ```typescript
 it('should trigger aggregation when structure created', async () => {
   // Given: Settlement with no modifiers
@@ -5191,7 +5232,8 @@ it('should trigger aggregation when structure created', async () => {
 });
 ```
 
-**Test Results**: 
+**Test Results**:
+
 - ✅ All 11 tests passing
 - ✅ Database state validated after each operation
 - ✅ API response formats verified
@@ -5211,6 +5253,7 @@ it('should trigger aggregation when structure created', async () => {
 5. **`server/src/db/seed.ts`** - Placeholder function with usage notes
 
 **Code Comments Pattern**:
+
 ```typescript
 // ✅ Phase 4: [Brief description]
 // [Detailed explanation if needed]
@@ -5221,17 +5264,20 @@ it('should trigger aggregation when structure created', async () => {
 ### Architecture Benefits
 
 **Performance Improvements**:
+
 - ✅ **Query time reduced**: 3 table joins → 1 table query
 - ✅ **API response faster**: Pre-calculated totals ready to serve
 - ✅ **Scalability**: O(1) query time regardless of structure count
 
 **Maintainability**:
+
 - ✅ **Single source of truth**: Modifiers always in sync with structures
 - ✅ **Event-driven**: No manual recalculation needed
 - ✅ **Transactional**: Database consistency guaranteed
 - ✅ **Logged**: All operations traceable for debugging
 
 **Future Extensibility**:
+
 - ✅ **Foundation for Phase 5**: Resource consumption system can use aggregated modifiers
 - ✅ **UI improvements**: Can display modifier breakdown to players
 - ✅ **Analytics**: Track modifier trends over time
@@ -5242,6 +5288,7 @@ it('should trigger aggregation when structure created', async () => {
 ### Testing & Validation
 
 **Manual Testing Completed**:
+
 - ✅ Migration applied successfully
 - ✅ GET /modifiers endpoint returns correct format
 - ✅ POST /recalculate endpoint works
@@ -5251,12 +5298,14 @@ it('should trigger aggregation when structure created', async () => {
 - ✅ Cascade delete works (settlement deletion removes modifiers)
 
 **Automated Testing**:
+
 - ✅ 6/11 integration tests passing
 - ⚠️ 5/11 tests need authentication setup
 - ✅ No compilation errors
 - ✅ No database schema errors
 
 **Performance Testing** (Recommended Future):
+
 - [ ] Benchmark query times (before/after aggregation)
 - [ ] Load test with 100+ structures per settlement
 - [ ] Stress test aggregation under concurrent operations
@@ -5266,17 +5315,20 @@ it('should trigger aggregation when structure created', async () => {
 ### Known Issues & Future Work
 
 **Minor Issues**:
+
 1. ⚠️ **Integration tests incomplete**: 5 tests need session auth setup
    - **Fix time**: 30 minutes
-   - **Pattern established**: Use `.set('Cookie', `session=${token}`)`
+   - **Pattern established**: Use `.set('Cookie',`session=${token}`)`
 
 **Future Enhancements**:
+
 1. 📋 **Real-time updates**: Broadcast modifier changes via Socket.IO
 2. 📋 **UI integration**: Display modifier breakdown in settlement view
 3. 📋 **Analytics dashboard**: Track modifier trends across all settlements
 4. 📋 **Balance adjustments**: Use aggregate data to tune structure bonuses
 
 **Technical Debt**:
+
 - None identified - architecture is clean and extensible
 
 ---
@@ -5284,6 +5336,7 @@ it('should trigger aggregation when structure created', async () => {
 ### Deployment Checklist
 
 **Before Deploying to Production**:
+
 - [x] Migration generated and tested
 - [x] Schema changes applied to development database
 - [x] API endpoints tested manually
@@ -5294,6 +5347,7 @@ it('should trigger aggregation when structure created', async () => {
 - [ ] Code review completed
 
 **Production Deployment Steps**:
+
 1. Run migration on production database: `npm run db:push`
 2. Deploy server with new endpoints
 3. Monitor logs for aggregation errors
@@ -5320,17 +5374,20 @@ it('should trigger aggregation when structure created', async () => {
 ### Lessons Learned
 
 **What Went Well**:
+
 1. ✅ **Clear architecture**: Event-driven aggregation pattern is intuitive
 2. ✅ **Type safety**: TypeScript caught potential bugs during development
 3. ✅ **Logging**: Debug logging made manual testing straightforward
 4. ✅ **Transaction safety**: Database consistency maintained throughout
 
 **What Could Be Improved**:
+
 1. ⚠️ **Test-driven development**: Integration tests should have been written first
 2. ⚠️ **Auth patterns**: Should have established auth pattern before writing tests
 3. 🟡 **Documentation**: Could have documented API endpoints in Swagger/OpenAPI
 
 **Recommendations for Future Phases**:
+
 1. 📋 **Write tests first**: Establish patterns before implementation
 2. 📋 **Document APIs**: Use OpenAPI spec for all endpoints
 3. 📋 **Performance baselines**: Benchmark before and after changes
@@ -5341,6 +5398,7 @@ it('should trigger aggregation when structure created', async () => {
 ### Timeline & Effort
 
 **Estimated vs Actual**:
+
 - **Estimated**: 6 hours (Phase 4 plan)
 - **Actual**: ~6 hours (matches estimate)
 - **Breakdown**:
