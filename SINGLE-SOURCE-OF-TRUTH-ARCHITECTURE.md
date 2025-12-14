@@ -22,23 +22,23 @@
    - Resource display config (9 resources with icons/names)
    - Extractor display config (7 extractors, names only - missing WELL and icons)
    - Building display config (7 buildings, names only - missing icons)
-   
+
 2. **Server API Endpoint** (`GET /api/config/game`)
    - Returns `DEFAULT_GAME_CONFIG` as JSON
    - Public endpoint (no auth required)
    - Already implemented in `server/src/api/routes/config.ts`
-   
+
 3. **Client Config Loader** (`client/src/lib/api/game-config.ts`) - 140 lines
    - `getGameConfig()` with in-memory caching
    - `invalidateConfigCache()` for cache invalidation
    - Singleton pattern (single fetch per page load)
    - Fallback config if server fetch fails
-   
+
 4. **Client Utilities** (`client/src/lib/utils/resource-production.ts`) - 188 lines
    - All functions use server config via `await getGameConfig()`
    - `getResourceIcon()`, `getResourceName()`, `getExtractorName()`, `getBuildingName()`
    - `getQualityInfo()`, `calculateProductionRate()`, `getBiomeEfficiency()`
-   
+
 5. **4 Components Already Migrated** ✅
    - `StructureCard.svelte` - Uses `getResourceIcon()`, `getBuildingName()`
    - `TileResourceInfo.svelte` - Uses `getResourceIcon()`, `getQualityInfo()`
@@ -116,6 +116,7 @@ Components (4 already migrated, 2 need updates)
 **File**: `server/src/config/game-config.ts` (226 lines)
 
 **What It Provides**:
+
 - Type definitions: `ResourceType`, `ExtractorType`, `BuildingType`, `SpecialResource`
 - Display configs: `ResourceDisplayConfig`, `ExtractorDisplayConfig`, `BuildingDisplayConfig`
 - Game config interface: `GameConfig` with production rates, biome efficiencies, structure levels
@@ -131,6 +132,7 @@ Components (4 already migrated, 2 need updates)
   - ✅ Accumulation config (fullRateHours, tier multipliers, maxHours)
 
 **Gaps Identified**:
+
 - ❌ Biome display config (colors, icons, names, descriptions)
 - ❌ Extractor icons (only names provided)
 - ❌ Building icons (only names provided)
@@ -141,12 +143,14 @@ Components (4 already migrated, 2 need updates)
 **File**: `server/src/api/routes/config.ts`
 
 **Endpoint**: `GET /api/config/game`
+
 - Returns: `DEFAULT_GAME_CONFIG` as JSON
 - Authentication: Public (no auth required)
 - Caching: None (future enhancement noted in comments)
 - Already implements the desired API pattern
 
 **Additional Endpoint**: `GET /api/config/version`
+
 - Returns: `{ version: '1.0.0', lastUpdated: ISO timestamp }`
 - Purpose: Cache invalidation support
 
@@ -155,12 +159,14 @@ Components (4 already migrated, 2 need updates)
 **File**: `client/src/lib/api/game-config.ts` (140 lines)
 
 **What It Provides**:
+
 - `getGameConfig()`: Async function with in-memory caching
 - `invalidateConfigCache()`: Cache invalidation function
 - `getFallbackConfig()`: Hardcoded fallback if server fetch fails
 - Singleton pattern: Only one fetch at a time (promise reuse)
 
 **Implementation Pattern**:
+
 ```typescript
 export async function getGameConfig(): Promise<GameConfig> {
   if (cachedConfig) return cachedConfig; // In-memory cache
@@ -184,6 +190,7 @@ export async function getGameConfig(): Promise<GameConfig> {
 **File**: `client/src/lib/utils/resource-production.ts` (188 lines)
 
 **What It Provides**:
+
 - `getResourceIcon(resourceType)` - Fetches icon from server config
 - `getResourceName(resourceType)` - Fetches name from server config
 - `getExtractorName(extractorType)` - Fetches name from server config
@@ -195,6 +202,7 @@ export async function getGameConfig(): Promise<GameConfig> {
 **Key Pattern**: All functions use `await ensureConfig()` which calls `getGameConfig()` from `game-config.ts`
 
 **Usage in Components**: Async/await pattern
+
 ```svelte
 {#await getResourceIcon('FOOD') then icon}
   {icon}
@@ -208,6 +216,7 @@ export async function getGameConfig(): Promise<GameConfig> {
 #### 2.1 Resource Types Enum ✅ MATCHES SERVER CONFIG
 
 **Schema Definition** (Line 52):
+
 ```typescript
 export const resourceTypeEnum = pgEnum('ResourceType', [
   'FOOD', 'WOOD', 'STONE', 'ORE', 'CLAY',
@@ -222,6 +231,7 @@ export const resourceTypeEnum = pgEnum('ResourceType', [
 #### 2.2 Extractor Types Enum ⚠️ DISCREPANCY FOUND
 
 **Schema Definition** (Line 64):
+
 ```typescript
 export const extractorTypeEnum = pgEnum('ExtractorType', [
   'FARM', 'WELL', 'LUMBER_MILL', 'QUARRY',
@@ -236,6 +246,7 @@ export const extractorTypeEnum = pgEnum('ExtractorType', [
 #### 2.3 Biome Types Enum ✅ COMPLETE
 
 **Schema Definition** (Line 121):
+
 ```typescript
 export const biomeTypeEnum = pgEnum('BiomeType', [
   'GRASSLAND', 'FOREST', 'DESERT', 'MOUNTAIN',
@@ -251,11 +262,13 @@ export const biomeTypeEnum = pgEnum('BiomeType', [
 #### 3.1 Components Using Deprecated Config Files (2 Need Migration)
 
 **Component 1**: `ExtractorsGridPanel.svelte`
+
 - **Current Import** (Line 4): `import { getBiomeColor } from '$lib/config/biomes';`
 - **Migration Required**: Replace with server config-based `getBiomeColor()`
 - **Status**: ❌ Needs update
 
 **Component 2**: `ExtractorTypeSelector.svelte`
+
 - **Current Import** (Line 5): `import { getExtractorConfig } from '$lib/config/extractors';`
 - **Migration Required**: Replace with `getExtractorName()` + icon support
 - **Status**: ❌ Needs update
@@ -263,32 +276,39 @@ export const biomeTypeEnum = pgEnum('BiomeType', [
 #### 3.2 Components Already Migrated (4 Complete) ✅
 
 **Component 3**: `StructureCard.svelte`
+
 - **Imports** (Line 3): `import { getResourceIcon, getBuildingName } from '$lib/utils/resource-production';`
 - **Status**: ✅ Already using server config pattern - NO MIGRATION NEEDED
 
 **Component 4**: `TileResourceInfo.svelte`
+
 - **Imports** (Line 2): `import { getQualityInfo, getResourceIcon } from '$lib/utils/resource-production';`
 - **Status**: ✅ Already using server config pattern - NO MIGRATION NEEDED
 
 **Component 5**: `ResourceProductionPanel.svelte`
+
 - **Status**: ✅ Already using server config functions
 
 **Component 6**: `ExtractorBuildModal.svelte`
+
 - **Status**: 🚧 Partially using server config (needs verification)
 
 ### 4. Deprecated Configuration Files (To Be Removed)
 
 **File 1**: `client/src/lib/config/biomes.ts` ❌ DEPRECATED
+
 - **Current Usage**: 1 import (`ExtractorsGridPanel.svelte`)
 - **Functions**: `BIOME_CONFIG`, `getBiomeColor()`, `getBiomeConfig()`
 - **Migration Path**: Replace with server config-based utilities
 
 **File 2**: `client/src/lib/config/extractors.ts` ❌ DEPRECATED
+
 - **Current Usage**: 1 import (`ExtractorTypeSelector.svelte`)
 - **Functions**: `EXTRACTOR_CONFIG`, `getExtractorConfig()`, `getAllExtractorsByProduction()`
 - **Migration Path**: Replace with server config-based utilities
 
 **File 3**: `client/src/lib/config/resources.ts` ❌ DEPRECATED
+
 - **Current Usage**: 0 direct imports found (may already be unused)
 - **Functions**: `RESOURCE_CONFIG`, utility functions
 - **Migration Path**: Already replaced by `resource-production.ts`
@@ -358,11 +378,14 @@ export const biomeTypeEnum = pgEnum('BiomeType', [
 
 ## Revised Implementation Plan (Reality-Based)
 
+> **Source**: Consolidated from CONSOLIDATED-PHASES.md and CODEBASE-AUDIT-REPORT.md  
+> **Total Effort**: 6 hours 5 minutes  
+> **Status**: 85% Complete - Remaining work detailed below
+
 ### Overview
 
-**Total Effort**: ~6 hours of targeted extensions and cleanup
-
 **What Already Exists** (85% Complete):
+
 - ✅ `server/src/config/game-config.ts` (226 lines) - Production rates, biome efficiencies, basic display config
 - ✅ `server/src/api/routes/config.ts` - API endpoint serving game config
 - ✅ `client/src/lib/api/game-config.ts` (140 lines) - Config loader with caching
@@ -371,6 +394,7 @@ export const biomeTypeEnum = pgEnum('BiomeType', [
 - ✅ 4 components already migrated correctly (StructureCard, TileResourceInfo, etc.)
 
 **What Needs Work**:
+
 1. **Extend Server Config** - Add biome display, extractor icons, building icons (2 hours)
 2. **Extend Client Utilities** - Add getBiomeColor(), getExtractorIcon(), getBuildingIcon() (1 hour)
 3. **Update 2 Components** - Migrate ExtractorsGridPanel, ExtractorTypeSelector (1 hour)
@@ -387,6 +411,7 @@ export const biomeTypeEnum = pgEnum('BiomeType', [
 **Current State**: `server/src/config/game-config.ts` exists with 226 lines
 
 **What's Missing**:
+
 - ❌ Biome display config (colors, icons, descriptions)
 - ❌ Extractor icons and descriptions (has names/types, missing display metadata)
 - ❌ Building icons and descriptions
@@ -398,24 +423,9 @@ export const biomeTypeEnum = pgEnum('BiomeType', [
 
 ```typescript
 /**
- * Display Configuration
- * 
- * SINGLE SOURCE OF TRUTH for all UI metadata.
- * 
- * Data Flow:
- *   1. This file (display-config.ts)
- *   2. /api/config/display endpoint
- *   3. Client configStore
- *   4. Components
- * 
- * When to update:
- *   - Adding new biome/resource/extractor
- *   - Changing icon/color/label
- *   - UI redesign
- * 
- * DO NOT duplicate these configs elsewhere!
+ * Biome Display Configuration
+ * Icons, colors, and descriptions for UI rendering
  */
-
 export const BIOME_DISPLAY_CONFIG = {
   GRASSLAND: { 
     icon: '🌾', 
@@ -466,1257 +476,377 @@ export const BIOME_DISPLAY_CONFIG = {
     description: 'Deep waters unsuitable for settlement'
   }
 } as const;
+```
 
-export const RESOURCE_DISPLAY_CONFIG = {
-  FOOD: { 
-    icon: '🌾', 
-    name: 'Food', 
-    category: 'basic' as const,
-    description: 'Essential sustenance for population'
-  },
-  WATER: { 
-    icon: '💧', 
-    name: 'Water', 
-    category: 'basic' as const,
-    description: 'Life-sustaining liquid'
-  },
-  WOOD: { 
-    icon: '🪵', 
-    name: 'Wood', 
-    category: 'basic' as const,
-    description: 'Construction material and fuel'
-  },
-  STONE: { 
-    icon: '🪨', 
-    name: 'Stone', 
-    category: 'basic' as const,
-    description: 'Durable building material'
-  },
-  ORE: { 
-    icon: '⛏️', 
-    name: 'Ore', 
-    category: 'basic' as const,
-    description: 'Metallic minerals for tools and weapons'
-  },
-  CLAY: { 
-    icon: '🧱', 
-    name: 'Clay', 
-    category: 'special' as const,
-    description: 'Malleable material for ceramics'
-  },
-  HERBS: { 
-    icon: '🌿', 
-    name: 'Herbs', 
-    category: 'special' as const,
-    description: 'Medicinal plants for healing'
-  },
-  PELTS: { 
-    icon: '🦊', 
-    name: 'Pelts', 
-    category: 'special' as const,
-    description: 'Animal hides for warmth'
-  },
-  GEMS: { 
-    icon: '💎', 
-    name: 'Gems', 
-    category: 'special' as const,
-    description: 'Precious stones for trade'
-  },
-  EXOTIC_WOOD: { 
-    icon: '🌳', 
-    name: 'Exotic Wood', 
-    category: 'special' as const,
-    description: 'Rare timber with unique properties'
-  }
-} as const;
+**Task 1.2: Extend EXTRACTOR_TYPES with Icons/Descriptions**
 
-export const EXTRACTOR_DISPLAY_CONFIG = {
+**Edit**: `server/src/config/game-config.ts` (Extend existing EXTRACTOR_TYPES)
+
+```typescript
+/**
+ * Extractor Types Configuration
+ * EXTENDED: Added icon and description fields
+ */
+export const EXTRACTOR_TYPES = {
   FARM: { 
-    icon: '🚜', 
-    produces: 'FOOD' as const, 
+    type: 'FARM' as const, 
+    producedResource: 'FOOD' as const,
+    icon: '🚜',
     name: 'Farm',
     description: 'Cultivates crops for food production'
   },
-  WELL: { 
-    icon: '🕳️', 
-    produces: 'WATER' as const, 
+  WELL: {  // ← NEW: Add missing WELL extractor
+    type: 'WELL' as const,
+    producedResource: 'WATER' as const,
+    icon: '🕳️',
     name: 'Well',
     description: 'Extracts groundwater for settlement use'
   },
   LUMBER_MILL: { 
-    icon: '🪓', 
-    produces: 'WOOD' as const, 
+    type: 'LUMBER_MILL' as const, 
+    producedResource: 'WOOD' as const,
+    icon: '🪓',
     name: 'Lumber Mill',
     description: 'Processes trees into usable timber'
   },
   QUARRY: { 
-    icon: '⛏️', 
-    produces: 'STONE' as const, 
+    type: 'QUARRY' as const, 
+    producedResource: 'STONE' as const,
+    icon: '⛏️',
     name: 'Quarry',
     description: 'Extracts stone from rock formations'
   },
   MINE: { 
-    icon: '⚒️', 
-    produces: 'ORE' as const, 
+    type: 'MINE' as const, 
+    producedResource: 'ORE' as const,
+    icon: '⚒️',
     name: 'Mine',
     description: 'Digs deep for metallic minerals'
   },
   FISHING_DOCK: { 
-    icon: '🎣', 
-    produces: 'FOOD' as const, 
+    type: 'FISHING_DOCK' as const, 
+    producedResource: 'FOOD' as const,
+    icon: '🎣',
     name: 'Fishing Dock',
     description: 'Catches fish from nearby waters'
   },
   HUNTING_LODGE: { 
-    icon: '🏹', 
-    produces: 'PELTS' as const, 
+    type: 'HUNTING_LODGE' as const, 
+    producedResource: 'PELTS' as const,
+    icon: '🏹',
     name: 'Hunting Lodge',
     description: 'Tracks and harvests wildlife for pelts'
   },
   HERB_GARDEN: { 
-    icon: '🌿', 
-    produces: 'HERBS' as const, 
+    type: 'HERB_GARDEN' as const, 
+    producedResource: 'HERBS' as const,
+    icon: '🌿',
     name: 'Herb Garden',
     description: 'Cultivates medicinal and culinary herbs'
   }
 } as const;
-
-// Type exports for TypeScript
-export type BiomeType = keyof typeof BIOME_DISPLAY_CONFIG;
-export type ResourceType = keyof typeof RESOURCE_DISPLAY_CONFIG;
-export type ExtractorType = keyof typeof EXTRACTOR_DISPLAY_CONFIG;
 ```
 
-**Why This File?**:
+**Task 1.3: Add Building Display Config**
 
-- ✅ Single location for all UI metadata
-- ✅ TypeScript const assertions ensure type safety
-- ✅ Easy to update (change icon = change one line)
-- ✅ Can be version-controlled independently
-- ✅ No client-side duplication
-
----
-
-### Phase 2: Server-Side API Endpoints
-
-**Goal**: Expose database enums and display config via RESTful API
-
-#### Step 2.1: Create Config Router
-
-**New File**: `server/src/api/routes/config.ts`
-
-**Purpose**: Serve game configuration to clients via HTTP endpoints
-
-**Implementation**:
+**Edit**: `server/src/config/game-config.ts` (Add new export)
 
 ```typescript
 /**
- * Configuration API Routes
- * 
- * Exposes database enums and UI display config to clients.
- * 
- * Endpoints:
- *   - GET /api/config/enums - Database enum values
- *   - GET /api/config/display - UI display metadata
- * 
- * Caching:
- *   - Enums: 5 minutes (schema rarely changes)
- *   - Display: 1 hour (UI config rarely changes)
+ * Building Display Configuration
+ * Icons and descriptions for non-extractor structures
  */
+export const BUILDING_DISPLAY_CONFIG = {
+  TENT: { icon: '⛺', name: 'Tent', description: 'Temporary shelter' },
+  HOUSE: { icon: '🏠', name: 'House', description: 'Permanent housing' },
+  WAREHOUSE: { icon: '🏚️', name: 'Warehouse', description: 'Resource storage' },
+  TOWN_HALL: { icon: '🏛️', name: 'Town Hall', description: 'Administrative center' },
+  WORKSHOP: { icon: '🛠️', name: 'Workshop', description: 'Crafting facility' },
+  MARKETPLACE: { icon: '🏪', name: 'Marketplace', description: 'Trade hub' }
+  // ... add more as needed
+} as const;
+```
 
-import { Router } from 'express';
-import { 
-  resourceTypeEnum, 
-  extractorTypeEnum, 
-  buildingTypeEnum,
-  disasterTypeEnum,
-  structureCategoryEnum
-} from '../db/schema.js';
-import { 
-  BIOME_DISPLAY_CONFIG, 
-  RESOURCE_DISPLAY_CONFIG, 
-  EXTRACTOR_DISPLAY_CONFIG 
-} from '../config/display-config.js';
-import { BIOME_DISASTER_MAP } from '../game/disaster-damage-calculator.js';
+**Task 1.4: Update API Endpoint**
 
-const router = Router();
+**Edit**: `server/src/api/routes/config.ts` (Extend existing GET /game endpoint response)
 
-/**
- * GET /api/config/enums
- * 
- * Returns all game enums from database schema.
- * 
- * Response:
- *   {
- *     success: true,
- *     data: {
- *       resourceTypes: string[],
- *       extractorTypes: string[],
- *       buildingTypes: string[],
- *       biomeTypes: string[],
- *       disasterTypes: string[],
- *       structureCategories: string[]
- *     },
- *     version: string,
- *     timestamp: number
- *   }
- * 
- * Cache: 5 minutes
- */
-router.get('/enums', async (_req, res) => {
+```typescript
+// Existing endpoint already returns game-config.ts exports
+// Just verify it includes new BIOME_DISPLAY_CONFIG and BUILDING_DISPLAY_CONFIG
+export default router.get('/game', (_req, res) => {
   try {
-    const enums = {
-      resourceTypes: resourceTypeEnum.enumValues,
-      extractorTypes: extractorTypeEnum.enumValues,
-      buildingTypes: buildingTypeEnum.enumValues,
-      biomeTypes: Object.keys(BIOME_DISASTER_MAP),
-      disasterTypes: disasterTypeEnum.enumValues,
-      structureCategories: structureCategoryEnum.enumValues,
-    };
-    
-    res.setHeader('Cache-Control', 'public, max-age=300'); // 5 minutes
     res.json({
       success: true,
-      data: enums,
+      data: {
+        production: PRODUCTION_RATES,
+        biomes: BIOME_EFFICIENCY,
+        resources: RESOURCE_TYPES,
+        extractors: EXTRACTOR_TYPES,  // ← Now includes icons/descriptions
+        biomeDisplay: BIOME_DISPLAY_CONFIG,  // ← NEW
+        buildingDisplay: BUILDING_DISPLAY_CONFIG  // ← NEW
+      },
       version: '1.0.0',
       timestamp: Date.now()
     });
   } catch (error) {
-    console.error('[ConfigAPI] Failed to fetch enums:', error);
-    res.status(500).json({ 
-      success: false,
-      error: 'Failed to fetch enums' 
-    });
+    res.status(500).json({ success: false, error: 'Failed to fetch config' });
   }
 });
-
-/**
- * GET /api/config/display
- * 
- * Returns UI display metadata (icons, colors, labels).
- * 
- * Response:
- *   {
- *     success: true,
- *     data: {
- *       biomes: Record<BiomeType, BiomeDisplay>,
- *       resources: Record<ResourceType, ResourceDisplay>,
- *       extractors: Record<ExtractorType, ExtractorDisplay>
- *     },
- *     version: string,
- *     timestamp: number
- *   }
- * 
- * Cache: 1 hour
- */
-router.get('/display', async (_req, res) => {
-  try {
-    const displayConfig = {
-      biomes: BIOME_DISPLAY_CONFIG,
-      resources: RESOURCE_DISPLAY_CONFIG,
-      extractors: EXTRACTOR_DISPLAY_CONFIG
-    };
-    
-    res.setHeader('Cache-Control', 'public, max-age=3600'); // 1 hour
-    res.json({
-      success: true,
-      data: displayConfig,
-      version: '1.0.0',
-      timestamp: Date.now()
-    });
-  } catch (error) {
-    console.error('[ConfigAPI] Failed to fetch display config:', error);
-    res.status(500).json({ 
-      success: false,
-      error: 'Failed to fetch display config' 
-    });
-  }
-});
-
-export default router;
 ```
 
-#### Step 2.2: Register Config Router
-
-**Update File**: `server/src/index.ts`
-
-**Add After Existing Routes**:
-
-```typescript
-// Import config router
-import configRouter from './api/routes/config.js';
-
-// Register config routes
-app.use('/api/config', configRouter);
-```
-
-**Why These Endpoints?**:
-
-- ✅ RESTful design (GET requests, no side effects)
-- ✅ Versioned responses (can evolve API)
-- ✅ HTTP caching headers (reduce server load)
-- ✅ Error handling with proper status codes
-- ✅ TypeScript type safety on server
+**Outcome**: Server config extended with missing display metadata, API already serves it
 
 ---
 
-### Phase 3: Client Config Store
+### Phase 2: Extend Client Utilities (1 hour)
 
-**Goal**: Create centralized Svelte store that loads and caches config
+**Current State**: `client/src/lib/utils/resource-production.ts` exists with 188 lines, provides:
 
-#### Step 3.1: Create Config Store
+- ✅ `getResourceIcon(type)`
+- ✅ `getResourceName(type)`
+- ✅ `getExtractorName(type)`
 
-**New File**: `client/src/lib/stores/config.svelte.ts`
+**What's Missing**:
 
-**Purpose**: Single source of configuration on client-side, loaded once on app init
+- ❌ `getBiomeColor(type)`
+- ❌ `getBiomeIcon(type)`
+- ❌ `getExtractorIcon(type)`
+- ❌ `getBuildingIcon(type)`
 
-**Implementation**:
+**Task 2.1: Add Biome Utilities**
+
+**Edit**: `client/src/lib/utils/resource-production.ts` (Add after existing functions)
 
 ```typescript
 /**
- * Configuration Store
- * 
- * SINGLE SOURCE OF TRUTH for client-side game configuration.
- * 
- * Data Flow:
- *   1. Server /api/config/* endpoints
- *   2. This store (loaded once on app init)
- *   3. Components (via getters)
- * 
- * Usage:
- *   import { configStore } from '$lib/stores/config.svelte';
- *   
- *   const biomeConfig = configStore.getBiomeConfig('GRASSLAND');
- *   const resourceTypes = configStore.getResourceTypes();
- * 
- * DO NOT import from client/src/lib/config/* files!
- * Those files are deprecated and will be deleted.
+ * Get biome color class for Skeleton UI
  */
-
-import { API_URL } from '$lib/config';
-
-// ===== TYPE DEFINITIONS =====
-
-interface GameEnums {
-  resourceTypes: string[];
-  extractorTypes: string[];
-  buildingTypes: string[];
-  biomeTypes: string[];
-  disasterTypes: string[];
-  structureCategories: string[];
-}
-
-interface BiomeDisplay {
-  icon: string;
-  color: string;
-  name: string;
-  description: string;
-}
-
-interface ResourceDisplay {
-  icon: string;
-  name: string;
-  category: 'basic' | 'special';
-  description: string;
-}
-
-interface ExtractorDisplay {
-  icon: string;
-  produces: string;
-  name: string;
-  description: string;
-}
-
-interface DisplayConfig {
-  biomes: Record<string, BiomeDisplay>;
-  resources: Record<string, ResourceDisplay>;
-  extractors: Record<string, ExtractorDisplay>;
-}
-
-interface ConfigState {
-  enums: GameEnums | null;
-  display: DisplayConfig | null;
-  loaded: boolean;
-  loading: boolean;
-  error: string | null;
-}
-
-// ===== STATE =====
-
-let state = $state<ConfigState>({
-  enums: null,
-  display: null,
-  loaded: false,
-  loading: false,
-  error: null
-});
-
-// ===== ACTIONS =====
-
-/**
- * Load configuration from server
- * 
- * Should be called once on app initialization (+layout.svelte).
- * Subsequent calls are ignored if already loaded/loading.
- * 
- * Fetches:
- *   - /api/config/enums (database enum values)
- *   - /api/config/display (UI metadata)
- * 
- * Sets state.loaded = true on success.
- * Sets state.error on failure.
- */
-async function loadConfig() {
-  // Prevent duplicate loads
-  if (state.loading || state.loaded) {
-    console.log('[ConfigStore] Already loaded or loading, skipping');
-    return;
+export function getBiomeColor(biomeType: string): string {
+  if (!gameConfig.biomeDisplay) {
+    return 'variant-soft-surface'; // Fallback
   }
-  
-  console.log('[ConfigStore] Loading configuration...');
-  state.loading = true;
-  state.error = null;
-  
-  try {
-    // Fetch both endpoints in parallel
-    const [enumsRes, displayRes] = await Promise.all([
-      fetch(`${API_URL}/config/enums`, {
-        credentials: 'include' // Send session cookie
-      }),
-      fetch(`${API_URL}/config/display`, {
-        credentials: 'include'
-      })
-    ]);
-    
-    // Check response status
-    if (!enumsRes.ok) {
-      throw new Error(`Failed to fetch enums: ${enumsRes.status} ${enumsRes.statusText}`);
-    }
-    if (!displayRes.ok) {
-      throw new Error(`Failed to fetch display: ${displayRes.status} ${displayRes.statusText}`);
-    }
-    
-    // Parse JSON responses
-    const enumsData = await enumsRes.json();
-    const displayData = await displayRes.json();
-    
-    // Validate response structure
-    if (!enumsData.success || !enumsData.data) {
-      throw new Error('Invalid enums response structure');
-    }
-    if (!displayData.success || !displayData.data) {
-      throw new Error('Invalid display response structure');
-    }
-    
-    // Update state
-    state.enums = enumsData.data;
-    state.display = displayData.data;
-    state.loaded = true;
-    
-    console.log('[ConfigStore] Configuration loaded successfully', {
-      resourceTypes: state.enums.resourceTypes.length,
-      biomeTypes: state.enums.biomeTypes.length,
-      extractorTypes: state.enums.extractorTypes.length
-    });
-  } catch (error) {
-    state.error = error instanceof Error ? error.message : 'Unknown error';
-    console.error('[ConfigStore] Failed to load configuration:', error);
-  } finally {
-    state.loading = false;
+  const biome = gameConfig.biomeDisplay[biomeType];
+  return biome?.color || 'variant-soft-surface';
+}
+
+/**
+ * Get biome icon emoji
+ */
+export function getBiomeIcon(biomeType: string): string {
+  if (!gameConfig.biomeDisplay) {
+    return '❓';
   }
+  const biome = gameConfig.biomeDisplay[biomeType];
+  return biome?.icon || '❓';
 }
 
 /**
- * Reset configuration state
- * Useful for testing or when re-authenticating
+ * Get biome human-readable name
  */
-function reset() {
-  state.enums = null;
-  state.display = null;
-  state.loaded = false;
-  state.loading = false;
-  state.error = null;
-}
-
-// ===== GETTERS =====
-
-/**
- * Get biome display configuration
- * 
- * @param biomeType - Biome enum value (e.g., 'GRASSLAND')
- * @returns BiomeDisplay object or null if not found
- * 
- * Example:
- *   const config = configStore.getBiomeConfig('GRASSLAND');
- *   <span class="badge {config.color}">{config.icon} {config.name}</span>
- */
-function getBiomeConfig(biomeType: string): BiomeDisplay | null {
-  if (!state.display?.biomes) {
-    console.warn('[ConfigStore] Display config not loaded, getBiomeConfig called too early');
-    return null;
+export function getBiomeName(biomeType: string): string {
+  if (!gameConfig.biomeDisplay) {
+    return biomeType;
   }
-  return state.display.biomes[biomeType] || null;
+  const biome = gameConfig.biomeDisplay[biomeType];
+  return biome?.name || biomeType;
 }
-
-/**
- * Get biome color class
- * 
- * @param biomeType - Biome enum value
- * @returns Skeleton UI variant class (e.g., 'variant-soft-success')
- * 
- * Example:
- *   const color = configStore.getBiomeColor('GRASSLAND');
- *   <span class="badge {color}">Grassland</span>
- */
-function getBiomeColor(biomeType: string): string {
-  const config = getBiomeConfig(biomeType);
-  return config?.color || 'variant-soft-surface';
-}
-
-/**
- * Get biome icon
- * 
- * @param biomeType - Biome enum value
- * @returns Emoji icon (e.g., '🌾')
- */
-function getBiomeIcon(biomeType: string): string {
-  const config = getBiomeConfig(biomeType);
-  return config?.icon || '❓';
-}
-
-/**
- * Get biome name
- * 
- * @param biomeType - Biome enum value
- * @returns Human-readable name (e.g., 'Grassland')
- */
-function getBiomeName(biomeType: string): string {
-  const config = getBiomeConfig(biomeType);
-  return config?.name || biomeType;
-}
-
-/**
- * Get resource display configuration
- * 
- * @param resourceType - Resource enum value (e.g., 'FOOD')
- * @returns ResourceDisplay object or null if not found
- */
-function getResourceConfig(resourceType: string): ResourceDisplay | null {
-  if (!state.display?.resources) {
-    console.warn('[ConfigStore] Display config not loaded, getResourceConfig called too early');
-    return null;
-  }
-  return state.display.resources[resourceType] || null;
-}
-
-/**
- * Get resource icon
- * 
- * @param resourceType - Resource enum value
- * @returns Emoji icon (e.g., '🌾')
- */
-function getResourceIcon(resourceType: string): string {
-  const config = getResourceConfig(resourceType);
-  return config?.icon || '❓';
-}
-
-/**
- * Get resource name
- * 
- * @param resourceType - Resource enum value
- * @returns Human-readable name (e.g., 'Food')
- */
-function getResourceName(resourceType: string): string {
-  const config = getResourceConfig(resourceType);
-  return config?.name || resourceType;
-}
-
-/**
- * Check if resource is basic (not special)
- * 
- * @param resourceType - Resource enum value
- * @returns true if basic resource, false if special or unknown
- */
-function isBasicResource(resourceType: string): boolean {
-  const config = getResourceConfig(resourceType);
-  return config ? config.category === 'basic' : false;
-}
-
-/**
- * Check if resource is special (not basic)
- * 
- * @param resourceType - Resource enum value
- * @returns true if special resource, false if basic or unknown
- */
-function isSpecialResource(resourceType: string): boolean {
-  const config = getResourceConfig(resourceType);
-  return config ? config.category === 'special' : false;
-}
-
-/**
- * Get extractor display configuration
- * 
- * @param extractorType - Extractor enum value (e.g., 'FARM')
- * @returns ExtractorDisplay object or null if not found
- */
-function getExtractorConfig(extractorType: string): ExtractorDisplay | null {
-  if (!state.display?.extractors) {
-    console.warn('[ConfigStore] Display config not loaded, getExtractorConfig called too early');
-    return null;
-  }
-  return state.display.extractors[extractorType] || null;
-}
-
-/**
- * Get extractor icon
- * 
- * @param extractorType - Extractor enum value
- * @returns Emoji icon (e.g., '🚜')
- */
-function getExtractorIcon(extractorType: string): string {
-  const config = getExtractorConfig(extractorType);
-  return config?.icon || '❓';
-}
-
-/**
- * Get extractor name
- * 
- * @param extractorType - Extractor enum value
- * @returns Human-readable name (e.g., 'Farm')
- */
-function getExtractorName(extractorType: string): string {
-  const config = getExtractorConfig(extractorType);
-  return config?.name || extractorType;
-}
-
-/**
- * Get what resource type an extractor produces
- * 
- * @param extractorType - Extractor enum value
- * @returns Resource type enum (e.g., 'FOOD') or null
- */
-function getExtractorProduces(extractorType: string): string | null {
-  const config = getExtractorConfig(extractorType);
-  return config?.produces || null;
-}
-
-/**
- * Get all resource types
- * 
- * @returns Array of resource enum values (e.g., ['FOOD', 'WATER', ...])
- */
-function getResourceTypes(): string[] {
-  return state.enums?.resourceTypes || [];
-}
-
-/**
- * Get only basic resource types
- * 
- * @returns Array of basic resource enum values
- */
-function getBasicResourceTypes(): string[] {
-  return getResourceTypes().filter(isBasicResource);
-}
-
-/**
- * Get only special resource types
- * 
- * @returns Array of special resource enum values
- */
-function getSpecialResourceTypes(): string[] {
-  return getResourceTypes().filter(isSpecialResource);
-}
-
-/**
- * Get all biome types
- * 
- * @returns Array of biome enum values (e.g., ['GRASSLAND', 'FOREST', ...])
- */
-function getBiomeTypes(): string[] {
-  return state.enums?.biomeTypes || [];
-}
-
-/**
- * Get all extractor types
- * 
- * @returns Array of extractor enum values (e.g., ['FARM', 'WELL', ...])
- */
-function getExtractorTypes(): string[] {
-  return state.enums?.extractorTypes || [];
-}
-
-/**
- * Get all building types
- * 
- * @returns Array of building enum values
- */
-function getBuildingTypes(): string[] {
-  return state.enums?.buildingTypes || [];
-}
-
-/**
- * Get all disaster types
- * 
- * @returns Array of disaster enum values
- */
-function getDisasterTypes(): string[] {
-  return state.enums?.disasterTypes || [];
-}
-
-/**
- * Get all structure categories
- * 
- * @returns Array of structure category enum values
- */
-function getStructureCategories(): string[] {
-  return state.enums?.structureCategories || [];
-}
-
-/**
- * Get extractors that produce a specific resource
- * 
- * @param resourceType - Resource enum value (e.g., 'FOOD')
- * @returns Array of extractor types that produce this resource
- * 
- * Example:
- *   const foodExtractors = configStore.getExtractorsForResource('FOOD');
- *   // ['FARM', 'FISHING_DOCK']
- */
-function getExtractorsForResource(resourceType: string): string[] {
-  if (!state.display?.extractors) return [];
-  
-  return Object.entries(state.display.extractors)
-    .filter(([, config]) => config.produces === resourceType)
-    .map(([type]) => type);
-}
-
-// ===== EXPORTS =====
-
-/**
- * Configuration Store Public API
- * 
- * State Getters:
- *   - loaded: boolean - Is config loaded?
- *   - loading: boolean - Is config currently loading?
- *   - error: string | null - Error message if load failed
- * 
- * Actions:
- *   - loadConfig() - Load config from server (call once on app init)
- *   - reset() - Reset state (for testing/re-auth)
- * 
- * Display Config Getters:
- *   - getBiomeConfig(type) - Full biome config object
- *   - getBiomeColor(type) - Skeleton UI variant class
- *   - getBiomeIcon(type) - Emoji icon
- *   - getBiomeName(type) - Human-readable name
- *   - getResourceConfig(type) - Full resource config object
- *   - getResourceIcon(type) - Emoji icon
- *   - getResourceName(type) - Human-readable name
- *   - isBasicResource(type) - Check if basic resource
- *   - isSpecialResource(type) - Check if special resource
- *   - getExtractorConfig(type) - Full extractor config object
- *   - getExtractorIcon(type) - Emoji icon
- *   - getExtractorName(type) - Human-readable name
- *   - getExtractorProduces(type) - What resource it produces
- *   - getExtractorsForResource(type) - All extractors for resource
- * 
- * Enum Getters:
- *   - getResourceTypes() - All resource enum values
- *   - getBasicResourceTypes() - Only basic resources
- *   - getSpecialResourceTypes() - Only special resources
- *   - getBiomeTypes() - All biome enum values
- *   - getExtractorTypes() - All extractor enum values
- *   - getBuildingTypes() - All building enum values
- *   - getDisasterTypes() - All disaster enum values
- *   - getStructureCategories() - All structure category enum values
- */
-export const configStore = {
-  // State getters
-  get loaded() { return state.loaded; },
-  get loading() { return state.loading; },
-  get error() { return state.error; },
-  
-  // Actions
-  loadConfig,
-  reset,
-  
-  // Display config getters
-  getBiomeConfig,
-  getBiomeColor,
-  getBiomeIcon,
-  getBiomeName,
-  getResourceConfig,
-  getResourceIcon,
-  getResourceName,
-  isBasicResource,
-  isSpecialResource,
-  getExtractorConfig,
-  getExtractorIcon,
-  getExtractorName,
-  getExtractorProduces,
-  getExtractorsForResource,
-  
-  // Enum getters
-  getResourceTypes,
-  getBasicResourceTypes,
-  getSpecialResourceTypes,
-  getBiomeTypes,
-  getExtractorTypes,
-  getBuildingTypes,
-  getDisasterTypes,
-  getStructureCategories
-};
 ```
 
-**Why This Store?**:
+**Task 2.2: Add Extractor Icon Utility**
 
-- ✅ Single import point for all components
-- ✅ Lazy-loaded (only fetches when needed)
-- ✅ Cached in memory (fetches once per session)
-- ✅ Type-safe with fallbacks (won't crash if config missing)
-- ✅ Comprehensive getter API (easy to use in components)
-- ✅ Console warnings if accessed before loaded
+**Edit**: `client/src/lib/utils/resource-production.ts`
+
+```typescript
+/**
+ * Get extractor icon emoji
+ */
+export function getExtractorIcon(extractorType: string): string {
+  if (!gameConfig.extractors) {
+    return '🏗️'; // Fallback
+  }
+  const extractor = gameConfig.extractors[extractorType];
+  return extractor?.icon || '🏗️';
+}
+```
+
+**Task 2.3: Add Building Icon Utility**
+
+**Edit**: `client/src/lib/utils/resource-production.ts`
+
+```typescript
+/**
+ * Get building icon emoji
+ */
+export function getBuildingIcon(buildingType: string): string {
+  if (!gameConfig.buildingDisplay) {
+    return '🏗️'; // Fallback
+  }
+  const building = gameConfig.buildingDisplay[buildingType];
+  return building?.icon || '🏗️';
+}
+```
+
+**Outcome**: Client utilities extended with missing getter functions, all using existing gameConfig loader
 
 ---
 
-### Phase 4: App Initialization
+### Phase 3: Update 2 Components (1 hour)
 
-**Goal**: Load configuration once on app startup before rendering any pages
+**Components Needing Migration**:
 
-#### Step 4.1: Update Root Layout
+1. `ExtractorsGridPanel.svelte` - Uses deprecated `biomes.ts`
+2. `ExtractorTypeSelector.svelte` - Uses deprecated `extractors.ts`
 
-**Update File**: `client/src/routes/+layout.svelte`
-
-**Add Config Loading**:
-
-```svelte
-<script lang="ts">
-  import { onMount } from 'svelte';
-  import { configStore } from '$lib/stores/config.svelte';
-  
-  // Load config on app initialization
-  onMount(async () => {
-    await configStore.loadConfig();
-  });
-</script>
-
-{#if configStore.loading}
-  <!-- Show loading state while config loads -->
-  <div class="flex items-center justify-center min-h-screen">
-    <div class="text-center">
-      <div class="text-6xl mb-4">⏳</div>
-      <p class="text-xl">Loading game configuration...</p>
-    </div>
-  </div>
-{:else if configStore.error}
-  <!-- Show error state if config fails to load -->
-  <div class="flex items-center justify-center min-h-screen">
-    <div class="text-center">
-      <div class="text-6xl mb-4">❌</div>
-      <p class="text-xl text-error-500 mb-4">Failed to load configuration</p>
-      <p class="text-surface-600">{configStore.error}</p>
-      <button 
-        class="btn variant-filled-primary mt-4"
-        onclick={() => window.location.reload()}
-      >
-        Retry
-      </button>
-    </div>
-  </div>
-{:else if configStore.loaded}
-  <!-- Render app once config is loaded -->
-  <slot />
-{/if}
-```
-
-**Why Block App Until Loaded?**:
-
-- ✅ Prevents components from accessing missing config
-- ✅ Avoids race conditions (config loads mid-render)
-- ✅ Simple loading state (single place to show spinner)
-- ✅ Graceful error handling (retry button)
-- ✅ Fast load (parallel fetch, cached responses)
-
-**Alternative (Non-Blocking)**:
-
-If you prefer to let the app render immediately (show placeholders):
-
-```svelte
-<script lang="ts">
-  import { onMount } from 'svelte';
-  import { configStore } from '$lib/stores/config.svelte';
-  
-  // Load in background, don't block
-  onMount(() => {
-    configStore.loadConfig(); // Fire and forget
-  });
-</script>
-
-<!-- Always render slot, components handle missing config -->
-<slot />
-```
-
-Then components use fallback values:
-
-```svelte
-<span class="badge {configStore.getBiomeColor(biome) || 'variant-soft-surface'}">
-  {configStore.getBiomeName(biome) || biome}
-</span>
-```
-
-**Recommendation**: Block app until loaded (first example). Config is small (~10KB), loads fast, prevents bugs.
-
----
-
-### Phase 5: Component Migration
-
-**Goal**: Update all components to use `configStore` instead of static imports
-
-#### Step 5.1: Migration Pattern
-
-**OLD WAY** (using static config files):
-
-```svelte
-<script lang="ts">
-  import { getBiomeColor } from '$lib/config/biomes'; // ❌ DELETE THIS
-  import { getExtractorConfig } from '$lib/config/extractors'; // ❌ DELETE THIS
-  import { getResourceIcon } from '$lib/config/resources'; // ❌ DELETE THIS
-  
-  const biomeColor = getBiomeColor(biome);
-  const extractorConfig = getExtractorConfig(extractor.extractorType);
-</script>
-```
-
-**NEW WAY** (using configStore):
-
-```svelte
-<script lang="ts">
-  import { configStore } from '$lib/stores/config.svelte'; // ✅ SINGLE IMPORT
-  
-  const biomeColor = configStore.getBiomeColor(biome);
-  const extractorConfig = configStore.getExtractorConfig(extractor.extractorType);
-</script>
-```
-
-#### Step 5.2: Update ExtractorsGridPanel.svelte
+**Task 3.1: Migrate ExtractorsGridPanel**
 
 **File**: `client/src/lib/components/game/panels/ExtractorsGridPanel.svelte`
 
 **Changes**:
 
 ```diff
-<script lang="ts">
 - import { getBiomeColor } from '$lib/config/biomes';
-+ import { configStore } from '$lib/stores/config.svelte';
++ import { getBiomeColor, getBiomeIcon, getBiomeName } from '$lib/utils/resource-production';
 
-  // ...existing code...
-  
-  const groupedByTile = $derived(() => {
-    // ...existing grouping logic...
-  });
-</script>
-
-{#each groupedByTile as group}
-  <div class="extractor-group">
--   <h4 class="badge {getBiomeColor(group.biome)}">
-+   <h4 class="badge {configStore.getBiomeColor(group.biome)}">
--     {group.biome}
-+     {configStore.getBiomeName(group.biome)}
-    </h4>
-    <!-- rest of template -->
-  </div>
-{/each}
+  // In template:
+- <h4 class="badge {getBiomeColor(group.biome)}">{group.biome}</h4>
++ <h4 class="badge {getBiomeColor(group.biome)}">
++   {getBiomeIcon(group.biome)} {getBiomeName(group.biome)}
++ </h4>
 ```
 
-#### Step 5.3: Update ExtractorTypeSelector.svelte
+**Task 3.2: Migrate ExtractorTypeSelector**
 
 **File**: `client/src/lib/components/game/modals/ExtractorTypeSelector.svelte`
 
 **Changes**:
 
 ```diff
-<script lang="ts">
 - import { getExtractorConfig } from '$lib/config/extractors';
-+ import { configStore } from '$lib/stores/config.svelte';
++ import { getExtractorName, getExtractorIcon } from '$lib/utils/resource-production';
 
-  // ...existing code...
-  
   let extractorOptions = $derived(() => {
     return availableExtractors.map(structure => {
 -     const config = getExtractorConfig(structure.extractorType);
-+     const config = configStore.getExtractorConfig(structure.extractorType);
       return {
         value: structure.id,
-        label: config?.name || structure.name,
-        icon: config?.icon || '🏗️',
-        produces: config?.produces || 'Unknown'
+-       label: config?.name || structure.name,
+-       icon: config?.icon || '🏗️',
++       label: getExtractorName(structure.extractorType),
++       icon: getExtractorIcon(structure.extractorType),
+        produces: structure.extractorType
       };
     });
   });
-</script>
 ```
 
-#### Step 5.4: Update ResourcePanel.svelte
-
-**File**: `client/src/lib/components/game/panels/ResourcePanel.svelte`
-
-**Changes**:
-
-```diff
-<script lang="ts">
-+ import { configStore } from '$lib/stores/config.svelte';
-  import { resourcesStore } from '$lib/stores/game/resources.svelte';
-
-  const resources = $derived(resourcesStore.currentResources);
-+ const resourceTypes = $derived(configStore.getBasicResourceTypes());
-</script>
-
-<div class="resource-panel">
-- {#each ['FOOD', 'WATER', 'WOOD', 'STONE', 'ORE'] as resourceType}
-+ {#each resourceTypes as resourceType}
-    <div class="resource-item">
--     <span class="icon">{getResourceIcon(resourceType)}</span>
-+     <span class="icon">{configStore.getResourceIcon(resourceType)}</span>
--     <span class="name">{resourceType}</span>
-+     <span class="name">{configStore.getResourceName(resourceType)}</span>
-      <span class="amount">{resources[resourceType] || 0}</span>
-    </div>
-  {/each}
-</div>
-```
-
-#### Step 5.5: Update resources.svelte.ts
-
-**File**: `client/src/lib/stores/game/resources.svelte.ts`
-
-**Changes**:
-
-```diff
-<script lang="ts">
-+ import { configStore } from '$lib/stores/config.svelte';
-
-  // OLD: Hardcoded resource types (INCOMPLETE - missing 4 types!)
-- type ResourceType = 'FOOD' | 'WATER' | 'WOOD' | 'STONE' | 'ORE';
-
-  // NEW: Get from server config (ALL 9 types)
-+ type ResourceType = string; // Will be validated against configStore.getResourceTypes()
-
-  // Initialize with all resource types from config
-  function initializeResources(): Record<ResourceType, number> {
-    const resources: Record<ResourceType, number> = {};
--   const types: ResourceType[] = ['FOOD', 'WATER', 'WOOD', 'STONE', 'ORE'];
-+   const types = configStore.getResourceTypes();
-    types.forEach(type => {
-      resources[type] = 0;
-    });
-    return resources;
-  }
-</script>
-```
-
-#### Step 5.6: Update ExtractorBuildModal.svelte
-
-**File**: `client/src/lib/components/game/modals/ExtractorBuildModal.svelte` (if exists)
-
-**Changes**:
-
-```diff
-<script lang="ts">
-+ import { configStore } from '$lib/stores/config.svelte';
-
-  // Show what resource this extractor produces
-  const producedResource = $derived(() => {
--   const mapping = { FARM: 'FOOD', WELL: 'WATER', LUMBER_MILL: 'WOOD' };
--   return mapping[selectedExtractor.type];
-+   const config = configStore.getExtractorConfig(selectedExtractor.type);
-+   return config?.produces;
-  });
-</script>
-
-<div class="modal-content">
-  <p>This extractor produces: 
--   <strong>{producedResource}</strong>
-+   <strong>{configStore.getResourceName(producedResource)}</strong>
-+   {configStore.getResourceIcon(producedResource)}
-  </p>
-</div>
-```
-
-#### Step 5.7: Search for All Usages
-
-**Command** (PowerShell):
-
-```powershell
-# Find all imports of old config files
-Select-String -Path "client\src\**\*.svelte" -Pattern "from '\$lib/config/(biomes|extractors|resources)'"
-
-# Find all usages of old function names
-Select-String -Path "client\src\**\*.svelte" -Pattern "(getBiomeColor|getExtractorConfig|getResourceIcon)"
-```
-
-**Update Each File**:
-
-1. Replace import statement
-2. Replace function calls with `configStore.X`
-3. Test component renders correctly
-4. Verify no console warnings
+**Outcome**: 2 components migrated to use server-based utilities, no more local config imports
 
 ---
 
-### Phase 6: Cleanup & Testing
-
-**Goal**: Remove deprecated files, validate everything works
-
-#### Step 6.1: Delete Deprecated Config Files
+### Phase 4: Delete 3 Deprecated Files (5 minutes)
 
 **Files to Delete**:
 
 ```plaintext
-❌ client/src/lib/config/biomes.ts
-❌ client/src/lib/config/extractors.ts
-❌ client/src/lib/config/resources.ts
+❌ client/src/lib/config/biomes.ts (44 lines)
+❌ client/src/lib/config/extractors.ts (65 lines)
+❌ client/src/lib/config/resources.ts (53 lines)
 ```
 
-**PowerShell Commands**:
+**Command**:
 
 ```powershell
-# Review files before deletion (check for user's manual edits)
-Get-Content client\src\lib\config\biomes.ts
-Get-Content client\src\lib\config\extractors.ts  
-Get-Content client\src\lib\config\resources.ts
+# Verify no remaining imports (after Phase 3 migration)
+Select-String -Path "client\src\**\*.svelte" -Pattern "from '\$lib/config/(biomes|extractors|resources)'"
+# Should return empty
 
 # Delete files
 Remove-Item client\src\lib\config\biomes.ts
 Remove-Item client\src\lib\config\extractors.ts
 Remove-Item client\src\lib\config\resources.ts
 
-# Verify no imports remain
-Select-String -Path "client\src\**\*.svelte" -Pattern "from '\$lib/config/(biomes|extractors|resources)'"
-# Should return empty (no matches)
+# Verify TypeScript check passes
+cd client; npm run check
 ```
 
-#### Step 6.2: Verify No Broken Imports
+**Outcome**: 162 lines of deprecated code removed, single source of truth enforced
 
-**Run TypeScript Check**:
+---
+
+### Phase 5: Audit 7 Utility Files (1 hour)
+
+**Files to Audit** (from codebase audit findings):
+
+1. `client/src/lib/utils/resource-production.ts` (188 lines) - ✅ Already verified correct
+2. `client/src/lib/utils/production-formulas.ts` - Check for duplication
+3. `client/src/lib/utils/resource-calculations.ts` - Check for duplication
+4. `client/src/lib/utils/settlement-utils.ts` - Check if uses server config
+5. `client/src/lib/utils/structure-utils.ts` - Check if uses server config
+6. `client/src/lib/utils/biome-utils.ts` - Check if duplicates biomes.ts
+7. `client/src/lib/utils/extractor-utils.ts` - Check if duplicates extractors.ts
+
+**Audit Checklist per File**:
+
+- [ ] Does it import from server config? (✅ Good)
+- [ ] Does it duplicate hardcoded values? (❌ Bad)
+- [ ] Does it use deprecated config files? (❌ Bad)
+- [ ] Are there utility functions that should use new getBiomeColor/getExtractorIcon? (🔧 Fix)
+
+**Action**: Review each file, refactor to use server config if needed
+
+**Outcome**: All utilities verified to use single source of truth
+
+---
+
+### Phase 6: Testing & Validation (1 hour)
+
+**Test 1: API Endpoint Validation**
 
 ```powershell
-cd client
-npm run check
+# Test /api/config/game endpoint includes new fields
+Invoke-WebRequest -Uri "http://localhost:3001/api/config/game" | ConvertFrom-Json
+
+# Expected new fields in response:
+# biomeDisplay: { GRASSLAND: { icon, color, name, description }, ... }
+# buildingDisplay: { TENT: { icon, name, description }, ... }
+# extractors: { FARM: { type, producedResource, icon, name, description }, ... }
 ```
 
-**Expected Output**: No errors (all imports resolved)
+**Test 2: Client Utilities**
 
-**If Errors Found**:
+```typescript
+// In browser console
+import { getBiomeColor, getBiomeIcon, getExtractorIcon } from '$lib/utils/resource-production';
 
-- Review error messages
-- Find remaining references to deleted files
-- Update to use `configStore`
-- Re-run check
-
-#### Step 6.3: Test API Endpoints
-
-**Manual Test**:
-
-```powershell
-# Test enums endpoint
-Invoke-WebRequest -Uri "http://localhost:3001/api/config/enums" | ConvertFrom-Json
-
-# Expected response:
-# {
-#   success: true,
-#   data: {
-#     resourceTypes: ["FOOD", "WATER", "WOOD", "STONE", "ORE", "CLAY", "HERBS", "PELTS", "GEMS", "EXOTIC_WOOD"],
-#     extractorTypes: ["FARM", "WELL", "LUMBER_MILL", "QUARRY", "MINE", "FISHING_DOCK", "HUNTING_LODGE", "HERB_GARDEN"],
-#     biomeTypes: ["GRASSLAND", "FOREST", "DESERT", "MOUNTAIN", "TUNDRA", "SWAMP", "COASTAL", "OCEAN"],
-#     ...
-#   },
-#   version: "1.0.0",
-#   timestamp: <number>
-# }
-
-# Test display endpoint
-Invoke-WebRequest -Uri "http://localhost:3001/api/config/display" | ConvertFrom-Json
-
-# Expected response:
-# {
-#   success: true,
-#   data: {
-#     biomes: { GRASSLAND: { icon: "🌾", color: "variant-soft-success", ... }, ... },
-#     resources: { FOOD: { icon: "🌾", name: "Food", category: "basic", ... }, ... },
-#     extractors: { FARM: { icon: "🚜", produces: "FOOD", ... }, ... }
-#   },
-#   version: "1.0.0",
-#   timestamp: <number>
-# }
+getBiomeColor('GRASSLAND'); // Should return 'variant-soft-success'
+getBiomeIcon('GRASSLAND'); // Should return '🌾'
+getExtractorIcon('FARM'); // Should return '🚜'
 ```
 
-#### Step 6.4: Test Config Store Loading
-
-**Add Console Logs**:
-
-Open browser console and verify:
-
-```plaintext
-[ConfigStore] Loading configuration...
-[ConfigStore] Configuration loaded successfully { resourceTypes: 10, biomeTypes: 8, extractorTypes: 8 }
-```
-
-**Check Network Tab**:
-
-- Should see 2 requests:
-  - GET /api/config/enums (Status: 200, Cache-Control: max-age=300)
-  - GET /api/config/display (Status: 200, Cache-Control: max-age=3600)
-- Subsequent page loads should use cached responses (304 Not Modified)
-
-#### Step 6.5: Test Component Rendering
-
-**Checklist**:
+**Test 3: Component Rendering**
 
 - [ ] ExtractorsGridPanel shows biome badges with correct colors/icons
 - [ ] ExtractorTypeSelector shows extractor options with icons
-- [ ] ResourcePanel shows all 9 resource types (not just 5!)
 - [ ] No "undefined" or "null" in UI
-- [ ] No console warnings about "config not loaded"
-- [ ] Page loads without blocking (or shows loading state if blocking)
+- [ ] No console errors about missing config
 
-#### Step 6.6: Test Cache Behavior
+**Test 4: TypeScript Check**
 
-**Test Plan**:
+```powershell
+cd client
+npm run check  # Should pass with no errors
+```
 
-1. **Initial Load**:
-   - Open app fresh (clear cache)
-   - Should fetch /api/config/enums and /api/config/display
-   - Should show loading state briefly
+**Test 5: No Regressions**
 
-2. **Refresh Page**:
-   - Browser should use cached responses (304 Not Modified)
-   - Page loads instantly (no re-fetch)
+```powershell
+cd client
+npm run test:unit  # Run all unit tests
+npm run test:e2e   # Run integration tests (if applicable)
+```
 
-3. **Wait 5 Minutes**:
-   - Refresh page
-   - /api/config/enums should re-fetch (cache expired)
-   - /api/config/display still cached (1 hour TTL)
-
-4. **Wait 1 Hour**:
-   - Both endpoints re-fetch
-   - Fresh data loaded
-
-#### Step 6.7: Test Error Handling
-
-**Simulate Errors**:
-
-1. **Server Down**:
-   - Stop server
-   - Reload client
-   - Should show error state with retry button
-
-2. **Invalid Response**:
-   - Temporarily break API (return invalid JSON)
-   - Should show error state
-
-3. **Network Timeout**:
-   - Throttle network to "Slow 3G"
-   - Should show loading state, then load successfully
+**Outcome**: All tests passing, no regressions, new features working
 
 ---
 
