@@ -340,7 +340,7 @@ LUMBER_MILL:  Wood production
 QUARRY:       Stone production
 MINE:         Ore production
 FISHING_DOCK: Food from water
-HUNTERS_LODGE: Pelts and food
+HUNTING_LODGE: Pelts and food
 HERB_GARDEN:  Special resource (herbs) production
 ```
 

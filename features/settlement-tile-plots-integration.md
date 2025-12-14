@@ -38,7 +38,7 @@ Successfully refactored `SettlementDashboard.svelte` and integrated a new tile-b
 - **Purpose**: Modal for selecting which extractor type to build
 - **Features**:
   - Resource quality heatmap (green/yellow/red based on tile quality)
-  - Shows all 8 extractor types (FARM, WELL, LUMBER_MILL, QUARRY, MINE, FISHING_DOCK, HUNTERS_LODGE, HERB_GARDEN)
+  - Shows all 8 extractor types (FARM, WELL, LUMBER_MILL, QUARRY, MINE, FISHING_DOCK, HUNTING_LODGE, HERB_GARDEN)
   - Displays resource costs and production info
   - Accessible with keyboard navigation (tabindex, role="dialog")
 - **Props**:
@@ -171,7 +171,7 @@ Content-Type: application/json
 Body:
 {
   "settlementId": "string",
-  "buildingType": "FARM" | "WELL" | "LUMBER_MILL" | "QUARRY" | "MINE" | "FISHING_DOCK" | "HUNTERS_LODGE" | "HERB_GARDEN",
+  "buildingType": "FARM" | "WELL" | "LUMBER_MILL" | "QUARRY" | "MINE" | "FISHING_DOCK" | "HUNTING_LODGE" | "HERB_GARDEN",
   "tileId": "string",
   "slotPosition": 0 | 1 | 2 | 3 | 4
 }

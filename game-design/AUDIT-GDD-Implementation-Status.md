@@ -254,7 +254,7 @@ Production = 50 × 1.2 × 0.2 × 10 (Tier 2, L5) × 0.5 (health) × 1
   - **Tier 1 Extractors** (FARM, LUMBER_MILL, QUARRY, MINE):
     - Level 1: 5x multiplier
     - Level 5: 9x multiplier (5 + (level - 1) × 1)
-  - **Tier 2 Advanced Extractors** (planned - FISHING_DOCK, HUNTERS_LODGE, HERB_GARDEN):
+  - **Tier 2 Advanced Extractors** (planned - FISHING_DOCK, HUNTING_LODGE, HERB_GARDEN):
     - Level 1: 8x multiplier
     - Level 5: 12x multiplier (8 + (level - 1) × 1)
   - **Tier 3 Specialized Extractors** (planned - DEEP_MINE, ADVANCED_FARM):

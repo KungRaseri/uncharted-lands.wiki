@@ -3314,7 +3314,7 @@ JOIN Structure s2 ON sp.requiredStructureId = s2.id;
      | 'QUARRY' 
      | 'MINE' 
      | 'FISHING_DOCK' 
-     | 'HUNTERS_LODGE' 
+     | 'HUNTING_LODGE' 
      | 'HERB_GARDEN' 
      | null;
    
@@ -4151,7 +4151,7 @@ router.get('/metadata', async (req, res) => {
  */
 
 export type StructureCategory = 'BUILDING' | 'EXTRACTOR';
-export type ExtractorType = 'FARM' | 'WELL' | 'LUMBER_MILL' | 'QUARRY' | 'MINE' | 'FISHING_DOCK' | 'HUNTERS_LODGE' | 'HERB_GARDEN' | null;
+export type ExtractorType = 'FARM' | 'WELL' | 'LUMBER_MILL' | 'QUARRY' | 'MINE' | 'FISHING_DOCK' | 'HUNTING_LODGE' | 'HERB_GARDEN' | null;
 export type BuildingType = 'TENT' | 'HOUSE' | 'STORAGE' | 'WAREHOUSE' | 'BARRACKS' | 'WORKSHOP' | 'MARKETPLACE' | 'TOWN_HALL' | 'WALL' | 'WATCHTOWER' | 'HOSPITAL' | 'RESEARCH_LAB' | 'LIBRARY' | null;
 
 export type StructureType = ExtractorType | BuildingType;
@@ -4230,7 +4230,7 @@ export type ExtractorType =
   | 'QUARRY' 
   | 'MINE' 
   | 'FISHING_DOCK' 
-  | 'HUNTERS_LODGE' 
+  | 'HUNTING_LODGE' 
   | 'HERB_GARDEN' 
   | null;
 
@@ -4838,7 +4838,7 @@ export const structures: Record<string, StructureDefinition> = {
  */
 
 export type StructureCategory = 'BUILDING' | 'EXTRACTOR';
-export type ExtractorType = 'FARM' | 'WELL' | 'LUMBER_MILL' | 'QUARRY' | 'MINE' | 'FISHING_DOCK' | 'HUNTERS_LODGE' | 'HERB_GARDEN' | null;
+export type ExtractorType = 'FARM' | 'WELL' | 'LUMBER_MILL' | 'QUARRY' | 'MINE' | 'FISHING_DOCK' | 'HUNTING_LODGE' | 'HERB_GARDEN' | null;
 export type BuildingType = 'TENT' | 'HOUSE' | 'STORAGE' | 'WAREHOUSE' | 'BARRACKS' | 'WORKSHOP' | 'MARKETPLACE' | 'TOWN_HALL' | 'WALL' | 'WATCHTOWER' | 'HOSPITAL' | 'RESEARCH_LAB' | 'LIBRARY' | null;
 export type StructureType = ExtractorType | BuildingType;
 
