@@ -206,7 +206,9 @@ export const SUGGESTION_THRESHOLDS = {
 
 **File**: `client/src/lib/utils/production-calculator.ts` (158 lines)
 
-**Status**: ✅ COMPLETE
+**Status**: 🚧 **IN PROGRESS** (Implementation started Dec 8, 2025)
+
+**Feature Spec**: `client/docs/features/production-rates-from-config.md`
 
 **Hardcoded Production Base Rates**:
 
