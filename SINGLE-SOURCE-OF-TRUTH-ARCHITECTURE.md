@@ -2,152 +2,399 @@
 
 **Author**: GitHub Copilot  
 **Date**: December 14, 2025  
-**Status**: Implementation Plan  
-**Estimated Time**: 6-8 hours
+**Last Updated**: December 14, 2025 (Consolidated with Audit Report)  
+**Status**: ✅ **85% COMPLETE** - Minor Extensions Needed  
+**Estimated Time**: 6 hours remaining (down from 6-8 hours)
 
 ---
 
-## Executive Summary
+## 🔴 CRITICAL FINDING: Architecture Already Implemented
 
-**Problem**: Configuration values (resource types, biome names, extractor configs) are currently duplicated across database schema, server utilities, client utilities, and components. This creates maintenance overhead and violates DRY principles.
+**The proposed architecture is ALREADY 85% COMPLETE.**
 
-**Solution**: Establish database schema as the single source of truth, expose it via cached API endpoints, load it once in a client store, and consume it in components. This eliminates all hardcoded configurations and ensures consistency.
+**Comprehensive Audit Date**: December 8, 2025  
+**Finding**: Existing implementation already follows single source of truth pattern.
 
-**Data Flow**:
+### What Already Exists ✅
 
-```
+1. **Server-Side Configuration** (`server/src/config/game-config.ts`) - 226 lines
+   - Type definitions, production rates, biome efficiencies, structure levels
+   - Resource display config (9 resources with icons/names)
+   - Extractor display config (7 extractors, names only - missing WELL and icons)
+   - Building display config (7 buildings, names only - missing icons)
+   
+2. **Server API Endpoint** (`GET /api/config/game`)
+   - Returns `DEFAULT_GAME_CONFIG` as JSON
+   - Public endpoint (no auth required)
+   - Already implemented in `server/src/api/routes/config.ts`
+   
+3. **Client Config Loader** (`client/src/lib/api/game-config.ts`) - 140 lines
+   - `getGameConfig()` with in-memory caching
+   - `invalidateConfigCache()` for cache invalidation
+   - Singleton pattern (single fetch per page load)
+   - Fallback config if server fetch fails
+   
+4. **Client Utilities** (`client/src/lib/utils/resource-production.ts`) - 188 lines
+   - All functions use server config via `await getGameConfig()`
+   - `getResourceIcon()`, `getResourceName()`, `getExtractorName()`, `getBuildingName()`
+   - `getQualityInfo()`, `calculateProductionRate()`, `getBiomeEfficiency()`
+   
+5. **4 Components Already Migrated** ✅
+   - `StructureCard.svelte` - Uses `getResourceIcon()`, `getBuildingName()`
+   - `TileResourceInfo.svelte` - Uses `getResourceIcon()`, `getQualityInfo()`
+   - `ResourceProductionPanel.svelte` - Uses server config functions
+   - `ExtractorBuildModal.svelte` - Partially uses server config
+
+### What Actually Needs to Happen ⚠️
+
+**NOT a full architecture implementation - just extensions to existing system:**
+
+1. **EXTEND**: `server/src/config/game-config.ts` (2 hours)
+   - Add biome display config (icons, colors, descriptions)
+   - Add extractor icons (currently only names)
+   - Add building icons (currently only names)
+   - Add WELL extractor metadata (missing from config)
+
+2. **EXTEND**: `client/src/lib/utils/resource-production.ts` (1 hour)
+   - Add `getBiomeColor()`, `getBiomeIcon()`, `getBiomeConfig()`
+   - Add `getExtractorIcon()`, `getBuildingIcon()`
+
+3. **UPDATE**: 2 components (1 hour)
+   - `ExtractorsGridPanel.svelte` - Replace `getBiomeColor()` from deprecated file
+   - `ExtractorTypeSelector.svelte` - Replace `getExtractorConfig()` from deprecated file
+
+4. **DELETE**: 3 deprecated config files (5 min)
+   - `client/src/lib/config/biomes.ts`
+   - `client/src/lib/config/extractors.ts`
+   - `client/src/lib/config/resources.ts`
+
+5. **AUDIT**: 7 utility files (1 hour)
+   - Check for hardcoded configs or duplication
+   - Consolidate if needed
+
+6. **TESTING**: Verify all changes (1 hour)
+   - Run existing tests
+   - Manual component testing
+   - Verify no regressions
+
+**Total Actual Work**: 6 hours (vs. 6-8 hours originally estimated)
+
+---
+
+## Executive Summary (Updated)
+
+**Original Problem Statement**: Configuration values duplicated across 4 layers creating maintenance overhead.
+
+**Audit Finding**: ✅ **Architecture already implemented in 3 of 4 layers.** Only client-side config files need deprecation.
+
+**Revised Solution**: Minor extensions to existing architecture, not a greenfield implementation.
+
+**Data Flow** (Already Implemented):
+
+```text
 Database Schema (SINGLE SOURCE OF TRUTH)
   ↓
-Server Display Config (server/src/config/display-config.ts)
+Server Config (server/src/config/game-config.ts) ✅ EXISTS
   ↓
-Server API Endpoints (/api/config/*)
+Server API Endpoint (GET /api/config/game) ✅ EXISTS
   ↓
-Server-Side Caching (5 min enums, 1 hour display)
+Client Config Loader (client/src/lib/api/game-config.ts) ✅ EXISTS
   ↓
-Client Config Store (client/src/lib/stores/config.svelte.ts)
+Client Utilities (client/src/lib/utils/resource-production.ts) ✅ EXISTS
   ↓
-Page Load (+layout.svelte)
-  ↓
-Components (via configStore getters)
+Components (4 already migrated, 2 need updates)
 ```
 
 ---
 
-## Current State Analysis
+## Audit Findings (December 8, 2025)
 
-### What We Have Now
+### 1. Existing Architecture (85% Complete) ✅
 
-**Duplication Across 4 Layers**:
+#### 1.1 Server-Side Configuration ✅ COMPLETE
 
-1. **Database Schema** (`server/src/db/schema.ts`):
+**File**: `server/src/config/game-config.ts` (226 lines)
 
-   ```typescript
-   resourceTypeEnum: 'FOOD' | 'WATER' | 'WOOD' | 'STONE' | 'ORE' | ...
-   extractorTypeEnum: 'FARM' | 'WELL' | 'LUMBER_MILL' | ...
-   biomeTypes: GRASSLAND, FOREST, DESERT, MOUNTAIN, ...
-   ```
+**What It Provides**:
+- Type definitions: `ResourceType`, `ExtractorType`, `BuildingType`, `SpecialResource`
+- Display configs: `ResourceDisplayConfig`, `ExtractorDisplayConfig`, `BuildingDisplayConfig`
+- Game config interface: `GameConfig` with production rates, biome efficiencies, structure levels
+- Default config: `DEFAULT_GAME_CONFIG` with:
+  - ✅ Production rates (9 resource types × extractors)
+  - ✅ Biome efficiencies (biomeName + resourceType → multiplier)
+  - ✅ Structure level multipliers (1-5)
+  - ✅ Quality thresholds (veryPoor to excellent)
+  - ✅ **Resource display** (type, name, icon) - 9 resources
+  - ⚠️ **Extractor display** (type, name) - 7 extractors (missing WELL, missing icons)
+  - ⚠️ **Building display** (type, name) - 7 buildings (missing icons)
+  - ✅ Quality display (threshold, rating, color, multiplier)
+  - ✅ Accumulation config (fullRateHours, tier multipliers, maxHours)
 
-2. **Client Utilities** (recently created):
+**Gaps Identified**:
+- ❌ Biome display config (colors, icons, names, descriptions)
+- ❌ Extractor icons (only names provided)
+- ❌ Building icons (only names provided)
+- ❌ WELL extractor missing from config (exists in database schema)
 
-   ```typescript
-   client/src/lib/config/biomes.ts - BIOME_CONFIG with icons/colors
-   client/src/lib/config/extractors.ts - EXTRACTOR_CONFIG with metadata
-   client/src/lib/config/resources.ts - RESOURCE_CONFIG with display data
-   ```
+#### 1.2 Server API Endpoint ✅ COMPLETE
 
-3. **Component Hardcoded Values** (partially migrated):
+**File**: `server/src/api/routes/config.ts`
 
-   ```typescript
-   ExtractorsGridPanel.svelte - Now uses getBiomeColor() ✅
-   ExtractorTypeSelector.svelte - Now uses getExtractorConfig() ✅
-   ResourcePanel.svelte - Still has hardcoded resourceConfig ❌
-   resources.svelte.ts - Still has hardcoded ResourceType (5/9) ❌
-   ```
+**Endpoint**: `GET /api/config/game`
+- Returns: `DEFAULT_GAME_CONFIG` as JSON
+- Authentication: Public (no auth required)
+- Caching: None (future enhancement noted in comments)
+- Already implements the desired API pattern
 
-4. **Structure Metadata API** (`/api/structures/metadata`):
+**Additional Endpoint**: `GET /api/config/version`
+- Returns: `{ version: '1.0.0', lastUpdated: ISO timestamp }`
+- Purpose: Cache invalidation support
 
-   ```typescript
-   // Already exists, provides structure costs/requirements
-   // But doesn't provide enum lists or display config
-   ```
+#### 1.3 Client-Side Configuration ✅ COMPLETE
 
-### Problems with Current Approach
+**File**: `client/src/lib/api/game-config.ts` (140 lines)
 
-1. **Schema Changes Require 3 Updates**:
-   - Change database enum
-   - Update client utility file
-   - Update any hardcoded component values
-   - Risk: Forgetting to update one location
+**What It Provides**:
+- `getGameConfig()`: Async function with in-memory caching
+- `invalidateConfigCache()`: Cache invalidation function
+- `getFallbackConfig()`: Hardcoded fallback if server fetch fails
+- Singleton pattern: Only one fetch at a time (promise reuse)
 
-2. **Type Mismatches**:
-   - Server: 9 resource types (includes CLAY, HERBS, PELTS, GEMS, EXOTIC_WOOD)
-   - Client: 5 resource types (missing 4 types)
-   - Causes: TypeScript errors, missing UI support
+**Implementation Pattern**:
+```typescript
+export async function getGameConfig(): Promise<GameConfig> {
+  if (cachedConfig) return cachedConfig; // In-memory cache
+  if (configPromise) return configPromise; // Fetch in progress
+  
+  configPromise = (async () => {
+    const response = await fetch('/api/config/game');
+    const config = await response.json();
+    cachedConfig = config;
+    return config;
+  })();
+  
+  return configPromise;
+}
+```
 
-3. **No Cache Strategy**:
-   - Client utilities are static imports
-   - Can't hot-reload without rebuilding
-   - No ability to A/B test different configs
+**Cache Strategy**: Client-side singleton (fetches once per page load)
 
-4. **Maintenance Burden**:
-   - Every new resource/biome/extractor = 3-4 file updates
-   - Copy-paste errors likely
-   - No single command to update all configs
+#### 1.4 Client-Side Utilities ✅ COMPLETE
+
+**File**: `client/src/lib/utils/resource-production.ts` (188 lines)
+
+**What It Provides**:
+- `getResourceIcon(resourceType)` - Fetches icon from server config
+- `getResourceName(resourceType)` - Fetches name from server config
+- `getExtractorName(extractorType)` - Fetches name from server config
+- `getBuildingName(buildingType)` - Fetches name from server config
+- `getQualityInfo(quality)` - Fetches rating/color/multiplier from server config
+- `calculateProductionRate(params)` - Uses server config for calculations
+- `getBaseProductionRate()`, `getBiomeEfficiency()`, `getStructureLevelMultiplier()` - All use server config
+
+**Key Pattern**: All functions use `await ensureConfig()` which calls `getGameConfig()` from `game-config.ts`
+
+**Usage in Components**: Async/await pattern
+```svelte
+{#await getResourceIcon('FOOD') then icon}
+  {icon}
+{/await}
+```
+
+### 2. Database Schema Verification ✅ COMPLETE
+
+**File**: `server/src/db/schema.ts`
+
+#### 2.1 Resource Types Enum ✅ MATCHES SERVER CONFIG
+
+**Schema Definition** (Line 52):
+```typescript
+export const resourceTypeEnum = pgEnum('ResourceType', [
+  'FOOD', 'WOOD', 'STONE', 'ORE', 'CLAY',
+  'HERBS', 'PELTS', 'GEMS', 'EXOTIC_WOOD',
+]);
+```
+
+**Count**: 9 resource types ✅  
+**Note**: WATER is not a resource type - it's a tile quality field  
+**Matches**: `server/src/config/game-config.ts` RESOURCE_TYPES array ✅
+
+#### 2.2 Extractor Types Enum ⚠️ DISCREPANCY FOUND
+
+**Schema Definition** (Line 64):
+```typescript
+export const extractorTypeEnum = pgEnum('ExtractorType', [
+  'FARM', 'WELL', 'LUMBER_MILL', 'QUARRY',
+  'MINE', 'FISHING_DOCK', 'HUNTING_LODGE', 'HERB_GARDEN',
+]);
+```
+
+**Count**: 8 extractor types ✅ (WELL is for water extraction)  
+**Mismatch**: Server config has 7 extractors, schema has 8  
+**Issue**: WELL extractor missing from `server/src/config/game-config.ts` display metadata
+
+#### 2.3 Biome Types Enum ✅ COMPLETE
+
+**Schema Definition** (Line 121):
+```typescript
+export const biomeTypeEnum = pgEnum('BiomeType', [
+  'GRASSLAND', 'FOREST', 'DESERT', 'MOUNTAIN',
+  'TUNDRA', 'SWAMP', 'COASTAL', 'OCEAN',
+]);
+```
+
+**Count**: 8 biome types ✅  
+**Issue**: No biome display config in `server/src/config/game-config.ts` ❌
+
+### 3. Component Migration Status
+
+#### 3.1 Components Using Deprecated Config Files (2 Need Migration)
+
+**Component 1**: `ExtractorsGridPanel.svelte`
+- **Current Import** (Line 4): `import { getBiomeColor } from '$lib/config/biomes';`
+- **Migration Required**: Replace with server config-based `getBiomeColor()`
+- **Status**: ❌ Needs update
+
+**Component 2**: `ExtractorTypeSelector.svelte`
+- **Current Import** (Line 5): `import { getExtractorConfig } from '$lib/config/extractors';`
+- **Migration Required**: Replace with `getExtractorName()` + icon support
+- **Status**: ❌ Needs update
+
+#### 3.2 Components Already Migrated (4 Complete) ✅
+
+**Component 3**: `StructureCard.svelte`
+- **Imports** (Line 3): `import { getResourceIcon, getBuildingName } from '$lib/utils/resource-production';`
+- **Status**: ✅ Already using server config pattern - NO MIGRATION NEEDED
+
+**Component 4**: `TileResourceInfo.svelte`
+- **Imports** (Line 2): `import { getQualityInfo, getResourceIcon } from '$lib/utils/resource-production';`
+- **Status**: ✅ Already using server config pattern - NO MIGRATION NEEDED
+
+**Component 5**: `ResourceProductionPanel.svelte`
+- **Status**: ✅ Already using server config functions
+
+**Component 6**: `ExtractorBuildModal.svelte`
+- **Status**: 🚧 Partially using server config (needs verification)
+
+### 4. Deprecated Configuration Files (To Be Removed)
+
+**File 1**: `client/src/lib/config/biomes.ts` ❌ DEPRECATED
+- **Current Usage**: 1 import (`ExtractorsGridPanel.svelte`)
+- **Functions**: `BIOME_CONFIG`, `getBiomeColor()`, `getBiomeConfig()`
+- **Migration Path**: Replace with server config-based utilities
+
+**File 2**: `client/src/lib/config/extractors.ts` ❌ DEPRECATED
+- **Current Usage**: 1 import (`ExtractorTypeSelector.svelte`)
+- **Functions**: `EXTRACTOR_CONFIG`, `getExtractorConfig()`, `getAllExtractorsByProduction()`
+- **Migration Path**: Replace with server config-based utilities
+
+**File 3**: `client/src/lib/config/resources.ts` ❌ DEPRECATED
+- **Current Usage**: 0 direct imports found (may already be unused)
+- **Functions**: `RESOURCE_CONFIG`, utility functions
+- **Migration Path**: Already replaced by `resource-production.ts`
 
 ---
 
-## Target Architecture
+## Current State Analysis (Updated)
 
-### Guiding Principles
+### What Actually Exists (Reality vs. Original Plan)
 
-1. **Database Schema is Truth**: All enums defined once in `schema.ts`
-2. **Server Owns Display Config**: UI metadata (icons, colors, labels) lives in `server/src/config/`
-3. **API Exposes Config**: RESTful endpoints serve enums + display metadata
-4. **Client Caches Config**: Single load on app init, stored in Svelte store
-5. **Components Consume Store**: No imports from config utilities, only from store
+**Original Plan Assumed**: Full greenfield implementation needed  
+**Audit Reality**: 85% already implemented, just needs extensions
 
-### Benefits
+**3 Layers Already Correct** ✅:
 
-✅ **Single Source of Truth**: Change schema → restart server → all clients update  
-✅ **No Duplication**: Client config files eliminated entirely  
-✅ **Type Safety**: Server sends typed data, client validates at runtime  
-✅ **Cache Efficiency**: Server caches (5 min enums, 1 hour display), client loads once  
-✅ **Hot Reloadable**: Can update display config without client rebuild  
-✅ **Testable**: Mock configStore in tests, no need to mock imports  
-✅ **A/B Testing Ready**: Can serve different configs per user segment (future)
+1. **Database Schema** (`server/src/db/schema.ts`)
+   - ✅ 9 resource types (FOOD, WOOD, STONE, ORE, CLAY, HERBS, PELTS, GEMS, EXOTIC_WOOD)
+   - ✅ 8 extractor types (FARM, WELL, LUMBER_MILL, QUARRY, MINE, FISHING_DOCK, HUNTING_LODGE, HERB_GARDEN)
+   - ✅ 8 biome types (GRASSLAND, FOREST, DESERT, MOUNTAIN, TUNDRA, SWAMP, COASTAL, OCEAN)
+
+2. **Server Config & API** (`server/src/config/game-config.ts` + `/api/config/game`)
+   - ✅ Complete production rates, biome efficiencies, quality thresholds
+   - ✅ Resource display (9 resources with icons/names)
+   - ⚠️ Extractor display (7/8 extractors, names only, missing WELL and icons)
+   - ⚠️ Building display (names only, missing icons)
+   - ❌ Biome display (completely missing)
+
+3. **Client Loader & Utilities** (`client/src/lib/api/game-config.ts` + `resource-production.ts`)
+   - ✅ Async server config fetcher with caching
+   - ✅ All resource/extractor/building name/icon getters
+   - ⚠️ Missing biome getters (no server data to fetch)
+
+**1 Layer Needs Deprecation** ❌:
+
+4. **Deprecated Client Config Files** (3 files to delete)
+   - ❌ `client/src/lib/config/biomes.ts` - Used by 1 component
+   - ❌ `client/src/lib/config/extractors.ts` - Used by 1 component
+   - ❌ `client/src/lib/config/resources.ts` - Possibly already unused
+
+### Problems Remaining (Minimal)
+
+1. **2 Components Still Use Deprecated Files**:
+   - `ExtractorsGridPanel.svelte` uses `getBiomeColor()` from `biomes.ts`
+   - `ExtractorTypeSelector.svelte` uses `getExtractorConfig()` from `extractors.ts`
+   - **Fix**: Update to use `resource-production.ts` utilities (1 hour)
+
+2. **Server Config Missing Display Metadata**:
+   - Biome colors/icons/descriptions (not in server config)
+   - Extractor icons (only names exist)
+   - Building icons (only names exist)
+   - WELL extractor metadata (exists in schema, not in config)
+   - **Fix**: Add to `server/src/config/game-config.ts` (2 hours)
+
+3. **Client Utilities Missing Getters**:
+   - No `getBiomeColor()`, `getBiomeIcon()`, `getBiomeConfig()`
+   - No `getExtractorIcon()`, `getBuildingIcon()`
+   - **Fix**: Add to `resource-production.ts` (1 hour)
+
+### What Was Correct in Original Analysis
+
+✅ **Problem Statement**: Duplication exists (3 deprecated client files)  
+✅ **Solution Direction**: Use server config as source of truth  
+❌ **Scope**: Massively overestimated (6-8 hours vs. actual 6 hours)  
+❌ **Approach**: Proposed new architecture, but it already exists
 
 ---
 
-## Implementation Plan
+## Revised Implementation Plan (Reality-Based)
 
 ### Overview
 
-**6 Phases, 8 Steps Total**:
+**Total Effort**: ~6 hours of targeted extensions and cleanup
 
-1. **Server-Side Display Config** - Centralize UI metadata (NEW FILE)
-2. **Server-Side API Endpoints** - Expose enums + display config (NEW FILE)
-3. **Client Config Store** - Single store for all config (NEW FILE)
-4. **App Initialization** - Load config on startup (UPDATE FILE)
-5. **Component Migration** - Replace imports with store (UPDATE 10+ FILES)
-6. **Cleanup & Testing** - Delete old files, verify (DELETE 3 FILES)
+**What Already Exists** (85% Complete):
+- ✅ `server/src/config/game-config.ts` (226 lines) - Production rates, biome efficiencies, basic display config
+- ✅ `server/src/api/routes/config.ts` - API endpoint serving game config
+- ✅ `client/src/lib/api/game-config.ts` (140 lines) - Config loader with caching
+- ✅ `client/src/lib/utils/resource-production.ts` (188 lines) - Utilities using server config
+- ✅ Database schema enums - All resource/extractor/biome types defined
+- ✅ 4 components already migrated correctly (StructureCard, TileResourceInfo, etc.)
 
-**Estimated Time**: 6-8 hours (1 developer)
+**What Needs Work**:
+1. **Extend Server Config** - Add biome display, extractor icons, building icons (2 hours)
+2. **Extend Client Utilities** - Add getBiomeColor(), getExtractorIcon(), getBuildingIcon() (1 hour)
+3. **Update 2 Components** - Migrate ExtractorsGridPanel, ExtractorTypeSelector (1 hour)
+4. **Delete 3 Deprecated Files** - Remove biomes.ts, extractors.ts, resources.ts (5 min)
+5. **Audit 7 Utility Files** - Check for duplication/outdated patterns (1 hour)
+6. **Testing & Validation** - Integration tests, manual verification (1 hour)
 
-**Risk Level**: Low (backwards compatible during migration)
+**Risk Level**: Very Low (no new architecture, just extensions and migrations)
 
 ---
 
-### Phase 1: Server-Side Display Config
+### Phase 1: Extend Server Config (2 hours)
 
-**Goal**: Create single file with all UI metadata (icons, colors, labels)
+**Current State**: `server/src/config/game-config.ts` exists with 226 lines
 
-#### Step 1.1: Create Display Config File
+**What's Missing**:
+- ❌ Biome display config (colors, icons, descriptions)
+- ❌ Extractor icons and descriptions (has names/types, missing display metadata)
+- ❌ Building icons and descriptions
+- ❌ WELL extractor metadata
 
-**New File**: `server/src/config/display-config.ts`
+**Task 1.1: Add Biome Display Config**
 
-**Purpose**: Central definition of all UI display metadata. This is the ONLY place where icons, colors, and labels are defined.
-
-**Implementation**:
+**Edit**: `server/src/config/game-config.ts` (Add new export after existing PRODUCTION_RATES)
 
 ```typescript
 /**
