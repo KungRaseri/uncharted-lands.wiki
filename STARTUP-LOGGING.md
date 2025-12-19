@@ -218,7 +218,7 @@ Check the client startup logs for the configured URLs:
 ```
 
 If these don't match where your server is running, update the environment variables:
-- `PUBLIC_API_URL`
+- `PUBLIC_CLIENT_API_URL`
 - `PUBLIC_WS_URL`
 
 ### No "Ready" Message
@@ -241,7 +241,7 @@ Then the server failed to start. Check earlier in the logs for error messages.
 - `CORS_ORIGINS` - Comma-separated allowed origins
 
 ### Client
-- `PUBLIC_API_URL` - Backend API URL (default: http://localhost:3001)
+- `PUBLIC_CLIENT_API_URL` - Backend API URL (default: http://localhost:3001)
 - `PUBLIC_WS_URL` - Backend WebSocket URL (default: ws://localhost:3001)
 - `NODE_ENV` - Environment (development/production/test)
 

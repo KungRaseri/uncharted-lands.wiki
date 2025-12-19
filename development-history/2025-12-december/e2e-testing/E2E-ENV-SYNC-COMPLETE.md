@@ -71,7 +71,7 @@ environment:
 - **Added Server-Side API Configuration section**:
   ```properties
   # This is used by SvelteKit server-side code (process.env, not browser)
-  # Should match PUBLIC_API_URL but without the PUBLIC_ prefix
+  # Should match PUBLIC_CLIENT_API_URL but without the PUBLIC_ prefix
   # Used in +page.server.ts and +server.ts files
   API_URL=http://localhost:3001/api
   ```
@@ -110,7 +110,7 @@ environment:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `PUBLIC_API_URL` | http://localhost:3001/api | REST API URL (browser-accessible) |
+| `PUBLIC_CLIENT_API_URL` | http://localhost:3001/api | REST API URL (browser-accessible) |
 | `PUBLIC_WS_URL` | http://localhost:3001 | WebSocket URL (browser-accessible) |
 | `API_URL` | http://localhost:3001/api | Server-side API URL (for +page.server.ts) |
 | `DATABASE_URL` | (required) | PostgreSQL connection (if client needs DB) |

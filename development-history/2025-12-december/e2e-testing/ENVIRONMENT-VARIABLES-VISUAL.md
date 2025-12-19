@@ -17,7 +17,7 @@
 │  │  //  = ALL public env vars sent to client!              │  │
 │  │  fetch(`${API_URL}/structures/create`)                   │  │
 │  │                                                          │  │
-│  │  Uses: PUBLIC_API_URL                                    │  │
+│  │  Uses: PUBLIC_CLIENT_API_URL                                    │  │
 │  └──────────────────────────────────────────────────────────┘  │
 └────────────────────┬───────────────────────────────────────────┘
                      │
@@ -38,7 +38,7 @@
 │  │  //  ↑ Should use $env/static/private!                  │  │
 │  │  fetch(`${API_URL}/settlements?...`)                     │  │
 │  │                                                          │  │
-│  │  Uses: PUBLIC_API_URL ← ❌ SAME NAME, DIFFERENT CONTEXT │  │
+│  │  Uses: PUBLIC_CLIENT_API_URL ← ❌ SAME NAME, DIFFERENT CONTEXT │  │
 │  └──────────────────────────────────────────────────────────┘  │
 └────────────────────────────────────────────────────────────────┘
 
@@ -205,7 +205,7 @@ Result: ✅ Both point to same place, works perfectly
 import { env } from '$env/dynamic/public';  // ❌ WRONG MODULE!
 
 // Used by BOTH browser and SSR - confusing!
-export const API_URL = env.PUBLIC_API_URL || 'http://localhost:3001/api';
+export const API_URL = env.PUBLIC_CLIENT_API_URL || 'http://localhost:3001/api';
 export const WS_URL = env.PUBLIC_WS_URL || 'http://localhost:3001';
 ```
 

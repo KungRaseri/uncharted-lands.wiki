@@ -246,7 +246,7 @@ SESSION_SECRET=your-secret-here
 
 Client (`client/.env`):
 ```
-PUBLIC_API_URL=http://localhost:3001
+PUBLIC_CLIENT_API_URL=http://localhost:3001
 PUBLIC_WS_URL=ws://localhost:3001
 ```
 

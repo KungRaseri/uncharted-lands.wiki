@@ -12,10 +12,10 @@ After reviewing the environment variable configuration and **SvelteKit's officia
 ### 🔴 Critical Issues Found
 
 1. **Wrong Import Module**: Using `$env/dynamic/public` instead of `$env/static/public` (causes larger network requests)
-2. **Naming Confusion**: `PUBLIC_API_URL` is used for BOTH client-side browser calls AND server-side SvelteKit calls
+2. **Naming Confusion**: `PUBLIC_CLIENT_API_URL` is used for BOTH client-side browser calls AND server-side SvelteKit calls
 3. **Missing Private Variables**: Server-side code should use `$env/static/private` for non-public URLs
 4. **Inconsistent Usage**: Some files use `$lib/config`, others use `$env/dynamic/public` directly, one uses `$env/static/public`
-5. **Docker E2E Misconfiguration**: Uses `PUBLIC_API_URL_CLIENT` which doesn't exist in code
+5. **Docker E2E Misconfiguration**: Uses `PUBLIC_CLIENT_API_URL_CLIENT` which doesn't exist in code
 6. **Redundant Variables**: Client `.env` has `API_URL` (non-PUBLIC) that's never used
 
 ### 📖 SvelteKit Best Practices (Official Documentation)
@@ -31,7 +31,7 @@ After reviewing the environment variable configuration and **SvelteKit's officia
 
 **Working correctly**:
 - ✅ WebSocket connections (client browser → Node.js server via `PUBLIC_WS_URL`)
-- ✅ SvelteKit server-side → Node.js server (via `PUBLIC_API_URL`)
+- ✅ SvelteKit server-side → Node.js server (via `PUBLIC_CLIENT_API_URL`)
 
 **Problematic**:
 - ⚠️ Client-side browser → Node.js server (uses same var as server-side)
@@ -70,7 +70,7 @@ SENTRY_AUTH_TOKEN=disabled
 #### Client `.env` (SvelteKit)
 ```properties
 # Browser-accessible (PUBLIC_ prefix required by SvelteKit)
-PUBLIC_API_URL=http://localhost:3001/api
+PUBLIC_CLIENT_API_URL=http://localhost:3001/api
 PUBLIC_WS_URL=http://localhost:3001
 PUBLIC_SENTRY_DSN=...
 
@@ -95,7 +95,7 @@ import { env } from '$env/dynamic/public';  // ❌ WRONG: Use static imports!
 
 // ❌ WRONG: Used by BOTH browser AND server contexts
 // ❌ WRONG: Dynamic import causes larger network requests
-export const API_URL = env.PUBLIC_API_URL || 'http://localhost:3001/api';
+export const API_URL = env.PUBLIC_CLIENT_API_URL || 'http://localhost:3001/api';
 
 // ✅ CORRECT: Used by client-side browser WebSocket connections
 export const WS_URL = env.PUBLIC_WS_URL || 'http://localhost:3001';
@@ -128,14 +128,14 @@ const response = await fetch(`${API_URL}/settlements?...`, {
 ```typescript
 // Used in: +page.server.ts files (7 instances)
 import { env } from '$env/dynamic/public';
-const API_URL = env.PUBLIC_API_URL || 'http://localhost:3001/api';
+const API_URL = env.PUBLIC_CLIENT_API_URL || 'http://localhost:3001/api';
 ```
 
 **Pattern 3**: Static env import (Wrong ❌)
 ```typescript
 // Used in: MobileBuildMenu.svelte (1 instance)
-import { PUBLIC_API_URL } from '$env/static/public';
-const response = await fetch(`${PUBLIC_API_URL}/structures/create`, { ... });
+import { PUBLIC_CLIENT_API_URL } from '$env/static/public';
+const response = await fetch(`${PUBLIC_CLIENT_API_URL}/structures/create`, { ... });
 ```
 
 ---
@@ -147,10 +147,10 @@ const response = await fetch(`${PUBLIC_API_URL}/structures/create`, { ... });
 client-test:
   environment:
     # ❌ WRONG: Uses PUBLIC_ prefix for server-side variable
-    PUBLIC_API_URL: http://server-test:3001/api
+    PUBLIC_CLIENT_API_URL: http://server-test:3001/api
     
     # ❌ WRONG: Variable doesn't exist in code
-    PUBLIC_API_URL_CLIENT: http://localhost:3001/api
+    PUBLIC_CLIENT_API_URL_CLIENT: http://localhost:3001/api
     
     # Client browser → Node.js (host port)
     PUBLIC_WS_URL: http://localhost:3001
@@ -172,7 +172,7 @@ client-test:
 
 **Problems Fixed**: 
 - Removed PUBLIC_ prefix from server-side variable (now SERVER_API_URL)
-- Renamed PUBLIC_API_URL_CLIENT to PUBLIC_CLIENT_API_URL (matches code)
+- Renamed PUBLIC_CLIENT_API_URL_CLIENT to PUBLIC_CLIENT_API_URL (matches code)
 - Proper separation of server vs client contexts
 
 ---
@@ -186,7 +186,7 @@ client-test:
 │  │  SvelteKit Client-Side JavaScript                    │   │
 │  │  • fetch() calls from .svelte components            │   │
 │  │  • WebSocket (Socket.IO) connections                │   │
-│  │  • Currently uses: PUBLIC_API_URL ❌                │   │
+│  │  • Currently uses: PUBLIC_CLIENT_API_URL ❌                │   │
 │  │  • Currently uses: PUBLIC_WS_URL ✅                 │   │
 │  └──────────────────────────────────────────────────────┘   │
 │         │                            │                       │
@@ -211,7 +211,7 @@ client-test:
 │  │  • +page.server.ts load functions                   │   │
 │  │  • hooks.server.ts middleware                       │   │
 │  │  • Server-side fetch() calls                        │   │
-│  │  • Currently uses: PUBLIC_API_URL ✅                │   │
+│  │  • Currently uses: PUBLIC_CLIENT_API_URL ✅                │   │
 │  └──────────────────────────────────────────────────────┘   │
 │         │                                                    │
 │         │ HTTP/fetch                                         │
@@ -379,7 +379,7 @@ export const API_URL = browser
 
 ### Option C: Status Quo with Documentation (Not Recommended ❌)
 
-Keep current setup but document that `PUBLIC_API_URL` means different things in different contexts.
+Keep current setup but document that `PUBLIC_CLIENT_API_URL` means different things in different contexts.
 
 **Cons**: Confusing, prone to errors, doesn't fix E2E issue
 
@@ -397,8 +397,8 @@ Keep current setup but document that `PUBLIC_API_URL` means different things in 
    - Keep: `PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `NODE_ENV`
 
 2. **Update `docker-compose.e2e.yml`** ✅ **COMPLETE** (December 10, 2025)
-   - ✅ Changed `PUBLIC_API_URL` to `SERVER_API_URL: http://server-test:3001/api` (removed PUBLIC_ prefix!)
-   - ✅ Changed `PUBLIC_API_URL_CLIENT` to `PUBLIC_CLIENT_API_URL: http://localhost:3001/api`
+   - ✅ Changed `PUBLIC_CLIENT_API_URL` to `SERVER_API_URL: http://server-test:3001/api` (removed PUBLIC_ prefix!)
+   - ✅ Changed `PUBLIC_CLIENT_API_URL_CLIENT` to `PUBLIC_CLIENT_API_URL: http://localhost:3001/api`
    - ✅ Updated comments to clarify container vs host contexts
    - ✅ All variable names now match SvelteKit best practices
 

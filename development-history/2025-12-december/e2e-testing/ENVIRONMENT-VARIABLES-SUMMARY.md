@@ -30,14 +30,14 @@
    - **Per SvelteKit docs**: Should import directly from `$env/static/*` modules
    - **Impact**: Extra abstraction layer that adds no value, hides data flow
 
-3. **❌ Naming Confusion**: `PUBLIC_API_URL` is used for TWO different purposes:
+3. **❌ Naming Confusion**: `PUBLIC_CLIENT_API_URL` is used for TWO different purposes:
    - SvelteKit server-side code calling Node.js API (works)
    - Browser JavaScript calling Node.js API (works BUT confusing)
    - **Should be**: Separate variables for server-side vs client-side
 
 4. **✅ Docker E2E Config** - ✅ **FIXED December 10, 2025**: 
-   - ✅ Changed `PUBLIC_API_URL_CLIENT` to `PUBLIC_CLIENT_API_URL` (now matches code)
-   - ✅ Changed `PUBLIC_API_URL` to `SERVER_API_URL` (removed PUBLIC_ prefix for server-side)
+   - ✅ Changed `PUBLIC_CLIENT_API_URL_CLIENT` to `PUBLIC_CLIENT_API_URL` (now matches code)
+   - ✅ Changed `PUBLIC_CLIENT_API_URL` to `SERVER_API_URL` (removed PUBLIC_ prefix for server-side)
    - ✅ All variable names now follow SvelteKit best practices
 
 5. **❌ Server-Side Variables Use PUBLIC_ Prefix**:
@@ -65,18 +65,18 @@
 
 ```
 DEVELOPMENT (localhost):
-  Browser         → localhost:3001/api  (PUBLIC_API_URL)
-  SvelteKit SSR   → localhost:3001/api  (PUBLIC_API_URL)
+  Browser         → localhost:3001/api  (PUBLIC_CLIENT_API_URL)
+  SvelteKit SSR   → localhost:3001/api  (PUBLIC_CLIENT_API_URL)
   ✅ Both point to same place, works fine
 
 DOCKER E2E:
   Browser (on host)        → localhost:3001/api       (needs host port)
   SvelteKit SSR (in Docker) → server-test:3001/api   (needs container name)
-  ❌ Currently uses PUBLIC_API_URL for both = CONFUSION
+  ❌ Currently uses PUBLIC_CLIENT_API_URL for both = CONFUSION
 
 PRODUCTION:
-  Browser         → https://server.onrender.com/api  (PUBLIC_API_URL)
-  SvelteKit SSR   → https://server.onrender.com/api  (PUBLIC_API_URL)
+  Browser         → https://server.onrender.com/api  (PUBLIC_CLIENT_API_URL)
+  SvelteKit SSR   → https://server.onrender.com/api  (PUBLIC_CLIENT_API_URL)
   ✅ Both point to same place, works fine
 ```
 
