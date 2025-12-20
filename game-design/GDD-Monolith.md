@@ -3639,61 +3639,86 @@ interface TradeOffer {
 
 ### Feature 1: Resource Production
 
-**Status**: ✅ Implemented
+**Status**: ✅ Implemented (Updated December 2025 - Production Rebalance)
 
-**Description**: Automatic resource generation based on tile quality, biome efficiency, and structure levels.
+**Description**: Automatic resource generation based on tile quality, biome efficiency, structure levels, and health. Rebalanced to provide meaningful progression and better game balance (1 farm feeds ~10 people instead of 100).
 
-**Implementation**:
+**Core Formula**:
 
-```typescript
-// File: server/src/game/resource-calculator.ts
-
-export function calculateProduction(
-	settlement: Settlement,
-	structures: SettlementStructure[],
-	tiles: Tile[],
-	tickCount: number = 1
-): Resources {
-	const production: Resources = { food: 0, water: 0, wood: 0, stone: 0, ore: 0 };
-
-	// For each resource type, find extractors and sum production
-	for (const resourceType of ['food', 'water', 'wood', 'stone', 'ore']) {
-		const extractors = structures.filter(
-			(s) => s.category === 'EXTRACTOR' && producesResource(s.structureId, resourceType)
-		);
-
-		for (const extractor of extractors) {
-			const tile = tiles.find((t) => t.id === extractor.tileId);
-			if (!tile) continue;
-
-			const baseRate = getBaseProductionRate(resourceType);
-			const quality = tile[`${resourceType}Quality`] / 100; // 0-100 scale
-			const level = extractor.level; // 1-5
-			const health = extractor.health / 100; // Disaster damage reduces production
-			const disasterModifier = tile.baseProductionModifier; // Disaster impact on tile
-
-			production[resourceType] +=
-				baseRate * quality * level * health * disasterModifier * tickCount;
-		}
-	}
-
-	return production;
-}
+```
+Production = (Quality/100) × BiomeEfficiency × 0.2 × TierMultiplier × HealthEffectiveness × TickCount
 ```
 
-**Balance**:
+**Components**:
 
-- Base production: 1-10 units per tick depending on resource
-- Quality multiplier: 0.01 to 1.0 (linear scaling based on tile quality)
-- Level multiplier: 1.0 to 5.0 (extractor upgrade level)
-- Health multiplier: 0.0 to 1.0 (damaged structures produce less)
-- Disaster modifier: 0.0 to 1.0 (tile-level disaster impact)
+1. **Tile Quality** (0-100 scale):
+   - Calculated during world generation from biome modifiers
+   - Formula: `(biomeModifier × 25) ± 10` with floor at 20
+   - Starter biomes: 40-85 quality (Average/Good)
+   - Normalized to 0-1 range for calculations (`quality/100`)
+   - See: `server/src/utils/resource-quality.ts`
+
+2. **Biome Efficiency** (multiplier per resource):
+   - GRASSLAND: 1.0× all resources (balanced)
+   - FOREST: 0.8× food, 2.0× wood (wood-rich)
+   - DESERT: 0.5× food, 0.7× wood, 1.3× stone (harsh)
+   - See: `server/src/config/biome-config.ts`
+
+3. **Base Rate**: 0.2 (20% passive production)
+   - All extractors produce at 20% efficiency baseline
+   - Tier multipliers scale this upward
+
+4. **Tier Multipliers** (level-based scaling):
+   - **Tier 1** (Levels 1-5): `0.5 + (level-1) × 0.05`
+     - L1: 0.5×, L2: 0.55×, L3: 0.6×, L4: 0.65×, L5: 0.7×
+   - **Tier 2** (Levels 6-10): `1.0 + (level-6) × 0.08`
+     - L6: 1.0×, L7: 1.08×, L8: 1.16×, L9: 1.24×, L10: 1.32×
+   - **Tier 3** (Levels 11+): `1.6 + (level-11) × 0.10`
+     - L11: 1.6×, L12: 1.7×, L13: 1.8×, L14: 1.9×, etc.
+   - **Infinite Progression**: No max level cap, gated by exponential cost curve (1.5^level)
+   - See: `server/src/game/resource-calculator.ts` (getExtractorTierMultiplier)
+
+5. **Health Effectiveness** (structure damage):
+   - 95-100% health → 1.0× (Pristine)
+   - 80-94% health → 0.95× (Excellent)
+   - 60-79% health → 0.85× (Good)
+   - 40-59% health → 0.7× (Damaged)
+   - 20-39% health → 0.5× (Poor)
+   - 1-19% health → 0.1× (Critical)
+   - 0% health → 0.0× (Destroyed)
+   - See: `server/src/utils/structure-effectiveness.ts`
+
+**Implementation Files**:
+- `server/src/game/resource-calculator.ts` - Main production calculation
+- `server/src/utils/resource-quality.ts` - Tile quality generation
+- `server/src/utils/structure-effectiveness.ts` - Health-based effectiveness
+- `server/src/config/biome-config.ts` - Biome efficiencies
+
+**Example Calculations**:
+
+```typescript
+// Level 1 FARM on 100% quality GRASSLAND tile, 100% health
+Production = (100/100) × 1.0 × 0.2 × 0.5 × 1.0 × 60 = 6 food/second
+
+// Level 3 FARM (with level bonuses), same conditions
+Production = (100/100) × 1.0 × 0.2 × 0.6 × 1.0 × 60 = 7.2 food/second (+20%)
+
+// Level 10 LUMBER_MILL in FOREST (2.0× wood), 85% quality, 80% health
+Production = (85/100) × 2.0 × 0.2 × 1.32 × 0.95 × 60 = 25.5 wood/second
+```
+
+**Balance Rationale**:
+- 1 farm feeds ~10 people (180 food/hr production vs 18 food/hr consumption)
+- Each upgrade provides 5-10% production increase (meaningful progression)
+- Tile quality matters significantly (40 vs 85 quality = 2x difference)
+- Health damage severely impacts production (encourages repair)
+- Infinite upgrades possible but exponentially expensive
 
 **UI/UX**:
-
 - Real-time counter on settlement dashboard
-- Production rate tooltip on hover
-- Visual indicators for high/low production
+- Production rate tooltip showing breakdown
+- Visual indicators for quality ("Average", "Good", "Excellent")
+- Upgrade preview shows new production rate
 
 ---
 
@@ -6770,10 +6795,23 @@ Toast notification (bottom-right, auto-dismiss):
 
 ### A. Balance Formulas
 
-**Production Formula**:
+**Production Formula** (Updated December 2025):
 
 ```
-Production = BaseRate × Quality × BiomeEfficiency × StructureLevel × TickCount
+Production = (Quality/100) × BiomeEfficiency × 0.2 × TierMultiplier × HealthEffectiveness × TickCount
+
+Where:
+- Quality: 0-100 (from tile generation)
+- BiomeEfficiency: Resource-specific multiplier (0.5× to 2.0×)
+- 0.2: Base production rate (20% passive)
+- TierMultiplier: See server/src/game/resource-calculator.ts
+  - Tier 1 (L1-5): 0.5 + (level-1) × 0.05
+  - Tier 2 (L6-10): 1.0 + (level-6) × 0.08
+  - Tier 3 (L11+): 1.6 + (level-11) × 0.10
+- HealthEffectiveness: 0.0-1.0 (damage penalty)
+- TickCount: 60 ticks/second
+
+Example: L1 FARM, 100 quality, 100% health = 6 food/second
 ```
 
 **Happiness Formula**:
