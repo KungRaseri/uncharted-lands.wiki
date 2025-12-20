@@ -2,9 +2,10 @@
 
 **Type**: 🐛 Bug  
 **Priority**: 🔥 High  
-**Status**: 📋 Open  
+**Status**: ✅ Resolved  
 **Reported By**: KungRaseri  
-**Date**: 2025-12-16
+**Date**: 2025-12-16  
+**Resolved**: 2025-12-19
 
 ---
 
@@ -98,6 +99,29 @@ None available at this time
 
 ---
 
+## Resolution
+
+**Fixed By**: GitHub Copilot  
+**Date**: 2025-12-19  
+**See**: [FIXES-APPLIED-DEC19.md](./FIXES-APPLIED-DEC19.md)
+
+### Solution Summary
+
+**Root Cause**: Server's `sendInitialResourceData()` function sent `resource-update` event but not `population-state` event when player joined world. Client PopulationStore was waiting for an event that never arrived.
+
+**Fix Applied**:
+1. Added `population-state` emission to `sendInitialResourceData()` function
+2. Fixed `calculatePopulationState()` call with proper parameters (current, structures, resources, lastGrowthTick)
+3. Added `getHappinessDescription()` import and `getPopulationSummary()` helper usage
+4. Emit complete population state including capacity with housing modifiers
+
+**Files Modified**:
+- `server/src/events/handlers.ts` (lines 343-368, import line 44)
+
+**Result**: Population capacity now includes all housing structure modifiers on page load (11/21 instead of 11/10)
+
+---
+
 **Created**: 2025-12-16  
-**Last Updated**: 2025-12-16  
-**Resolved**: N/A
+**Last Updated**: 2025-12-19  
+**Resolved**: 2025-12-19

@@ -9,9 +9,10 @@
 
 **Type**: 🐛 Bug  
 **Priority**: 🔥 High  
-**Status**: 📋 Open  
+**Status**: ✅ Resolved  
 **Reported By**: KungRaseri  
-**Date**: 2025-12-16
+**Date**: 2025-12-16  
+**Resolved**: 2025-12-19
 
 ---
 
@@ -96,6 +97,29 @@ Possible causes:
 
 ---
 
+## Resolution
+
+**Fixed By**: GitHub Copilot  
+**Date**: 2025-12-19  
+**See**: [FIXES-APPLIED-DEC19.md](./FIXES-APPLIED-DEC19.md)
+
+### Solution Summary
+
+**Root Cause**: Client-side conversion logic used hardcoded `RESOURCE_INTERVAL_SEC` value that didn't match server configuration.
+
+**Fix Applied**:
+1. **Server**: Convert interval-based rates to per-hour before emitting `resource-update` event
+2. **Client**: Remove conversion logic, directly display rates from server
+3. **Architecture**: Server owns timing configuration, client doesn't need to know
+
+**Files Modified**:
+- `server/src/events/handlers.ts` (lines 302-327)
+- `client/src/lib/stores/game/resources.svelte.ts` (lines 97-116, removed import line 13)
+
+**Result**: Resource rates now display correctly on page load (+14,834/hr instead of +0/hr)
+
+---
+
 **Created**: 2025-12-16  
-**Last Updated**: 2025-12-16  
-**Resolved**: [Date] (when complete)
+**Last Updated**: 2025-12-19  
+**Resolved**: 2025-12-19
