@@ -229,6 +229,37 @@ if (worldId && io) {
 2. **Population Capacity** - Calculated from structures on page load + immediate updates on build/upgrade
 3. **Disaster Warnings** - Socket.IO event emission in admin API (E2E test passing)
 
+### 🔬 E2E Tests Created
+Created comprehensive E2E test suite in [`client/tests/e2e/settlement-ui.spec.ts`](../../client/tests/e2e/settlement-ui.spec.ts):
+
+1. **Test 1: Resource Rates Display On Page Load**
+   - Verifies `sendInitialResourceData()` function works
+   - Checks that production/consumption rates are NOT 0/hr on page load
+   - Confirms initial `resource-update` event is received
+
+2. **Test 2: Population Capacity Calculated From Housing**
+   - Verifies initial capacity calculation on page load
+   - Confirms base capacity of 10 for new settlements
+
+3. **Test 3: Population Capacity Updates When Building Housing**
+   - Builds housing structure via API
+   - Waits for Socket.IO event
+   - Verifies capacity increases immediately (10 → 17)
+
+4. **Test 4: Population Capacity Updates When Upgrading Housing**
+   - Builds housing, then upgrades it
+   - Verifies capacity increases after upgrade
+   - Tests immediate `population-state` emission after upgrade
+
+5. **Test 5: Resource Rates Update After Building Extractors**
+   - Builds food extractor
+   - Waits for game loop to process
+   - Verifies production rate increases
+
+**Helper Functions Added** (in [`client/tests/e2e/helpers/game-state.ts`](../../client/tests/e2e/helpers/game-state.ts)):
+- `getResourceProductionRate()` - Get production rate from UI
+- `getResourceConsumptionRate()` - Get consumption rate from UI
+
 ### ⏳ Needs Browser Testing
 3. **Resource Deduction** - Verify `structure:built` listener works
 4. **Upgrade Reactivity** - Verify `structure:upgraded` listener triggers UI update
