@@ -290,6 +290,120 @@
 
 ---
 
+#### 4.1 Building Area System ✅ **100% COMPLETE** (December 20, 2025)
+
+**Status**: Production-ready, all phases complete, 28/28 tests passing
+
+**Phase 1: Database & Schema** ✅
+- ✅ Database migrations applied (settlements.areaUsed, settlements.areaCapacity columns)
+- ✅ settlementStructures.tileId made nullable (buildings no longer tile-specific)
+- ✅ Structure definitions updated (unique, areaCost, minTownHallLevel properties)
+- ✅ Removed PvP structures (BARRACKS, WALL) per PvE game focus
+
+**Phase 2: Backend Logic** ✅
+- ✅ Area calculator: `server/src/utils/area-calculator.ts` (formula: 500 + TH level × 100)
+- ✅ Building validator: `server/src/utils/building-validator.ts` (TH level, unique, area checks)
+- ✅ API endpoint: `GET /api/settlement-area/:id` (returns areaUsed, areaCapacity, buildings list)
+- ✅ Build/demolish/upgrade logic updates settlement areaUsed
+- ✅ Socket.IO 'area:updated' event broadcasts to all players in world
+- ✅ **Test Coverage**: 20/20 tests passing (5 unit + 15 integration)
+
+**Phase 3: Frontend UI** ✅
+- ✅ SettlementAreaDisplay component with color-coded progress bar
+- ✅ MobileBuildMenu shows area cost badges, unique badges, TH level locks
+- ✅ BuildingsListPanel displays area cost for each structure
+- ✅ Error toasts for validation failures (area full, unique violation, TH requirement)
+- ✅ Socket.IO event listeners for real-time area updates
+
+**Phase 4: Testing** ✅
+- ✅ E2E test suite: `client/tests/e2e/building-area-system.spec.ts` (8/8 tests passing, 1.6 min execution)
+- ✅ Backend unit tests: 5/5 passing (calculateBuildingArea edge cases)
+- ✅ Backend integration tests: 15/15 passing (validation logic with real database)
+- ✅ Test strategy: API validation for backend state, UI checks for display elements
+
+**Phase 5: Documentation** ✅ (Current Session - December 21, 2025)
+- ✅ Updated GDD Section 4 with comprehensive area system details
+- ✅ Implementation Tracker updated with building properties table
+- ✅ Building Area System Design document moved to wiki
+- ✅ API documentation updated for structure endpoints
+
+**Building Properties Table** (All 24 Structures):
+
+| Structure | Category | Unique | Area Cost | Min TH Level | Notes |
+|-----------|----------|--------|-----------|--------------|-------|
+| **Tier 0: Outpost (No TH Required)** ||||||
+| Tent | Housing | No | 25 | 0 | +2 pop/level, max level 3 |
+| Warehouse | Storage | No | 50 | 0 | +500 storage/level |
+| Farm | Extractor | No | 0 | 0 | Uses plotSlots system |
+| Well | Extractor | No | 0 | 0 | Uses plotSlots system |
+| Lumber Mill | Extractor | No | 0 | 0 | Uses plotSlots system |
+| Quarry | Extractor | No | 0 | 0 | Uses plotSlots system |
+| **Tier 1: Village (TH Level 1+)** ||||||
+| Town Hall | Infrastructure | Yes | 100 | 0 | +100 area/level, max level 10 |
+| Workshop | Infrastructure | Yes | 75 | 1 | +10% construction speed/level |
+| House | Housing | No | 50 | 1 | +5 pop/level, max level 10 |
+| Mine | Extractor | No | 0 | 1 | Uses plotSlots system |
+| Fishing Dock | Extractor | No | 0 | 1 | Uses plotSlots system |
+| Hunting Lodge | Extractor | No | 0 | 1 | Uses plotSlots system |
+| Herb Garden | Extractor | No | 0 | 1 | Uses plotSlots system |
+| **Tier 2: Town (TH Level 3+)** ||||||
+| Marketplace | Commerce | Yes | 100 | 3 | NPC trade routes |
+| Library | Research | Yes | 75 | 3 | Research speed boost |
+| Hospital | Disaster | No | 100 | 3 | Population healing |
+| **Tier 3: City (TH Level 5+)** ||||||
+| Relief Center | Disaster | Yes | 125 | 5 | Coordinated disaster response |
+| Emergency Shelter | Disaster | No | 100 | 5 | +50 protected pop/level |
+| Meteorology Center | Monitoring | Yes | 150 | 5 | Storm/flood detection |
+| Seismology Station | Monitoring | Yes | 150 | 5 | Earthquake detection |
+
+**Key Design Decisions**:
+- Town Hall level = Settlement tier (no separate settlement level concept)
+- Unique buildings: 1 per settlement (core infrastructure)
+- Non-unique buildings: Limited only by area capacity (housing, disaster prep)
+- Extractors: Use plotSlots system, consume 0 area (unchanged from original design)
+- Fixed area cost per building: Upgrades do NOT consume additional area
+- Linear capacity scaling: 500 base + (TH level × 100)
+- PvE focus: No military structures (Barracks, Walls removed)
+
+**Validation Rules (All Enforced)**:
+1. Town Hall level requirement: `minTownHallLevel <= settlement.townHallLevel`
+2. Unique building constraint: Max 1 per settlement for unique buildings
+3. Area availability: `settlement.areaUsed + structure.areaCost <= settlement.areaCapacity`
+4. Resource cost: Player must have sufficient resources
+5. Ownership: Player must own settlement
+
+**Test Coverage Summary** (28/28 tests passing):
+- **Unit Tests (5)**: calculateBuildingArea() edge cases (TH levels 0-10, negative, large values)
+- **Integration Tests (15)**: Building validator with real database
+  - 3 Town Hall level validation tests
+  - 5 Unique building constraint tests
+  - 5 Area availability tests
+  - 2 Combined validation tests
+- **E2E Tests (8)**: Full system validation (1.6 minute execution)
+  - Test 1: Initial area capacity display (25 / 500)
+  - Test 2: Track area usage during construction
+  - Test 3: Progress bar color coding (<80% green, 80-95% yellow, >95% red)
+  - Test 4: Build menu displays area costs, unique badges, TH requirements
+  - Test 5: Prevent building when area capacity insufficient
+  - Test 6: Prevent building second unique structure
+  - Test 7: Socket.IO real-time updates (API validation)
+  - Test 8: Area cost badges on existing buildings
+
+**Files Modified/Created**:
+- `server/drizzle/migrations/0031_add_settlement_area_columns.sql` - Database migration
+- `server/src/utils/area-calculator.ts` - Area capacity calculation
+- `server/src/utils/building-validator.ts` - Validation logic (all checks)
+- `server/src/api/routes/settlement-area.ts` - GET endpoint for area stats
+- `server/tests/unit/utils/area-calculator.test.ts` - Unit tests
+- `server/tests/integration/utils/building-validator.integration.test.ts` - Integration tests
+- `client/src/lib/components/game/SettlementAreaDisplay.svelte` - Area display UI
+- `client/src/lib/components/mobile/MobileBuildMenu.svelte` - Build menu with badges
+- `client/src/lib/components/mobile/BuildingsListPanel.svelte` - Building list with costs
+- `client/src/routes/api/settlement-area/[settlementId]/+server.ts` - SvelteKit API proxy
+- `client/tests/e2e/building-area-system.spec.ts` - E2E test suite (8 tests)
+
+---
+
 ### 5. World System
 
 | Feature               | Status | Location                             | Notes                                    |
