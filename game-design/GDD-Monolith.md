@@ -4941,33 +4941,41 @@ Food:  43,200 units/day  = 1800 units/hour
 Water: 86,400 units/day  = 3600 units/hour
 ```
 
-#### Structure Maintenance (Passive Upkeep)
+**Important Design Note**: 
+- **Food and Water** are survival resources consumed continuously by population
+- **Wood, Stone, and Ore** are stockpiled building materials - NOT consumed over time
+- Building materials are only spent when constructing or upgrading structures
+- This creates two distinct resource economies:
+  - **Survival Economy**: Food/Water for population maintenance
+  - **Construction Economy**: Wood/Stone/Ore for infrastructure development
 
-**Resource Extractors & Basic Buildings** (Per tick):
+#### Structure Maintenance (REMOVED)
 
-```
-Wood maintenance:  0.001 units per structure per tick  = 3.6 units/hour
-Stone maintenance: 0.0005 units per structure per tick = 1.8 units/hour
-Ore maintenance:   0.00025 units per structure per tick = 0.9 units/hour
+**Previous Design** (No longer implemented):
+~~Wood, stone, and ore maintenance costs have been removed~~
 
-Maintenance Cost Examples:
-Farm (Tier 1):     ~6 units wood+stone per day
-Workshop (Tier 2): ~10 units wood+stone+ore per day
-Town Hall (Tier 3): ~15 units wood+stone+ore per day
-```
+**Current Design**:
+- Structures do NOT consume resources as passive upkeep
+- Building materials are permanent investments (no maintenance decay)
+- Only construction/upgrade actions consume wood/stone/ore
+- This simplifies resource management and makes building decisions more strategic
 
-**Note**: Extractors produce far more than they consume in maintenance (net positive)
+#### Guild & Social Structure Upkeep (Future Feature)
 
-#### Guild & Social Structure Upkeep (Passive)
+**Design Note**: Guild structures will follow the same consumption model:
+- Food/Water consumption for NPC staff or visiting members
+- Wood/Stone/Ore only spent on construction/upgrades
+- No passive material decay or maintenance costs
 
-**Per Hour Consumption**:
-| Structure | Food | Water | Wood | Stone | Ore | Notes |
-|-----------|------|-------|------|-------|-----|-------|
-| **Guild HQ** | 10 | - | 5 | - | - | Main guild base |
-| **Guild Outpost** | 5 | - | 2 | - | - | Member outposts |
-| **Guild Workshop** | 15 | - | 10 | - | 5 | Active crafting |
-| **Guild Monument** | - | - | 20 | 10 | - | Prestige structure |
-| **Alliance Pavilion** | 10 | - | 5 | - | - | Coordination hub |
+**Proposed Consumption** (Food/Water only):
+| Structure | Food/Hour | Water/Hour | Notes |
+|-----------|-----------|------------|-------|
+| **Guild HQ** | 10 | 20 | Main guild base with NPC staff |
+| **Guild Outpost** | 5 | 10 | Smaller facilities |
+| **Guild Workshop** | 15 | 30 | Active crafting operations |
+| **Alliance Pavilion** | 10 | 20 | Coordination hub |
+
+**Construction Costs**: Wood/Stone/Ore spent once during building, no ongoing material costs
 | **NPC Embassy** | 5 | 5 | - | - | - | Diplomatic relations |
 
 **Design Note**: Guild structures have meaningful but manageable upkeep. A guild with HQ + 5 outposts + workshop costs ~75 food, ~42 wood, ~5 ore per hour total across all members.
