@@ -2558,33 +2558,110 @@ interface Tile {
 
 ### 6. Real-Time Game Loop
 
-#### 6.1 System Architecture _(Implemented)_
+#### 6.1 System Architecture _(Implemented + December 2025 Specification)_
 
 **60Hz Tick System**:
 
+The game runs on a **60 ticks-per-second (60Hz)** base loop, processing game events at different intervals optimized for performance and player experience.
+
+```typescript
+// Base Configuration
+TICK_RATE: 60 ticks/second (configurable via env)
+TICK_INTERVAL: 16.67ms per tick
+
+// Calculated Intervals
+1 second = 60 ticks
+1 minute = 3,600 ticks
+15 minutes = 54,000 ticks
+30 minutes = 108,000 ticks
+45 minutes = 162,000 ticks
+1 hour = 216,000 ticks
 ```
-TICK_RATE: 60 ticks/second
-TICK_INTERVAL: 16.67ms
 
-Per Tick:
-  1. Calculate resource production (all settlements)
-  2. Apply resource consumption (all settlements)
-  3. Update storage (clamp to capacity, track waste)
-  4. Check warnings (storage near full, resources low)
-  5. Emit Socket.IO events to clients
+**Processing Schedule (Real-World Time Aligned)**:
 
-Every 36,000 ticks (10 minutes):
-  6. Process population growth
-  7. Check immigration/emigration
-  8. Emit population events
+All timed events align to **real-world UTC time** (not server start time) to ensure consistency across server restarts and multiple instances.
+
+```
+EVERY TICK (16.67ms @ 60Hz):
+├─ Tick counter increment
+└─ (Every 6 ticks): Disaster damage processing (10Hz)
+
+EVERY SECOND (60 ticks):
+├─ Socket.IO real-time emissions:
+│   ├─ Current resources (actual DB values)
+│   ├─ Production rates (per hour)
+│   ├─ Consumption rates (per hour)
+│   ├─ Net rates (production - consumption)
+│   ├─ Projected resources (1 minute ahead)
+│   └─ Construction queue status & progress %
+└─ Construction completion checks
+
+EVERY 15 MINUTES (:00, :15, :30, :45):
+└─ Disaster checks & spawning
+    ├─ Regional disaster probability rolls
+    ├─ Scheduled world disaster checks
+    └─ Allows 4 disaster events per hour per world
+
+EVERY 30 MINUTES (at :30 mark):
+└─ Population updates (every hour at :30 only)
+    ├─ Growth calculations
+    ├─ Immigration checks
+    ├─ Emigration checks
+    └─ Happiness updates
+
+EVERY 45 MINUTES (at :45 mark):
+└─ Passive repairs (every hour at :45 only)
+    ├─ 1% health restoration per hour
+    ├─ Requires Workshop structure
+    └─ Only affects 21-99% health structures
+
+EVERY HOUR (at :00 mark):
+└─ Resource production (every hour at :00 only)
+    ├─ Calculate production (all settlements)
+    ├─ Apply consumption (all settlements)
+    ├─ Update storage (clamp to capacity)
+    ├─ Track waste (overflow)
+    └─ Check resource warnings
+```
+
+**Time Alignment Logic**:
+
+```typescript
+// Real-world time alignment (not tick-based)
+const currentTime = Date.now();
+const secondsSinceEpoch = Math.floor(currentTime / 1000);
+
+// Check if current second aligns to interval
+const isResourceTime = secondsSinceEpoch % 3600 === 0; // Every hour at :00
+const isPopulationTime = secondsSinceEpoch % 3600 === 1800; // Every hour at :30
+const isRepairTime = secondsSinceEpoch % 3600 === 2700; // Every hour at :45
+const isDisasterCheckTime = secondsSinceEpoch % 900 === 0; // Every 15 minutes
+
+// Prevents multiple triggers within same second
+// (60 ticks share same secondsSinceEpoch value)
+if (isResourceTime && !hasTriggeredThisSecond('resource')) {
+  processResourceProduction();
+  markTriggered('resource', currentTime);
+}
 ```
 
 **Performance Optimization**:
 
-- Batch processing for multiple settlements
-- Dirty flag system (only recalculate when changed)
-- Database write batching (every N ticks)
-- Event throttling (limit emit frequency)
+- **Staggered Processing**: Major systems run at different offsets (:00/:15/:30/:45) to distribute CPU load
+- **Batch Processing**: All settlements in a world processed together
+- **Dirty Flag System**: Only recalculate changed values
+- **Database Write Batching**: Accumulate changes, write periodically
+- **Event Throttling**: Limit Socket.IO emit frequency to prevent flooding
+- **10Hz Disaster Processing**: Reduces CPU usage for continuous events (damage over time)
+
+**Priority Order** (if systems collide):
+
+1. **Disaster Damage** (10Hz) - Player safety, structure integrity
+2. **Resource Production** (hourly) - Core game mechanic
+3. **Population Updates** (hourly) - Affects consumption rates
+4. **Passive Repairs** (hourly) - Least time-critical
+5. **Disaster Checks** (every 15 min) - Detection can tolerate slight delay
 
 #### 6.2 Event System _(Implemented + Planned Expansions)_
 
@@ -2825,8 +2902,10 @@ function processDisasters(world: World, currentTime: number, tickCount: number) 
 	// Only process disasters every 6 ticks (10Hz instead of 60Hz)
 	if (tickCount % 6 !== 0) return;
 
-	// 1. Check for disaster triggers (hourly)
-	if (currentTime % 3600000 === 0) {
+	// 1. Check for disaster triggers (every 15 minutes at :00, :15, :30, :45)
+	// Allows up to 4 disasters per hour across the world
+	const secondsSinceEpoch = Math.floor(currentTime / 1000);
+	if (secondsSinceEpoch % 900 === 0) { // Every 15 minutes (900 seconds)
 		checkRegionalDisasterTriggers(world, currentTime);
 	}
 
@@ -3095,7 +3174,58 @@ interface MidDisasterActions {
 }
 ```
 
-#### 6.5 Game Loop Integration _(Planned)_
+#### 6.5 Game Loop Integration _(December 2025 Specification - Ready for Implementation)_
+
+> **📋 Complete Specification**: See [Game-Loop-Specification.md](./Game-Loop-Specification.md) for detailed implementation guide, testing strategies, and migration plan.
+
+**Quick Reference Card**:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│              UNCHARTED LANDS - GAME LOOP SCHEDULE               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  BASE: 60Hz (60 ticks/second, 16.67ms per tick)                │
+│  TIME: Real-world UTC alignment (not server-start)              │
+│                                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│  EVERY TICK (16.67ms)                                           │
+│  └─ Tick counter increment                                      │
+│  └─ (Every 6 ticks): Disaster damage processing (10Hz)          │
+│                                                                 │
+│  EVERY SECOND (60 ticks)                                        │
+│  ├─ Socket.IO real-time projections                            │
+│  │  ├─ Current resources + production/consumption rates        │
+│  │  └─ Construction queue progress %                           │
+│  └─ Construction completion checks                              │
+│                                                                 │
+│  EVERY 15 MINUTES (:00, :15, :30, :45)                          │
+│  └─ Disaster checks & spawning                                  │
+│     ├─ Regional disaster probability rolls                      │
+│     └─ Allows 2-4 disasters per hour per world                  │
+│                                                                 │
+│  EVERY HOUR (staggered)                                         │
+│  ├─ :00 → Resource Production (HEAVY)                           │
+│  │         Calculate production, apply consumption,             │
+│  │         update storage, emit events                          │
+│  │                                                              │
+│  ├─ :30 → Population Updates (MEDIUM)                           │
+│  │         Growth, immigration, emigration,                     │
+│  │         happiness calculations                               │
+│  │                                                              │
+│  └─ :45 → Passive Repairs (LIGHT)                               │
+│            1% health restoration for structures 21-99%          │
+│            (requires Workshop)                                  │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Processing Priority** (when systems collide):
+1. Disaster damage (player safety)
+2. Resource production (core mechanic)
+3. Population updates (affects consumption)
+4. Passive repairs (least critical)
+5. Disaster checks (detection can tolerate delay)
 
 **Complete Tick Flow**:
 
@@ -4373,7 +4503,7 @@ GET/PUT/DELETE /api/players/:id
 ┌─────────────────────────────────────────────────────────────┐
 │ PHASE 1: WARNING (2-4 hours before impact)                 │
 ├─────────────────────────────────────────────────────────────┤
-│ 1. Disaster Scheduler: Hourly probability check OR         │
+│ 1. Disaster Scheduler: 15-minute probability check OR      │
 │    scheduled event reaches warning threshold                │
 │                                                             │
 │ 2. Server: DisasterEvent.status = 'WARNING'                │
@@ -4514,7 +4644,7 @@ GET/PUT/DELETE /api/players/:id
 
 - **Regional disasters (random)**: Creates unpredictability, emergent gameplay
 - **World-scale disasters (scheduled)**: Allows for dramatic build-up, coordination
-- Probability checks every hour prevent constant disaster spam
+- Probability checks every 15 minutes allow multiple disasters per hour while preventing spam
 - Pre-scheduling enables long warning periods (7 days for Megaquake)
 
 **Trade-offs**:
